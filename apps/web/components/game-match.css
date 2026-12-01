@@ -22,12 +22,6 @@
   line-height: 20px;
 }
 
-.game-match-results {
-  max-height: min(440px, 48dvh);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
 .game-match-result {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -61,6 +55,14 @@
   .game-match-source {
     position: sticky;
     top: 0;
+  }
+
+  /* Sotto i 1024 px un secondo scorrimento dentro la dialog taglia la card
+     e col dito non si raggiunge il bottone: lì scorre solo la dialog. */
+  .game-match-results {
+    max-height: min(440px, 48dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .game-match-reference {
