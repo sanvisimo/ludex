@@ -329,6 +329,42 @@ lascia è ancora quella attiva; «Modifica filtri», che lascia la tab Playlist
 senza toccare la barra, chiama `dismissAll` prima di `navigate`. Provato
 nell'emulatore su Backlog, Playlist e «Modifica filtri».
 
+#### Prima di M5: le cose aperte
+
+Deciso il 03/12/2026: prima di M5 si chiudono le cose rimaste aperte,
+tranne l'APK e la build. L'APK finale si fa a M5 pronto; la build su GitHub
+si analizza in M6.
+
+- **`SelectTrigger` alto 44 su native**, in `packages/ui/src/components/select.tsx`
+  (32 sul web, invariato). Tolti i `height={44} minH={44}` che lo forzavano in
+  Backlog, Modifica, playlist e lista dei desideri. Tocca `packages/ui`,
+  quindi deploy e una build Chromatic, che fotografa tutti gli snapshot.
+- **`expo-system-ui`** aggiunto: rende il colore di sfondo del tema anche
+  sotto la vista React. In Expo Go non si vede: **si verifica sull'APK di M5**.
+- **Azioni mai provate**, provate nell'emulatore sul DB di sviluppo con
+  oggetti usa e getta «Prova», poi cancellati:
+  - playlist: crea, rinomina, condividi (il foglio si apre col link
+    `/shared/`), elimina con conferma;
+  - lista dei desideri: crea, aggiungi un gioco dalla pagina del gioco,
+    «Ce l'ho» (va nel backlog con la copia e lascia la lista), «Togli»,
+    rinomina, elimina;
+  - pagina del gioco: «Nascondi» e «Mostra», «Rimuovi» con conferma;
+  - «Aggiorna wishlist» esclusa: chiede a Steam, e l'account è fermo dal 05/10.
+- **Due guasti trovati e corretti**:
+  - **i bottoni `ghost` con un'etichetta non rispondevano su native**
+    («Togli», «Altre piattaforme…», «Nascondi»): il colore del testo che
+    cambia alla pressione fa perdere l'`onPress`. Ora su native il testo resta
+    fisso e il ritorno lo dà lo sfondo; il web non cambia. I ghost di sola
+    icona funzionavano già;
+  - **eliminare una lista dei desideri lasciava la pagina aperta per
+    secondi**: l'aggiornamento ricaricava anche la lista appena eliminata, e i
+    tentativi ripetuti sull'errore ritardavano il ritorno. Ora si aggiorna
+    solo l'elenco, come per le playlist.
+- **Link diretto a un gioco a progetto chiuso**: si apre il gioco con la
+  barra, nella tab Backlog, e «indietro» porta alla lista. Con Expo Go del
+  tutto chiuso l'intent atterra sulla home del telefono (limite di Expo Go):
+  la prova vera a freddo è sull'APK di M5.
+
 ### M5 · Collegare i negozi con la WebView
 
 Quello che il mobile sblocca ([negozi](../docs/negozi.md), in apertura): la
