@@ -329,7 +329,7 @@ lascia è ancora quella attiva; «Modifica filtri», che lascia la tab Playlist
 senza toccare la barra, chiama `dismissAll` prima di `navigate`. Provato
 nell'emulatore su Backlog, Playlist e «Modifica filtri».
 
-#### Prima di M5: le cose aperte
+#### Prima di M5: le cose aperte — chiuso il 03/12/2026 (PR #174)
 
 Deciso il 03/12/2026: prima di M5 si chiudono le cose rimaste aperte,
 tranne l'APK e la build. L'APK finale si fa a M5 pronto; la build su GitHub
@@ -337,8 +337,9 @@ si analizza in M6.
 
 - **`SelectTrigger` alto 44 su native**, in `packages/ui/src/components/select.tsx`
   (32 sul web, invariato). Tolti i `height={44} minH={44}` che lo forzavano in
-  Backlog, Modifica, playlist e lista dei desideri. Tocca `packages/ui`,
-  quindi deploy e una build Chromatic, che fotografa tutti gli snapshot.
+  Backlog, Modifica, playlist e lista dei desideri. Tocca `packages/ui`, ma
+  sul web non cambia niente (anche il ghost del Button è diverso solo su
+  native): nessuna build Chromatic, che le storie le fotografa nel browser.
 - **`expo-system-ui`** aggiunto: rende il colore di sfondo del tema anche
   sotto la vista React. In Expo Go non si vede: **si verifica sull'APK di M5**.
 - **Azioni mai provate**, provate nell'emulatore sul DB di sviluppo con
