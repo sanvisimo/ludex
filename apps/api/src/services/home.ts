@@ -36,6 +36,13 @@ export const BAND_SIZE = 20;
 /** «Meglio votati»: sotto, la fascia la apre un gioco con due recensioni a 95. */
 export const MIN_REVIEWS = 10;
 
+/**
+ * «Sugli scaffali di tutti»: la home la vede anche chi non ha un account, e
+ * con pochi utenti, senza soglia, la fascia mostrerebbe la libreria di una
+ * persona sola. L'informativa lo promette.
+ */
+export const MIN_OWNERS = 3;
+
 /** I bordi delle durate, in minuti: brevi fino a 10 h, medi fino a 35. */
 export const SHORT_MAX = 10 * 60;
 export const MEDIUM_MAX = 35 * 60;
@@ -69,6 +76,25 @@ const giocabile = inArray(schema.games.gameType, PLAYABLE_TYPES);
  */
 function sorteggio(id: AnyColumn, day: string) {
   return sql`md5(${id}::text || ${day})`;
+}
+
+/** Nascosti ed esclusi contano: sono giochi posseduti comunque. */
+async function mostOwned() {
+  const owners = sql<number>`count(*)`;
+  const rows = await db
+    .select({ id: schema.games.id })
+    .from(schema.backlog)
+    .innerJoin(schema.games, eq(schema.games.id, schema.backlog.gameId))
+    .where(giocabile)
+    .groupBy(schema.games.id)
+    .having(gte(owners, MIN_OWNERS))
+    .orderBy(
+      desc(owners),
+      sql`${schema.games.criticScore} desc nulls last`,
+      desc(schema.games.id),
+    )
+    .limit(BAND_SIZE);
+  return rows.map((row) => row.id);
 }
 
 async function pick(where: SQL | undefined, orderBy: SQL[]) {
@@ -138,16 +164,7 @@ export async function listHomeBands(
         [desc(schema.games.firstReleaseDate), desc(schema.games.id)],
       ),
     },
-    {
-      kind: 'latest',
-      genre: null,
-      // L'unica fascia dove entra un gioco senza tipo: è appena arrivato, e
-      // l'enrichment non ci è ancora passato.
-      ids: pick(or(isNull(schema.games.gameType), giocabile), [
-        desc(schema.games.createdAt),
-        desc(schema.games.id),
-      ]),
-    },
+    { kind: 'mostOwned', genre: null, ids: mostOwned() },
     {
       kind: 'topRated',
       genre: null,

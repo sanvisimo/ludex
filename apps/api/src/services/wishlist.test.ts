@@ -555,7 +555,11 @@ describe('il cuore sulle card (wishlisted)', () => {
 
   it('la home lo porta per chi guarda', async () => {
     const l = await lista(userId);
-    const g = await gioco({ name: 'Nella home', gameType: 'main_game' });
+    const g = await gioco({
+      name: 'Nella home',
+      gameType: 'main_game',
+      firstReleaseDate: new Date('2020-01-01'),
+    });
     await addToWishlist(userId, { gameId: g.id, listId: l.id });
 
     const trova = (bande: Awaited<ReturnType<typeof listHomeBands>>) =>

@@ -45,7 +45,7 @@
   },
   "home": {
     "newest": "Newest",
-    "latest": "Recently added",
+    "mostOwned": "On everyone's shelf",
     "topRated": "Top rated",
     "short": "Short · up to 10 h",
     "medium": "Medium · 10 to 35 h",
@@ -1559,6 +1559,10 @@
       "filterTimesScores": {
         "title": "More choice in the length and critic filters",
         "text": "Length by main story, main plus extras, completionist or all styles; the critic rating as a maximum too (“below 50”) and from a source of your choice."
+      },
+      "homeMostOwned": {
+        "title": "On everyone's shelf",
+        "text": "On the home page, instead of the latest additions, the games that most people have in their backlog."
       },
       "consolePrices": {
         "title": "Prices for console games",
