@@ -32,15 +32,15 @@ import { useDeferredValue, useState } from 'react';
 import { Alert, FlatList, useWindowDimensions } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import type { SheetAction } from '../../components/actions-sheet';
-import { ActionsSheet } from '../../components/actions-sheet';
-import { GameCard } from '../../components/game-card';
-import { NameSheet } from '../../components/name-sheet';
-import { OwnItSheet } from '../../components/own-it-sheet';
-import { Credits } from '../../components/credits';
-import { api, client } from '../../lib/orpc';
-import { useCloseOnBlur } from '../../lib/use-close-on-blur';
-import { openOnWeb } from '../../lib/web-links';
+import type { SheetAction } from '../../../../components/actions-sheet';
+import { ActionsSheet } from '../../../../components/actions-sheet';
+import { GameCard } from '../../../../components/game-card';
+import { NameSheet } from '../../../../components/name-sheet';
+import { OwnItSheet } from '../../../../components/own-it-sheet';
+import { Credits } from '../../../../components/credits';
+import { api, client } from '../../../../lib/orpc';
+import { useCloseOnBlur } from '../../../../lib/use-close-on-blur';
+import { openOnWeb } from '../../../../lib/web-links';
 
 const PAGE = 50;
 const COLUMNS = 2;

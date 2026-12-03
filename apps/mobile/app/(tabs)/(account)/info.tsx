@@ -4,8 +4,8 @@ import Constants from 'expo-constants';
 import { Stack } from 'expo-router';
 import { useTranslations } from 'use-intl';
 
-import { Credits } from '../components/credits';
-import { openOnWeb } from '../lib/web-links';
+import { Credits } from '../../../components/credits';
+import { openOnWeb } from '../../../lib/web-links';
 
 export default function Info() {
   const t = useTranslations('info');

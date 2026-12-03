@@ -280,8 +280,10 @@ la conferma di «Ce l'ho», «Togli», rinomina ed elimina, per non toccare le
 liste vere, e **«Aggiorna wishlist»**, che su Steam farebbe una richiesta al
 negozio (l'account è fermo dal 05/10, lotto 9f).
 
-**Dopo M4: la barra in basso sempre visibile** (chiesto il 26/11/2026, da
-fare a M4 chiuso). Oggi sparisce su pagina del gioco, Modifica, playlist
+**M4 chiuso il 03/12/2026**: l'utente l'ha detto pronto.
+
+**Dopo M4: la barra in basso sempre visibile** (chiesto il 26/11/2026,
+**in corso dal 03/12/2026**). Sparisce su pagina del gioco, Modifica, playlist
 aperte e Info, che stanno nella pila della radice, sopra le tab. Il piano:
 
 - ogni tab ha la sua pila: i gruppi `(tabs)/(backlog)`, `(playlist)`,
@@ -295,6 +297,36 @@ aperte e Info, che stanno nella pila della radice, sopra le tab. Il piano:
 - «Modifica filtri» resta com'è: porta alla tab Backlog con quei filtri.
 
 Gli indirizzi (`/games/[slug]`, `/playlist/[id]`…) non cambiano.
+
+**03/12/2026: scritto e provato nell'emulatore** (scuro, e chiaro su Info e
+pagina del gioco). Backlog, Playlist e Wishlist condividono un layout solo,
+`app/(tabs)/(backlog,playlist,wishlist)/_layout.tsx`, che fa da pila a
+ciascuna; Account ha il suo. La barra resta su pagina del gioco, Modifica,
+playlist e liste aperte, «Aggiungi giochi» e Info; il gioco si apre nella tab
+da cui lo apri, senza cambiare i `router.push` (Expo Router sceglie la rotta
+del gruppo in cui sei); toccare la tab attiva torna alla prima schermata; con
+la tastiera aperta la barra si nasconde. «Modifica filtri» è ora
+`router.navigate('/backlog')`: `dismissTo` cerca nella pila in cui sei, e
+`/backlog` non c'è più. Cose che l'emulatore ha insegnato:
+
+- **ogni pila va ancorata alla sua prima schermata**
+  (`unstable_settings.anchor`): senza, la tab Account apriva Info. Nel
+  layout condiviso l'ancora è per gruppo, col nome senza parentesi
+  (`backlog: { anchor: 'backlog' }`);
+- **il layout condiviso dichiara solo la prima schermata della sua tab**,
+  dal `segment` che riceve: dichiarare le altre due fa avvisare Expo Router
+  che non esistono.
+
+**03/12/2026, commento dall'uso**: lasciato il Backlog con un gioco aperto,
+ci si tornava sul gioco e non sulla lista. **Ogni tab che si lascia torna
+alla sua prima schermata** (deciso con l'utente: tutte le tab, non solo il
+Backlog); la prima schermata resta montata, quindi scorrimento e filtri
+restano. `popToTopOnBlur` della barra non funziona qui: cerca la pila della
+tab in `route.state`, che Expo Router 58 non riempie. Lo fa un `tabPress`
+in `app/(tabs)/_layout.tsx` con `router.dismissAll()`, mentre la tab che si
+lascia è ancora quella attiva; «Modifica filtri», che lascia la tab Playlist
+senza toccare la barra, chiama `dismissAll` prima di `navigate`. Provato
+nell'emulatore su Backlog, Playlist e «Modifica filtri».
 
 ### M5 · Collegare i negozi con la WebView
 

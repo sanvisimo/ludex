@@ -1,6 +1,6 @@
 import { useTheme } from '@repo/ui';
 import { CircleUser, Heart, Library, ListMusic } from '@repo/ui/icons';
-import { Tabs } from 'expo-router';
+import { router, Tabs } from 'expo-router';
 import { useTranslations } from 'use-intl';
 
 export default function TabsLayout() {
@@ -9,10 +9,16 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      // `popToTopOnBlur` qui non fa niente: cerca la pila della tab in
+      // `route.state`, che Expo Router non riempie. Si chiude la pila della
+      // tab che si lascia al tocco, quando è ancora quella attiva.
+      screenListeners={{
+        tabPress: () => {
+          if (router.canDismiss()) router.dismissAll();
+        },
+      }}
       screenOptions={{
-        headerStyle: { backgroundColor: theme.background?.val },
-        headerTintColor: theme.color12?.val,
-        headerShadowVisible: false,
+        headerShown: false,
         sceneStyle: { backgroundColor: theme.background?.val },
         tabBarStyle: {
           backgroundColor: theme.background?.val,
@@ -23,7 +29,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="backlog"
+        name="(backlog)"
         options={{
           title: t('backlog'),
           tabBarIcon: ({ focused, size }) => (
@@ -32,7 +38,7 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="playlist"
+        name="(playlist)"
         options={{
           title: t('playlist'),
           tabBarIcon: ({ focused, size }) => (
@@ -41,7 +47,7 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="wishlist"
+        name="(wishlist)"
         options={{
           title: t('wishlist'),
           tabBarIcon: ({ focused, size }) => (
@@ -50,7 +56,7 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="account"
+        name="(account)"
         options={{
           title: t('account'),
           tabBarIcon: ({ focused, size }) => (

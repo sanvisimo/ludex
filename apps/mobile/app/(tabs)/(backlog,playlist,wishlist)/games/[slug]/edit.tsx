@@ -24,8 +24,8 @@ import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { CopyCard } from '../../../components/game-sections';
-import { api, client } from '../../../lib/orpc';
+import { CopyCard } from '../../../../../components/game-sections';
+import { api, client } from '../../../../../lib/orpc';
 
 type TagDraft = { kind: UserTagKind; name: string };
 const NONE = 'none';

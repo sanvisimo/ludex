@@ -33,21 +33,21 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { BacklogCard } from '../../components/backlog-card';
-import { FilterSheet } from '../../components/filter-sheet';
-import { NameSheet } from '../../components/name-sheet';
-import { QuickEditSheet } from '../../components/quick-edit-sheet';
-import { Credits } from '../../components/credits';
+import { BacklogCard } from '../../../components/backlog-card';
+import { FilterSheet } from '../../../components/filter-sheet';
+import { NameSheet } from '../../../components/name-sheet';
+import { QuickEditSheet } from '../../../components/quick-edit-sheet';
+import { Credits } from '../../../components/credits';
 import {
   activeCount,
   emptyFilter,
   sortKeys,
   toQuery,
   useBacklogView,
-} from '../../lib/backlog-filter';
-import { useCloseOnBlur } from '../../lib/use-close-on-blur';
-import { api, client } from '../../lib/orpc';
-import { openOnWeb } from '../../lib/web-links';
+} from '../../../lib/backlog-filter';
+import { useCloseOnBlur } from '../../../lib/use-close-on-blur';
+import { api, client } from '../../../lib/orpc';
+import { openOnWeb } from '../../../lib/web-links';
 
 const PAGE = 50;
 

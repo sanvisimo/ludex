@@ -16,10 +16,10 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
 
-import { authClient } from '../../lib/auth';
-import type { LocaleChoice, ThemeChoice } from '../../lib/preferences';
-import { usePreferences } from '../../lib/preferences';
-import { openOnWeb } from '../../lib/web-links';
+import { authClient } from '../../../lib/auth';
+import type { LocaleChoice, ThemeChoice } from '../../../lib/preferences';
+import { usePreferences } from '../../../lib/preferences';
+import { openOnWeb } from '../../../lib/web-links';
 
 export default function Account() {
   const t = useTranslations('account');
