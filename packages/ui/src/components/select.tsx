@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Adapt, Select as SelectBase, Sheet } from 'tamagui';
+import { Adapt, Select as SelectBase, Sheet, isWeb } from 'tamagui';
 import type { SelectProps as SelectBaseProps } from 'tamagui';
 
 import { Check, ChevronDown } from '../icons';
@@ -53,6 +53,8 @@ export function Select({ items, children, ...props }: SelectProps) {
 
 type SelectTriggerProps = Parameters<typeof SelectBase.Trigger>[0];
 
+const triggerHeight = isWeb ? 32 : 44;
+
 /**
  * Il bottone: stesse misure e stesso bordo dell'Input, perché nei form stanno
  * sulla stessa colonna e devono sembrare parenti.
@@ -60,8 +62,8 @@ type SelectTriggerProps = Parameters<typeof SelectBase.Trigger>[0];
 export function SelectTrigger({ children, ...props }: SelectTriggerProps) {
   return (
     <SelectBase.Trigger
-      height={32}
-      minH={32}
+      height={triggerHeight}
+      minH={triggerHeight}
       px={10}
       py={0}
       gap={6}

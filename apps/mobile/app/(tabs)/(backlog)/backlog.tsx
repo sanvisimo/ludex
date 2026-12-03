@@ -149,7 +149,7 @@ export default function Backlog() {
                 setSort(next as BacklogSort, direction)
               }
             >
-              <SelectTrigger width="100%" self="stretch" height={44} minH={44}>
+              <SelectTrigger width="100%" self="stretch">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

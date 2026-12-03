@@ -106,7 +106,10 @@ const ButtonFrame = styled(ButtonBehavior, {
         // Premendo deve succedere qualcosa: con lo stesso `$color6` dell'hover
         // il clic non dava nessun ritorno.
         bg: 'transparent hover:color6 press:color7',
-        color: 'color11 hover:color12 press:color12',
+        // Su native un colore del testo che cambia alla pressione fa perdere
+        // l'`onPress` ai bottoni con un'etichetta (Pixel 9a, Tamagui 3): lì
+        // il ritorno lo dà solo lo sfondo.
+        color: isWeb ? 'color11 hover:color12 press:color12' : 'color11',
       },
       /**
        * Tinta e non superficie piena, come prima: un rosso pieno accanto a

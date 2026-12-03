@@ -56,7 +56,7 @@ function Choice<T extends string>({
       value={value}
       onValueChange={(next: string) => onChange(next as T)}
     >
-      <SelectTrigger width="100%" self="stretch" height={44} minH={44}>
+      <SelectTrigger width="100%" self="stretch">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

@@ -115,8 +115,12 @@ export default function WishlistPage() {
   });
   const remove = useMutation({
     mutationFn: () => client.wishlists.remove({ id }),
+    // Non `refresh`: ricaricherebbe la lista appena eliminata, e i tentativi
+    // ripetuti sull'errore tenevano aperta la pagina per secondi.
     onSuccess: async () => {
-      await refresh();
+      await queryClient.invalidateQueries({
+        queryKey: api.wishlists.list.key(),
+      });
       router.back();
     },
   });
@@ -208,7 +212,7 @@ export default function WishlistPage() {
               value={sort}
               onValueChange={(next: string) => setSort(next as WishlistSort)}
             >
-              <SelectTrigger width="100%" self="stretch" height={44} minH={44}>
+              <SelectTrigger width="100%" self="stretch">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
