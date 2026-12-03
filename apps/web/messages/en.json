@@ -1388,6 +1388,14 @@
       "button": "Open an issue"
     },
     "items": {
+      "igdbCredits": {
+        "title": "Game data credited to IGDB",
+        "p1": "At the bottom of every page, on the web and on the phone, “Powered by IGDB” links to the source of the game data."
+      },
+      "homeLatest": {
+        "title": "Latest releases on the home page",
+        "p1": "A home band with the catalog's games, newest first."
+      },
       "dialogDesign": {
         "title": "Clearer dialogs",
         "p1": "Dialogs with tailored sizes, clearer headings, an accessible close button and visible actions in long forms.",

@@ -1,6 +1,6 @@
 # Attribuzione a IGDB
 
-**Stato: in corso dal 03/12/2026.**
+**Stato: fatto il 03/12/2026.**
 
 ## Perché
 
