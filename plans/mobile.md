@@ -283,8 +283,9 @@ negozio (l'account è fermo dal 05/10, lotto 9f).
 **M4 chiuso il 03/12/2026**: l'utente l'ha detto pronto.
 
 **Dopo M4: la barra in basso sempre visibile** (chiesto il 26/11/2026,
-**in corso dal 03/12/2026**). Sparisce su pagina del gioco, Modifica, playlist
-aperte e Info, che stanno nella pila della radice, sopra le tab. Il piano:
+**chiuso il 03/12/2026**: l'utente l'ha detto pronto; PR #173). Spariva su
+pagina del gioco, Modifica, playlist aperte e Info, che stavano nella pila
+della radice, sopra le tab. Il piano:
 
 - ogni tab ha la sua pila: i gruppi `(tabs)/(backlog)`, `(playlist)`,
   `(wishlist)`, `(account)`, ciascuno con un suo `Stack`;
