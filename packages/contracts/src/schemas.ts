@@ -984,8 +984,8 @@ export const BacklogFilterOptionsSchema = z.object({
 // Le fasce della home, nell'ordine in cui si mostrano. `genre` è una fascia
 // per genere IGDB, tre al giorno: quale genere lo dice `genre` sulla fascia.
 export const homeBandKindValues = [
-  'latest',
   'newest',
+  'mostOwned',
   'topRated',
   'short',
   'medium',

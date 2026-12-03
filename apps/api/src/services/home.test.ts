@@ -1,10 +1,9 @@
 import { db, schema } from '@repo/db';
-import { eq } from '@repo/db/orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { createGame, createUser } from '../../test/factories';
 import { addToBacklog, setBacklogHidden } from './backlog';
-import { listHomeBands, MIN_GAMES_PER_GENRE } from './home';
+import { listHomeBands, MIN_GAMES_PER_GENRE, MIN_OWNERS } from './home';
 import { saveScores } from './scores';
 
 // Si testa ciò che, rompendosi, mente in silenzio: un gioco nella fascia
@@ -23,6 +22,19 @@ function nomi(bande: Bande, kind: Bande[number]['kind']) {
 function gioco(values: Parameters<typeof createGame>[0] = {}) {
   return createGame({ gameType: 'main_game', ...values });
 }
+
+async function possessori(gameId: string, quanti: number) {
+  for (let n = 0; n < quanti; n++) {
+    await addToBacklog({
+      userId: await createUser(),
+      gameId,
+      status: 'backlog',
+      ownerships: [{ platformSlug: 'pc_windows' }],
+    });
+  }
+}
+
+const USCITA = new Date('2020-01-01');
 
 describe('durate', () => {
   it('i bordi: 10 h è breve, 35 h è medio, un minuto dopo si cambia fascia', async () => {
@@ -58,41 +70,87 @@ describe('durate', () => {
 });
 
 describe('quali giochi', () => {
-  it('niente DLC; un gioco senza tipo sta solo fra gli ultimi aggiunti', async () => {
-    await gioco({ name: 'Gioco', hltbMainMinutes: 300 });
-    await createGame({ name: 'DLC', gameType: 'dlc', hltbMainMinutes: 300 });
+  it('niente DLC; un gioco senza tipo sta solo fra i più recenti', async () => {
+    await gioco({
+      name: 'Gioco',
+      hltbMainMinutes: 300,
+      firstReleaseDate: USCITA,
+    });
+    await createGame({
+      name: 'DLC',
+      gameType: 'dlc',
+      hltbMainMinutes: 300,
+      firstReleaseDate: USCITA,
+    });
     await createGame({
       name: 'Senza tipo',
       gameType: null,
       hltbMainMinutes: 300,
+      firstReleaseDate: USCITA,
     });
 
     const bande = await listHomeBands(null, GIORNO);
 
-    expect(nomi(bande, 'latest')?.sort()).toEqual(['Gioco', 'Senza tipo']);
+    expect(nomi(bande, 'newest')?.sort()).toEqual(['Gioco', 'Senza tipo']);
     expect(nomi(bande, 'short')).toEqual(['Gioco']);
   });
 
-  it('gli ultimi aggiunti sono in ordine di arrivo in Ludex', async () => {
-    const vecchio = await gioco({ name: 'Vecchio' });
-    await gioco({ name: 'Nuovo' });
-    await db
-      .update(schema.games)
-      .set({ createdAt: new Date('2020-01-01') })
-      .where(eq(schema.games.id, vecchio.id));
-
-    expect(nomi(await listHomeBands(null, GIORNO), 'latest')).toEqual([
-      'Nuovo',
-      'Vecchio',
-    ]);
-  });
-
   it('una fascia vuota non c’è', async () => {
-    await gioco({ name: 'Solo' });
+    await gioco({ name: 'Solo', firstReleaseDate: USCITA });
 
     const bande = await listHomeBands(null, GIORNO);
 
-    expect(bande.map((band) => band.kind)).toEqual(['latest']);
+    expect(bande.map((band) => band.kind)).toEqual(['newest']);
+  });
+});
+
+describe('sugli scaffali di tutti', () => {
+  it('in ordine di possessori, e sotto la soglia non entra', async () => {
+    const tanti = await gioco({ name: 'Tanti' });
+    const soglia = await gioco({ name: 'Sulla soglia' });
+    const pochi = await gioco({ name: 'Pochi' });
+    const dlc = await createGame({ name: 'DLC', gameType: 'dlc' });
+    await possessori(soglia.id, MIN_OWNERS);
+    await possessori(tanti.id, MIN_OWNERS + 1);
+    await possessori(pochi.id, MIN_OWNERS - 1);
+    await possessori(dlc.id, MIN_OWNERS + 2);
+
+    expect(nomi(await listHomeBands(null, GIORNO), 'mostOwned')).toEqual([
+      'Tanti',
+      'Sulla soglia',
+    ]);
+  });
+
+  it('a pari possessori decide il voto, e chi non ce l’ha va in fondo', async () => {
+    const senzaVoto = await gioco({ name: 'Senza voto' });
+    const ottanta = await gioco({ name: '80', criticScore: 80 });
+    const novanta = await gioco({ name: '90', criticScore: 90 });
+    for (const game of [senzaVoto, ottanta, novanta]) {
+      await possessori(game.id, MIN_OWNERS);
+    }
+
+    expect(nomi(await listHomeBands(null, GIORNO), 'mostOwned')).toEqual([
+      '90',
+      '80',
+      'Senza voto',
+    ]);
+  });
+
+  it('un gioco nascosto o escluso conta fra i posseduti', async () => {
+    const game = await gioco({ name: 'Nascosto' });
+    await possessori(game.id, MIN_OWNERS - 1);
+    const userId = await createUser();
+    const entryId = await addToBacklog({
+      userId,
+      gameId: game.id,
+      status: 'excluded',
+      ownerships: [{ platformSlug: 'pc_windows' }],
+    });
+    await setBacklogHidden(userId, entryId, true);
+
+    expect(nomi(await listHomeBands(null, GIORNO), 'mostOwned')).toEqual([
+      'Nascosto',
+    ]);
   });
 });
 

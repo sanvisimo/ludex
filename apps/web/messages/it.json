@@ -46,7 +46,7 @@
   },
   "home": {
     "newest": "Più recenti",
-    "latest": "Ultimi aggiunti",
+    "mostOwned": "Sugli scaffali di tutti",
     "topRated": "Meglio votati",
     "short": "Brevi · fino a 10 h",
     "medium": "Medi · da 10 a 35 h",
@@ -1567,6 +1567,10 @@
       "filterTimesScores": {
         "title": "Più scelta nei filtri di durata e critica",
         "text": "La durata secondo la storia principale, con gli extra, da completisti o in tutti gli stili; il voto della critica anche come massimo («sotto 50») e da una fonte scelta."
+      },
+      "homeMostOwned": {
+        "title": "Sugli scaffali di tutti",
+        "text": "In home, al posto degli ultimi aggiunti, i giochi che più persone hanno nel backlog."
       },
       "consolePrices": {
         "title": "I prezzi dei giochi console",
