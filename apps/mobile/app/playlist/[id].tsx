@@ -33,6 +33,7 @@ import { ActionsSheet } from '../../components/actions-sheet';
 import { BacklogCard } from '../../components/backlog-card';
 import { NameSheet } from '../../components/name-sheet';
 import { QuickEditSheet } from '../../components/quick-edit-sheet';
+import { Credits } from '../../components/credits';
 import { fromQuery, sortKeys, useBacklogView } from '../../lib/backlog-filter';
 import { useCloseOnBlur } from '../../lib/use-close-on-blur';
 import { api, client } from '../../lib/orpc';
@@ -216,11 +217,14 @@ export default function FilterPlaylist() {
           onEndReachedThreshold={0.5}
           ListEmptyComponent={<Text color="color11">{t('noGames')}</Text>}
           ListFooterComponent={
-            list.isFetchingNextPage ? (
-              <XStack justify="center" py={12}>
-                <Spinner />
-              </XStack>
-            ) : undefined
+            <>
+              {list.isFetchingNextPage && (
+                <XStack justify="center" py={12}>
+                  <Spinner />
+                </XStack>
+              )}
+              <Credits />
+            </>
           }
           renderItem={({ item }) => (
             <BacklogCard

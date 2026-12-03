@@ -8,6 +8,7 @@ import { FlatList } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import { Cover } from '../../../../components/backlog-card';
+import { Credits } from '../../../../components/credits';
 import { api, client } from '../../../../lib/orpc';
 
 /**
@@ -92,6 +93,7 @@ export default function AddGames() {
             {enabled ? t('noResults') : t('searchHint')}
           </Text>
         }
+        ListFooterComponent={<Credits />}
         renderItem={({ item }) => {
           const position = placed.get(item.id);
           return (

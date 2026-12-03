@@ -31,6 +31,7 @@ import {
 } from '../../../components/game-sections';
 import { useRatingLabels } from '../../../components/rating-stars';
 import { StatusSelect, useStatusLabels } from '../../../components/status';
+import { Credits } from '../../../components/credits';
 import { useEntryMutations } from '../../../lib/entry-mutations';
 import { igdbImageUrl } from '../../../lib/game-format';
 import { api, client } from '../../../lib/orpc';
@@ -186,10 +187,8 @@ export default function GamePage() {
           ) : (
             <Text color="color11">{t('notInBacklog')}</Text>
           )}
-
           <HltbTimes game={game} />
           <CriticScores game={game} entry={entry} />
-
           {entry ? (
             <Panel
               title={t('copies')}
@@ -269,12 +268,9 @@ export default function GamePage() {
               </XStack>
             </Panel>
           ) : null}
-
           <CuratedPlaylistsPanel gameId={game.id} />
           {entry ? null : <WishlistPanel gameId={game.id} />}
-
           <Attributes game={game} />
-
           {gallery.length > 0 ? (
             <Panel title={t('images')}>
               <Gallery
@@ -290,15 +286,14 @@ export default function GamePage() {
               />
             </Panel>
           ) : null}
-
           {game.summary ? <Description text={game.summary} /> : null}
-
           <RelatedRow
             related={game.related.filter(
               (version) => version.kind !== 'similar',
             )}
             onOpen={(version) => openVersion.mutate(version)}
           />
+          <Credits />
         </YStack>
       </ScrollView>
       {back}

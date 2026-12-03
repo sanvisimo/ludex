@@ -44,6 +44,20 @@ export const roadmap: RoadmapEntry[] = [
   { id: 'friends', status: 'idea', areas: ['account', 'library'] },
   { id: 'publicProfile', status: 'idea', areas: ['account', 'library'] },
   {
+    id: 'igdbCredits',
+    status: 'done',
+    areas: ['game', 'mobile'],
+    month: '2026-12',
+    points: 1,
+  },
+  {
+    id: 'homeLatest',
+    status: 'done',
+    areas: ['game'],
+    month: '2026-11',
+    points: 1,
+  },
+  {
     id: 'addToBacklog',
     status: 'done',
     areas: ['game', 'library'],

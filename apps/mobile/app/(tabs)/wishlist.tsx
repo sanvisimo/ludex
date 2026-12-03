@@ -16,6 +16,7 @@ import { useTranslations } from 'use-intl';
 import { Band, BandSection } from '../../components/bands';
 import { GameCard } from '../../components/game-card';
 import { NameSheet } from '../../components/name-sheet';
+import { Credits } from '../../components/credits';
 import { api, client } from '../../lib/orpc';
 
 const BAND_SIZE = 20;
@@ -118,6 +119,7 @@ export default function Wishlists() {
             ) : null}
           </>
         )}
+        <Credits />
       </ScrollView>
       <NameSheet
         open={creating}

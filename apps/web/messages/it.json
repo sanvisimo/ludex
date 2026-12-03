@@ -19,6 +19,7 @@
     "privacy": "Privacy",
     "terms": "Termini",
     "madeWith": "Made with ♥ in Italy & EU",
+    "poweredByIgdb": "Powered by",
     "backToTop": "Torna su",
     "admin": "Admin",
     "playlists": "Playlist",
@@ -1386,6 +1387,14 @@
       "button": "Apri una issue"
     },
     "items": {
+      "igdbCredits": {
+        "title": "I dati dei giochi firmati IGDB",
+        "p1": "In fondo a ogni pagina, sul web e sul telefono, «Powered by IGDB» con il link alla fonte dei dati dei giochi."
+      },
+      "homeLatest": {
+        "title": "Le uscite più recenti in home",
+        "p1": "Una fascia della home con i giochi del catalogo dal più recente."
+      },
       "dialogDesign": {
         "title": "Dialoghi più leggibili",
         "p1": "Dialoghi con dimensioni dedicate, titoli più leggibili, chiusura sempre raggiungibile e azioni visibili nei moduli lunghi.",

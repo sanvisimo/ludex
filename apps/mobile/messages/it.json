@@ -30,7 +30,9 @@
   },
   "legal": {
     "privacy": "Informativa",
-    "terms": "Condizioni"
+    "terms": "Condizioni",
+    "poweredByIgdb": "Powered by",
+    "madeWith": "Made with ♥ in Italy & EU"
   },
   "captcha": {
     "unavailable": "Non è stato possibile caricare il controllo anti-bot. Controlla la connessione e riprova."

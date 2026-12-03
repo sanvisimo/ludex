@@ -30,7 +30,9 @@
   },
   "legal": {
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "poweredByIgdb": "Powered by",
+    "madeWith": "Made with ♥ in Italy & EU"
   },
   "captcha": {
     "unavailable": "The anti-bot check couldn't load. Check your connection and try again."

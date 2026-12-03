@@ -21,7 +21,9 @@ fonte con un limite va contato lì, con la sua voce in `apiCallSourceValues`.
   anzi preferito (FAQ di IGDB). Chiede un percorso chiaro verso la fonte dove
   si mostrano i dati. **Se Ludex si monetizza in qualunque forma** serve un
   accordo commerciale (`partner@igdb.com`), con attribuzione a IGDB.com visibile
-  agli utenti. Letto il 01/10/2026.
+  agli utenti. Letto il 01/10/2026. L'addendum commerciale è arrivato il
+  02/12/2026: gratuito, chiede «Games metadata is powered by IGDB.com» con
+  link su ogni pagina che usa i dati (`plans/attribuzione-igdb.md`).
 
   **4 richieste al secondo per chiave**, e la chiave la usano server, worker e
   arnesi: il turno sta in Redis (`reserveSlot` in `lib/redis.ts`), uno ogni

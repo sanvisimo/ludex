@@ -40,6 +40,19 @@ abbonamenti che scadono», «42 da giocare su Switch». Sono conteggi SQL sui
 filtri che esistono, senza AI. Se entra nell'ordine, prima proposta e
 wireframe.
 
+**Lavoro interno: la config v6 di Tamagui** (03/12/2026), fuori dall'ordine e
+in una sessione sua. Oggi `packages/ui` usa `@tamagui/config/v5`, che in
+Tamagui 3 è la config di compatibilità; i componenti di Tamagui leggono già i
+nomi della v6 (`color-5`), e da qui vengono i warning «unknown color» in
+sviluppo, senza effetti a vista. Costo misurato quel giorno: circa 1100 usi di
+`colorN` da rinominare (i nostri 12 passi si tengono con `toV6Themes`), 165
+token di spazio e raggio scritti come stringa da rimappare sul valore, perché
+la scala diventa quella di Tailwind, e `bg` che passa da `backgroundColor` a
+`background`. Poi screenshot chiaro e scuro su web e mobile, contrasti del
+brand e i 318 snapshot di Chromatic. Non cambia niente per chi usa l'app: si fa
+quando Tamagui dichiara la v5 deprecata o quando serve qualcosa che c'è solo
+nella v6.
+
 **Il mobile è anticipato il 16/11/2026**, su decisione dell'utente: passa
 davanti a tutto il 13. L'aspetto grafico c'è già (`packages/ui`, condiviso col
 web), e per decidere cosa giocare i filtri del backlog bastano. Solo «cosa

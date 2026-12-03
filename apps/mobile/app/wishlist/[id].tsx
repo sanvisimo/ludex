@@ -37,6 +37,7 @@ import { ActionsSheet } from '../../components/actions-sheet';
 import { GameCard } from '../../components/game-card';
 import { NameSheet } from '../../components/name-sheet';
 import { OwnItSheet } from '../../components/own-it-sheet';
+import { Credits } from '../../components/credits';
 import { api, client } from '../../lib/orpc';
 import { useCloseOnBlur } from '../../lib/use-close-on-blur';
 import { openOnWeb } from '../../lib/web-links';
@@ -261,11 +262,14 @@ export default function WishlistPage() {
             />
           }
           ListFooterComponent={
-            list.isFetchingNextPage ? (
-              <XStack justify="center" py={12}>
-                <Spinner />
-              </XStack>
-            ) : undefined
+            <>
+              {list.isFetchingNextPage && (
+                <XStack justify="center" py={12}>
+                  <Spinner />
+                </XStack>
+              )}
+              <Credits />
+            </>
           }
           renderItem={({ item }) => (
             <GameCard
