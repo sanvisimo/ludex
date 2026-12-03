@@ -29,15 +29,19 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { ActionsSheet } from '../../components/actions-sheet';
-import { BacklogCard } from '../../components/backlog-card';
-import { NameSheet } from '../../components/name-sheet';
-import { QuickEditSheet } from '../../components/quick-edit-sheet';
-import { Credits } from '../../components/credits';
-import { fromQuery, sortKeys, useBacklogView } from '../../lib/backlog-filter';
-import { useCloseOnBlur } from '../../lib/use-close-on-blur';
-import { api, client } from '../../lib/orpc';
-import { usePlaylistActions } from '../../lib/playlist-actions';
+import { ActionsSheet } from '../../../../components/actions-sheet';
+import { BacklogCard } from '../../../../components/backlog-card';
+import { NameSheet } from '../../../../components/name-sheet';
+import { QuickEditSheet } from '../../../../components/quick-edit-sheet';
+import { Credits } from '../../../../components/credits';
+import {
+  fromQuery,
+  sortKeys,
+  useBacklogView,
+} from '../../../../lib/backlog-filter';
+import { useCloseOnBlur } from '../../../../lib/use-close-on-blur';
+import { api, client } from '../../../../lib/orpc';
+import { usePlaylistActions } from '../../../../lib/playlist-actions';
 
 const PAGE = 50;
 
@@ -116,7 +120,8 @@ export default function FilterPlaylist() {
     view.setFilter(next.filter);
     view.setQ(next.q);
     view.setSort(next.sort, next.direction);
-    router.dismissTo('/backlog');
+    router.dismissAll();
+    router.navigate('/backlog');
   };
 
   return (

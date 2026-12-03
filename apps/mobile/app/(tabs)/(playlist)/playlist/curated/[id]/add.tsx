@@ -7,9 +7,9 @@ import { useDeferredValue, useState } from 'react';
 import { FlatList } from 'react-native';
 import { useTranslations } from 'use-intl';
 
-import { Cover } from '../../../../components/backlog-card';
-import { Credits } from '../../../../components/credits';
-import { api, client } from '../../../../lib/orpc';
+import { Cover } from '../../../../../../components/backlog-card';
+import { Credits } from '../../../../../../components/credits';
+import { api, client } from '../../../../../../lib/orpc';
 
 /**
  * Aggiungi giochi a una playlist scelta a mano: la ricerca del catalogo, prima

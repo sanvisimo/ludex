@@ -28,13 +28,16 @@ import {
   Panel,
   RelatedRow,
   WishlistPanel,
-} from '../../../components/game-sections';
-import { useRatingLabels } from '../../../components/rating-stars';
-import { StatusSelect, useStatusLabels } from '../../../components/status';
-import { Credits } from '../../../components/credits';
-import { useEntryMutations } from '../../../lib/entry-mutations';
-import { igdbImageUrl } from '../../../lib/game-format';
-import { api, client } from '../../../lib/orpc';
+} from '../../../../../components/game-sections';
+import { useRatingLabels } from '../../../../../components/rating-stars';
+import {
+  StatusSelect,
+  useStatusLabels,
+} from '../../../../../components/status';
+import { Credits } from '../../../../../components/credits';
+import { useEntryMutations } from '../../../../../lib/entry-mutations';
+import { igdbImageUrl } from '../../../../../lib/game-format';
+import { api, client } from '../../../../../lib/orpc';
 
 function galleryItems(game: GameDetail, alt: (index: number) => string) {
   return [
