@@ -4,6 +4,7 @@ import Constants from 'expo-constants';
 import { Stack } from 'expo-router';
 import { useTranslations } from 'use-intl';
 
+import { Credits } from '../components/credits';
 import { openOnWeb } from '../lib/web-links';
 
 export default function Info() {
@@ -35,6 +36,7 @@ export default function Info() {
           <WebRow label={tLegal('privacy')} path="/privacy" />
           <WebRow label={tLegal('terms')} path="/terms" />
         </YStack>
+        <Credits />
       </YStack>
     </ScrollView>
   );

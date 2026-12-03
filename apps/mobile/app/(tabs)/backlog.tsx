@@ -37,6 +37,7 @@ import { BacklogCard } from '../../components/backlog-card';
 import { FilterSheet } from '../../components/filter-sheet';
 import { NameSheet } from '../../components/name-sheet';
 import { QuickEditSheet } from '../../components/quick-edit-sheet';
+import { Credits } from '../../components/credits';
 import {
   activeCount,
   emptyFilter,
@@ -235,11 +236,14 @@ export default function Backlog() {
           refreshing={list.isRefetching && !list.isFetchingNextPage}
           onRefresh={() => void list.refetch()}
           ListFooterComponent={
-            list.isFetchingNextPage ? (
-              <XStack justify="center" py={12}>
-                <Spinner />
-              </XStack>
-            ) : undefined
+            <>
+              {list.isFetchingNextPage && (
+                <XStack justify="center" py={12}>
+                  <Spinner />
+                </XStack>
+              )}
+              <Credits />
+            </>
           }
           renderItem={({ item }) => (
             <BacklogCard

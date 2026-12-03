@@ -207,6 +207,7 @@ function Footer() {
         <FooterText>© {new Date().getFullYear()} sanvisimo</FooterText>
         <FooterText>{t('madeWith')}</FooterText>
       </XStack>
+
       <XStack flexWrap="wrap" justify="center" columnGap={12}>
         <FooterLink to="/roadmap">{t('roadmap')}</FooterLink>
         <FooterLink to="/credits">{t('credits')}</FooterLink>
@@ -217,6 +218,12 @@ function Footer() {
             {t('coffee')}
           </FooterExternalLink>
         )}
+        <XStack flexWrap="wrap" justify="center" gap={4}>
+          <FooterText>{t('poweredByIgdb')}</FooterText>
+          <FooterExternalLink href="https://www.igdb.com">
+            IGDB
+          </FooterExternalLink>
+        </XStack>
       </XStack>
     </YStack>
   );

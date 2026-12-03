@@ -17,6 +17,7 @@ import { useTranslations } from 'use-intl';
 import { ActionsSheet } from '../../../../components/actions-sheet';
 import { GameCard } from '../../../../components/game-card';
 import { NameSheet } from '../../../../components/name-sheet';
+import { Credits } from '../../../../components/credits';
 import { useCloseOnBlur } from '../../../../lib/use-close-on-blur';
 import { api, client } from '../../../../lib/orpc';
 import { usePlaylistActions } from '../../../../lib/playlist-actions';
@@ -146,6 +147,7 @@ export default function CuratedPlaylist() {
               title={search ? t('noResults') : t('emptyList')}
             />
           }
+          ListFooterComponent={<Credits />}
           renderItem={({ item }) => (
             <GameCard
               game={item}
