@@ -27,7 +27,6 @@ export async function exportAccount(userId: string): Promise<AccountExport> {
 
   const [settings] = await db
     .select({
-      autoSyncLibrary: schema.userSettings.autoSyncLibrary,
       locale: schema.userSettings.locale,
     })
     .from(schema.userSettings)
@@ -259,7 +258,6 @@ export async function exportAccount(userId: string): Promise<AccountExport> {
     exportedAt: new Date(),
     profile,
     settings: {
-      autoSyncLibrary: settings?.autoSyncLibrary ?? true,
       locale: settings?.locale ?? null,
     },
     storeAccounts: accounts.map((account) => ({

@@ -1,4 +1,8 @@
-import { AUTO_SYNC_EVERY_DAYS, type UserSettings } from '@repo/contracts';
+import {
+  AUTO_SYNC_EVERY_DAYS,
+  isOneShotStore,
+  type StoreAccount,
+} from '@repo/contracts';
 import {
   Button,
   Label,
@@ -21,10 +25,8 @@ import { api, client } from '@/lib/orpc';
  * La riga sopra le schede: l'interruttore generale «Aggiornamento automatico»
  * e, a destra, ciò che gli sta accanto — «Aggiungi libreria».
  *
- * L'interruttore vale per tutti gli account; ogni scheda ha poi il suo, e
- * servono tutti e due accesi. Acceso di default, ed è giusto che si veda: su
- * PSN non è una comodità, è ciò che tiene vivo il collegamento, e un utente che
- * lo spegne deve saperlo **prima**, non dieci giorni dopo.
+ * L'interruttore accende o spegne tutti gli account insieme; dopo, ognuno si
+ * cambia dalla sua scheda. È acceso solo se lo sono tutti.
  *
  * Il «?» spiega cosa vuol dire, in due modi insieme: al passaggio e al focus un
  * suggerimento, e al clic lo stesso testo **sotto la riga**. Il suggerimento
@@ -32,13 +34,10 @@ import { api, client } from '@/lib/orpc';
  * soprattutto lì.
  */
 export function AutoSyncSettings({
-  settings,
-  hasPsn,
+  accounts,
   children,
 }: {
-  settings: UserSettings;
-  /** C'è un account PSN collegato: è l'unico caso in cui spegnere costa. */
-  hasPsn: boolean;
+  accounts: StoreAccount[];
   /** I gesti a destra della riga. */
   children?: ReactNode;
 }) {
@@ -49,20 +48,27 @@ export function AutoSyncSettings({
   const [explained, setExplained] = useState(false);
 
   const update = useMutation({
-    mutationFn: (autoSyncLibrary: boolean) =>
-      client.settings.update({ autoSyncLibrary }),
-    onSuccess: (saved) =>
-      queryClient.setQueryData(api.settings.get.queryKey(), saved),
+    mutationFn: (autoSync: boolean) =>
+      client.accounts.setAutoSyncAll({ autoSync }),
+    onSuccess: (_, autoSync) =>
+      queryClient.setQueryData(
+        api.accounts.list.queryKey(),
+        (rows: StoreAccount[] | undefined) =>
+          rows?.map((row) => ({ ...row, autoSync })),
+      ),
     onError: (error) =>
       toast.error(errorMessage(error, { fallback: t('failed') })),
   });
 
+  // EA si reimporta a mano e la sua scheda non ha l'interruttore: non conta.
+  const switchable = accounts.filter((row) => !isOneShotStore(row.store));
+  const allOn =
+    switchable.length > 0 && switchable.every((row) => row.autoSync);
+
   // Mentre la richiesta è in volo l'interruttore mostra già la scelta nuova:
   // tornare indietro per un istante farebbe credere che il clic non sia
   // arrivato.
-  const checked = update.isPending
-    ? (update.variables ?? settings.autoSyncLibrary)
-    : settings.autoSyncLibrary;
+  const checked = update.isPending ? (update.variables ?? allOn) : allOn;
 
   const description = t('description', {
     psnDays: AUTO_SYNC_EVERY_DAYS.psn,
@@ -108,11 +114,6 @@ export function AutoSyncSettings({
       {explained && (
         <Text fontSize={13} lineHeight="18px" color="color11" px={4}>
           {description}
-        </Text>
-      )}
-      {!checked && hasPsn && (
-        <Text fontSize={13} lineHeight="18px" color="red11" px={4}>
-          {t('psnWarning')}
         </Text>
       )}
     </YStack>

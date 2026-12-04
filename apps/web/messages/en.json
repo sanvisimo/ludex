@@ -866,7 +866,6 @@
       "title": "Automatic updates",
       "whatIsIt": "What automatic updates mean",
       "description": "Linked libraries re-import on their own, and so do the wishlists you've already imported: PlayStation every {psnDays} days, the other stores every {otherDays}. You can always update them by hand.",
-      "psnWarning": "With automatic updates off, the PlayStation connection expires unless you import the library at least once every ten days.",
       "failed": "Could not save the preference"
     },
     "store": {
@@ -909,7 +908,6 @@
       "renameFailed": "Could not rename the account",
       "autoSync": "Update automatically",
       "autoSyncShort": "Auto",
-      "autoSyncOffGlobally": "Automatic updates are off for all accounts.",
       "autoSyncPsnWarning": "Without automatic updates the connection expires unless you import the library at least once every ten days.",
       "autoSyncFailed": "Could not save the preference",
       "pasteOk": "Looks right.",

@@ -11,7 +11,6 @@ import {
   lt,
   notInArray,
   or,
-  sql,
   type SQL,
 } from '@repo/db/orm';
 
@@ -28,8 +27,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * - **collegamento vivo**: `ok`, cioè né `needs_reauth` — riprovare non lo
  *   sblocca, va ricollegato a mano — né `unlinked`;
  * - **l'interruttore dell'account** acceso;
- * - **quello generale** acceso, e una riga di `user_settings` che non c'è vale
- *   acceso: è il default, e la tabella non ha una riga per ogni utente;
  * - **l'ultimo import più vecchio della soglia** (`stale`), o mai fatto.
  *
  * E un negozio che si aggiorni: EA si importa una volta sola, ogni volta che
@@ -51,16 +48,11 @@ function selectAccountsDue(stale: SQL | undefined, userId?: string) {
   return db
     .select({ id: account.id, store: account.store })
     .from(account)
-    .leftJoin(
-      schema.userSettings,
-      eq(schema.userSettings.userId, account.userId),
-    )
     .where(
       and(
         userId === undefined ? undefined : eq(account.userId, userId),
         eq(account.status, 'ok'),
         eq(account.autoSync, true),
-        sql`coalesce(${schema.userSettings.autoSyncLibrary}, true)`,
         notInArray(account.store, [...oneShotStoreValues]),
         // L'import da CSV (10) non ha niente da cui riaggiornarsi.
         eq(account.fromFile, false),
@@ -155,8 +147,7 @@ export async function enqueueImportsOnOpen(userId: string, now = new Date()) {
  * Gli account di cui la spazzata deve aggiornare la **wishlist** adesso (15e).
  *
  * Vale per la wishlist ciò che vale per la libreria — collegamento vivo,
- * l'interruttore dell'account e quello generale, la soglia del negozio — con tre
- * differenze:
+ * l'interruttore dell'account, la soglia del negozio — con tre differenze:
  *
  * - **la lista deve esistere**. L'import della wishlist è a richiesta: la crea
  *   l'utente la prima volta, e l'aggiornamento automatico rinfresca soltanto ciò
@@ -188,15 +179,10 @@ export function findAccountsDueForWishlist(now = new Date()) {
       schema.playlists,
       eq(schema.playlists.storeAccountId, account.id),
     )
-    .leftJoin(
-      schema.userSettings,
-      eq(schema.userSettings.userId, account.userId),
-    )
     .where(
       and(
         eq(account.status, 'ok'),
         eq(account.autoSync, true),
-        sql`coalesce(${schema.userSettings.autoSyncLibrary}, true)`,
         or(isNull(account.wishlistError), eq(account.wishlistError, 'failed')),
         // Una lista nata prima che esistesse la data non ne ha una: è dovuta.
         or(isNull(account.wishlistSyncedAt), ...stale),

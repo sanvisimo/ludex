@@ -865,7 +865,6 @@
       "title": "Aggiornamento automatico",
       "whatIsIt": "Cos'è l'aggiornamento automatico",
       "description": "Le librerie collegate si reimportano da sole, e con loro le wishlist che hai già importato: PlayStation ogni {psnDays} giorni, gli altri negozi ogni {otherDays}. Puoi sempre aggiornarle a mano.",
-      "psnWarning": "Con l'aggiornamento automatico spento, il collegamento a PlayStation scade se non importi la libreria almeno una volta ogni dieci giorni.",
       "failed": "Non sono riuscito a salvare la preferenza"
     },
     "store": {
@@ -908,7 +907,6 @@
       "renameFailed": "Non sono riuscito a rinominare l’account",
       "autoSync": "Aggiorna automaticamente",
       "autoSyncShort": "Auto",
-      "autoSyncOffGlobally": "L'aggiornamento automatico è spento per tutti gli account.",
       "autoSyncPsnWarning": "Senza aggiornamento automatico il collegamento scade se non importi la libreria almeno una volta ogni dieci giorni.",
       "autoSyncFailed": "Non sono riuscito a salvare la preferenza",
       "pasteOk": "Sembra giusto.",

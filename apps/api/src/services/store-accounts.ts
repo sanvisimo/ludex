@@ -1325,6 +1325,20 @@ export async function setStoreAccountAutoSync(
 }
 
 /**
+ * Accende o spegne l'aggiornamento automatico di tutti gli account dell'utente:
+ * l'interruttore generale di Librerie. Dopo, ognuno si cambia per conto suo.
+ */
+export async function setAllStoreAccountsAutoSync(
+  userId: string,
+  autoSync: boolean,
+) {
+  await db
+    .update(schema.storeAccounts)
+    .set({ autoSync, updatedAt: new Date() })
+    .where(eq(schema.storeAccounts.userId, userId));
+}
+
+/**
  * Marca il collegamento come da rifare, e lo dice a chi ha chiamato.
  *
  * Esportata perché il credenziale può morire in due momenti diversi: al rinnovo,

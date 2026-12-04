@@ -13,7 +13,10 @@ import {
   findAccountsDueForWishlist,
   findAccountsDueOnOpen,
 } from './library-sync';
-import { updateUserSettings } from './user-settings';
+import {
+  setAllStoreAccountsAutoSync,
+  setStoreAccountAutoSync,
+} from './store-accounts';
 
 vi.mock('../queue/imports', () => ({
   enqueueImport: vi.fn(),
@@ -104,24 +107,18 @@ describe('findAccountsDueForImport', () => {
     expect(await dueIds()).toEqual([acceso]);
   });
 
-  it("con l'interruttore generale spento non prende nessun account dell'utente", async () => {
+  it("l'interruttore generale li spegne tutti, e dopo se ne riaccende uno", async () => {
     await account(userId, 'steam');
-    await account(userId, 'psn');
-    await updateUserSettings(userId, { autoSyncLibrary: false });
-
+    const psn = await account(userId, 'psn');
     const altro = await createUser();
     const suo = await account(altro, 'steam');
 
-    // Gli account di un altro utente non c'entrano: la preferenza è per utente.
+    await setAllStoreAccountsAutoSync(userId, false);
+    // Gli account di un altro utente non c'entrano.
     expect(await dueIds()).toEqual([suo]);
-  });
 
-  it('senza una riga di preferenze vale il default, cioè acceso', async () => {
-    // La tabella non ha una riga per ogni utente: la LEFT JOIN rende NULL, e
-    // NULL deve valere acceso, non spento.
-    const id = await account(userId, 'steam');
-    expect(await db.select().from(schema.userSettings)).toHaveLength(0);
-    expect(await dueIds()).toEqual([id]);
+    await setStoreAccountAutoSync(userId, psn, true);
+    expect((await dueIds()).sort()).toEqual([psn, suo].sort());
   });
 });
 
@@ -178,9 +175,6 @@ describe('findAccountsDueOnOpen', () => {
     await account(userId, 'gog', { ...vecchio, fromFile: true });
     const acceso = await account(userId, 'gog', vecchio);
     expect(await dueOnOpen()).toEqual([acceso]);
-
-    await updateUserSettings(userId, { autoSyncLibrary: false });
-    expect(await dueOnOpen()).toEqual([]);
   });
 });
 
@@ -320,16 +314,13 @@ describe('findAccountsDueForWishlist', () => {
     expect(await dueWishlist()).toEqual([rete]);
   });
 
-  it('salta da ricollegare, scollegati, interruttore dell’account e quello generale', async () => {
+  it('salta da ricollegare, scollegati e interruttore dell’account spento', async () => {
     const old = { wishlistSyncedAt: daysAgo(30) };
     await withList(userId, 'psn', { ...old, status: 'needs_reauth' });
     await withList(userId, 'steam', { ...old, status: 'unlinked' });
     await withList(userId, 'steam', { ...old, autoSync: false });
     const acceso = await withList(userId, 'gog', old);
     expect(await dueWishlist()).toEqual([acceso]);
-
-    await updateUserSettings(userId, { autoSyncLibrary: false });
-    expect(await dueWishlist()).toEqual([]);
   });
 
   it('un negozio senza wishlist non c’è, anche se avesse una lista', async () => {

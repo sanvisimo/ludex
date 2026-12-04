@@ -34,7 +34,6 @@ function LibrariesSection() {
   // Durante l'import la pagina si aggiorna da sola, e anche dopo: a dirle
   // quando rileggere sono gli eventi del guscio (`useLiveUpdates`).
   const accounts = useQuery(api.accounts.list.queryOptions());
-  const settings = useQuery(api.settings.get.queryOptions());
   // Le wishlist di negozio, una per account (15e): la scheda ne mostra il riepilogo.
   const lists = useQuery(api.wishlists.list.queryOptions());
 
@@ -59,7 +58,7 @@ function LibrariesSection() {
       toast.error(errorMessage(error, { fallback: t('store.syncAllFailed') })),
   });
 
-  const loading = accounts.isPending || settings.isPending;
+  const loading = accounts.isPending;
   const rows = accounts.data ?? [];
 
   return (
@@ -100,12 +99,7 @@ function LibrariesSection() {
         </>
       ) : (
         <>
-          {settings.data && (
-            <AutoSyncSettings
-              settings={settings.data}
-              hasPsn={rows.some((row) => row.store === 'psn')}
-            />
-          )}
+          <AutoSyncSettings accounts={rows} />
           <div
             style={{
               display: 'grid',
@@ -122,7 +116,6 @@ function LibrariesSection() {
                   (list) => list.storeAccountId === account.id,
                 )}
                 busy={syncing}
-                autoSyncLibrary={settings.data?.autoSyncLibrary ?? true}
                 onRename={() => setRenaming(account)}
                 onUnlink={() => setUnlinking(account)}
               />

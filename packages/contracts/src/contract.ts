@@ -453,6 +453,11 @@ export const contract = {
     setAutoSync: oc
       .input(z.object({ accountId: z.uuid(), autoSync: z.boolean() }))
       .output(StoreAccountSchema),
+
+    // Lo stesso valore su tutti gli account: è l'interruttore generale.
+    setAutoSyncAll: oc
+      .input(z.object({ autoSync: z.boolean() }))
+      .output(z.void()),
   },
 
   settings: {
