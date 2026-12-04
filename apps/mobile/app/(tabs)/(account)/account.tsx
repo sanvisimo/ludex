@@ -11,12 +11,13 @@ import {
   YStack,
 } from '@repo/ui';
 import { ChevronRight, ExternalLink } from '@repo/ui/icons';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { authClient } from '../../../lib/auth';
+import { api } from '../../../lib/orpc';
 import type { LocaleChoice, ThemeChoice } from '../../../lib/preferences';
 import { usePreferences } from '../../../lib/preferences';
 import { openOnWeb } from '../../../lib/web-links';
@@ -28,6 +29,7 @@ export default function Account() {
   const queryClient = useQueryClient();
   const { data: session } = authClient.useSession();
   const { theme, setTheme, locale, setLocale } = usePreferences();
+  const accounts = useQuery(api.accounts.list.queryOptions());
 
   const themes: Record<ThemeChoice, string> = {
     system: tTheme('system'),
@@ -74,9 +76,26 @@ export default function Account() {
           />
         </Section>
 
+        <Section title={t('stores')}>
+          <Button
+            variant="outline"
+            justify="space-between"
+            onPress={() => router.push('/libraries')}
+          >
+            <Text color="color12">{t('libraries')}</Text>
+            <XStack items="center" gap={8}>
+              {accounts.data ? (
+                <Text color="color11">
+                  {storeCount(t, accounts.data.length)}
+                </Text>
+              ) : null}
+              <ChevronRight size={16} />
+            </XStack>
+          </Button>
+        </Section>
+
         <Section title={t('onWeb')}>
           <WebRow label={t('profile')} path="/account/profile" />
-          <WebRow label={t('libraries')} path="/account/libraries" />
           <WebRow label={t('deleteAccount')} path="/account/profile" />
         </Section>
 
@@ -95,6 +114,17 @@ export default function Account() {
       </YStack>
     </ScrollView>
   );
+}
+
+// Hermes non ha `Intl.PluralRules`: un `plural` di ICU non si formatta, e la
+// forma si sceglie qui.
+function storeCount(
+  t: ReturnType<typeof useTranslations<'account'>>,
+  count: number,
+) {
+  if (count === 0) return t('storeNone');
+  if (count === 1) return t('storeOne');
+  return t('storeMany', { count });
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {

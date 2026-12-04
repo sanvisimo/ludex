@@ -20,6 +20,8 @@ import { BacklogViewProvider } from '../lib/backlog-filter';
 import { authClient } from '../lib/auth';
 import { PreferencesProvider, usePreferences } from '../lib/preferences';
 
+const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 const messages = { it, en };
 const queryClient = new QueryClient();
 
@@ -56,7 +58,11 @@ function Providers() {
   const { dark, resolvedLocale } = usePreferences();
   return (
     <TamaguiProvider config={config} defaultTheme={dark ? 'dark' : 'light'}>
-      <IntlProvider locale={resolvedLocale} messages={messages[resolvedLocale]}>
+      <IntlProvider
+        locale={resolvedLocale}
+        messages={messages[resolvedLocale]}
+        timeZone={timeZone}
+      >
         <QueryClientProvider client={queryClient}>
           <StatusBar style={dark ? 'light' : 'dark'} />
           <Routes />

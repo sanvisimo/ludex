@@ -371,8 +371,105 @@ si analizza in M6.
 Quello che il mobile sblocca ([negozi](../docs/negozi.md), in apertura): la
 WebView legge da sola l'URL su cui si atterra e lo passa alla mutazione che
 c'è già, senza copia-incolla. Da **misurare negozio per negozio**, e ogni
-prova su un account vero si annuncia prima. Steam (9f) resta fuori finché
-l'utente non decide.
+prova su un account vero si annuncia prima.
+
+**Piano approvato il 03/12/2026**, branch `feat/mobile-m5`. **Rivisto il
+04/12/2026** dopo il primo wireframe: dentro anche Steam e Xbox, il nome
+dell'account e «Rinomina».
+
+**Perché la WebView e non il sito**: dopo il login il negozio non torna né al
+sito né all'app. Il `redirect_uri` è quello del client ufficiale, e uno nostro
+è rifiutato (misurato: GOG `redirect_uri_mismatch`). Sul web per questo si
+incolla; sul telefono copiare l'URL dalla barra, un link `npf…://` o un JSON
+dalla pagina è scomodo o impossibile. La WebView è l'unico modo di leggerlo
+senza farlo copiare.
+
+**L'API non cambia.** `accounts.loginUrl` rende l'indirizzo da aprire,
+`accounts.link` prende «quello che hai sotto mano», e i parser del server
+accettano già sia l'URL di atterraggio sia il JSON della pagina
+(`parseGogAuthCode`, `parseNpsso`, `parseEaToken`…). La WebView porta lo
+stesso valore che sul web l'utente incolla. `react-native-webview` c'è già
+(il captcha). Steam e Xbox usano le procedure che usa il sito
+(`steamLogin.token`, `xboxLogin.start`/`status`), e `accounts.rename` c'è.
+
+Cosa prende l'app, negozio per negozio:
+
+| Negozio  | Cosa prende                                                                                           |
+| -------- | ----------------------------------------------------------------------------------------------------- |
+| GOG      | l'indirizzo di atterraggio, `embed.gog.com/on_login_success?…`                                        |
+| Amazon   | l'indirizzo di atterraggio, col codice                                                                |
+| Nintendo | il link `npf…://auth#session_token_code=…`: la WebView lo ferma, niente clic destro                   |
+| Epic     | il JSON che la pagina mostra                                                                          |
+| EA       | il JSON di `accounts.ea.com/connect/auth`, dopo il login su ea.com                                    |
+| PSN      | il JSON di `ssocookie`, dopo il login su playstation.com                                              |
+| Steam    | il profilo da un campo (`link`), o il JSON di `ajaxgetasyncconfig` dopo il login (`steamLogin.token`) |
+| Xbox     | niente WebView: il codice di `xboxLogin.start`, confermato su microsoft.com/link nel browser          |
+
+Il QR di Steam su mobile non serve: andrebbe inquadrato con l'app Steam dello
+stesso telefono.
+
+I passi:
+
+1. **Wireframe prima del codice** (Excalidraw): Account, Librerie, la scelta
+   del negozio, la WebView coi suoi stati, Steam e Xbox.
+   [mobile-m5.excalidraw](mobile-m5.excalidraw) (si apre trascinandolo su
+   excalidraw.com), anche in [PNG](mobile-m5.png).
+2. **Librerie**: la schermata nell'Account, con le schede degli account,
+   «Aggiorna», «Ricollega», «Rinomina» (il foglio del nome delle playlist) e
+   «Gestisci sul sito».
+3. **La WebView del collegamento**: apre `loginUrl`, riconosce l'atterraggio,
+   chiama `link`. Se qualcosa non va dice cosa fare («entra prima su
+   ea.com»); se va, torna a Librerie con l'import già partito.
+4. **I negozi uno alla volta**: GOG, Amazon, Nintendo (leggono l'indirizzo),
+   poi Epic, EA, PSN, Steam col token (leggono la pagina), Steam col profilo
+   e Xbox col codice. **Ogni prova è un login vero su un account
+   dell'utente: si annuncia e si fa insieme.** Da misurare se il login
+   accetta una WebView: Google la rifiuta sempre («Entra con Google» su Epic
+   non funzionerà), Sony ed EA potrebbero chiedere un captcha. Su Steam una
+   prova sola, poi si aspetta (vedi i blocchi del 9f). Un negozio che non
+   passa resta sul sito, con un link, e si scrive qui.
+5. **L'APK finale**, su un build di release: i login nella WebView,
+   `expo-system-ui` e il link diretto a freddo (vedi «Prima di M5»).
+
+**04/12/2026, passi 2 e 3 scritti e guardati nell'emulatore** (Librerie,
+scelta del negozio, WebView, Steam, Xbox; chiaro e scuro), senza login veri:
+la WebView di GOG si apre sul suo login, la scelta Xbox si ferma prima di
+«Ottieni il codice». L'emulatore ha insegnato che **Hermes non ha
+`Intl.PluralRules` né `Intl.RelativeTimeFormat`**: un `plural` di ICU esce
+come chiave e `relativeTime` come data grezza. Quindi il numero di account
+sceglie la forma in codice (tre chiavi) e l'ultimo aggiornamento è una data
+assoluta («Aggiornato il 3 dic 2026, 13:03»). L'`IntlProvider` ora riceve il
+fuso del telefono, senza il quale use-intl avvisa a ogni data. La lettura negozio per negozio sta in
+`apps/mobile/lib/store-login.ts`: gli indirizzi dei login di EA, PSN e Steam
+e il momento in cui il login è «finito» sono ipotesi da misurare al passo 4.
+Due differenze dal wireframe:
+
+- «Ricollega» compare solo su un account da ricollegare, come sul web; EA
+  ha «Reimporta» (la WebView di nuovo) al posto di «Aggiorna»;
+- Xbox: niente «Copia» accanto al codice, che vorrebbe `expo-clipboard`, una
+  dipendenza nuova da approvare. Il codice si legge e si scrive a mano.
+
+**Passo 4, login veri** (uno alla volta, in Expo Go sull'emulatore):
+
+- **GOG, 04/12/2026: funziona.** Ricollegato l'account già presente: la
+  WebView ha fermato `on_login_success?code=`, il server ha aggiornato la
+  stessa riga (token nuovo, nome tenuto, nessun doppione) e accodato
+  l'import, finito in un minuto (451 in libreria, 438 risolti, 13 da
+  sistemare come prima). La scheda è passata da sola da «Importazione in
+  corso» alla data nuova.
+
+Scelte fatte:
+
+- **Librerie ridotta**: scollega, soglia «giocato», aggiornamento automatico,
+  impostazioni Xbox e wishlist dei negozi restano sul sito, dietro «Gestisci
+  sul sito». Su mobile si vede lo stato, si aggiorna, si collega, si
+  ricollega e si rinomina.
+- **Il nome**, facoltativo, si scrive prima di collegare e va in `label`.
+- **La soglia «giocato»** parte spenta per i negozi che la usano, come sul
+  web se non la si tocca; su Xbox si sceglie insieme alle piattaforme e al
+  Game Pass, come sul sito (60 minuti di partenza).
+- **Steam**: il profilo e il token nella WebView, non il QR.
+- **Roadmap invariata**: la voce «mobile» è già «in corso».
 
 ### M6 · Pubblicazione
 
