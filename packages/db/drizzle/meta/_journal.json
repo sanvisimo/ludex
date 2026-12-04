@@ -484,6 +484,20 @@
       "when": 1795101975844,
       "tag": "0068_greedy_secret_warriors",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1796384810638,
+      "tag": "0069_aggiornamento-automatico-per-account",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1796384816125,
+      "tag": "0070_senza-interruttore-generale",
+      "breakpoints": true
     }
   ]
 }

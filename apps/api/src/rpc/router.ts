@@ -146,6 +146,7 @@ import {
   renameStoreAccount,
   requestWishlistImport,
   setPlayedThreshold,
+  setAllStoreAccountsAutoSync,
   setStoreAccountAutoSync,
   StoreAccountMismatchError,
   storeLoginUrl,
@@ -659,6 +660,12 @@ export const router = os.router({
           wishlistSyncing: await isWishlistImportRunning(account.id),
         };
       }),
+
+    setAutoSyncAll: os.accounts.setAutoSyncAll
+      .use(authed)
+      .handler(({ input, context }) =>
+        setAllStoreAccountsAutoSync(context.user.id, input.autoSync),
+      ),
   },
 
   settings: {

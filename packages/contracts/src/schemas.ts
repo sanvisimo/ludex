@@ -387,8 +387,7 @@ export const StoreAccountSchema = z.object({
   status: StoreAccountStatusSchema,
   // Null = collegato ma mai importato.
   lastSyncAt: z.date().nullable(),
-  // Se si aggiorna da solo. Conta solo con l'interruttore generale acceso
-  // (`UserSettings.autoSyncLibrary`): servono tutti e due.
+  // Se si aggiorna da solo.
   autoSync: z.boolean(),
   // Ha una credenziale salvata. Mai la credenziale in sé: solo il fatto che c'è.
   // Per Steam è ciò che distingue il **login** (con la famiglia, e col profilo
@@ -546,10 +545,6 @@ export const LiveEventSchema = z.discriminatedUnion('type', [
 // Le preferenze dell'utente. Complete in uscita anche per chi non ha mai
 // cambiato niente: i default li mette il server, il client non li conosce.
 export const UserSettingsSchema = z.object({
-  // «Aggiorna automaticamente la libreria», per tutti gli account. Spegnerla
-  // con un account PSN collegato vuol dire lasciarlo morire in dieci giorni:
-  // la UI lo deve dire.
-  autoSyncLibrary: z.boolean(),
   // La lingua scelta, per le email che partono senza una sua richiesta. Nulla
   // finché non si è mai saputa.
   locale: z.enum(['it', 'en']).nullable(),

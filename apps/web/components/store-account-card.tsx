@@ -112,7 +112,6 @@ export function StoreAccountCard({
   account,
   wishlist,
   busy,
-  autoSyncLibrary,
   onRename,
   onUnlink,
 }: {
@@ -126,12 +125,6 @@ export function StoreAccountCard({
    * sembrerebbe libera.
    */
   busy: boolean;
-  /**
-   * L'interruttore generale. Spento, quello della scheda non conta: resta
-   * visibile ma fermo, così la scelta fatta su questo account non si perde e
-   * torna com'era quando si riaccende quello generale.
-   */
-  autoSyncLibrary: boolean;
   onRename: () => void;
   onUnlink: () => void;
 }) {
@@ -588,7 +581,7 @@ export function StoreAccountCard({
                   aria-label={t('autoSync')}
                   checked={autoSyncChecked}
                   onCheckedChange={(value) => autoSync.mutate(value)}
-                  disabled={!autoSyncLibrary || autoSync.isPending}
+                  disabled={autoSync.isPending}
                 />
               </Tooltip>
             </XStack>
@@ -597,19 +590,12 @@ export function StoreAccountCard({
       </Slot>
 
       <Slot>
-        {reimportStore ? null : !autoSyncLibrary ? (
-          <Text fontSize={13} lineHeight="18px" color="color11">
-            {t('autoSyncOffGlobally')}
+        {/* Solo PSN: sugli altri negozi spegnerlo vuol dire una libreria meno
+            fresca, qui vuol dire un collegamento che muore. */}
+        {account.store === 'psn' && !autoSyncChecked && (
+          <Text fontSize={13} lineHeight="18px" color="red11">
+            {t('autoSyncPsnWarning')}
           </Text>
-        ) : (
-          // Solo PSN: sugli altri negozi spegnerlo vuol dire una libreria
-          // meno fresca, qui vuol dire un collegamento che muore.
-          account.store === 'psn' &&
-          !autoSyncChecked && (
-            <Text fontSize={13} lineHeight="18px" color="red11">
-              {t('autoSyncPsnWarning')}
-            </Text>
-          )
         )}
       </Slot>
 
