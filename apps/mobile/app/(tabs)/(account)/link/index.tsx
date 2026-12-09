@@ -24,7 +24,7 @@ export default function LinkStore() {
 
   function open(store: LinkableStore) {
     const params = label.trim() ? { label: label.trim() } : {};
-    if (store === 'steam' || store === 'xbox')
+    if (store === 'steam' || store === 'xbox' || store === 'psn')
       router.push({ pathname: `/link/${store}`, params });
     else
       router.push({ pathname: '/login/[store]', params: { store, ...params } });

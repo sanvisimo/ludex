@@ -437,7 +437,7 @@
       "nintendo": "Entra con il Nintendo Account",
       "epic": "Non con «Entra con Google»",
       "ea": "Entra con il tuo account EA",
-      "psn": "Entra con il tuo account PlayStation",
+      "psn": "Nel browser, poi incolli un codice",
       "steam": "Profilo, o login con la famiglia",
       "xbox": "Con un codice su microsoft.com"
     }
@@ -457,17 +457,32 @@
       "amazon": "Entra con il tuo account Amazon: quando hai finito torni qui da solo.",
       "nintendo": "Entra con il Nintendo Account, poi tocca «Select this account».",
       "epic": "Entra con il tuo account Epic. «Entra con Google» qui non funziona.",
-      "ea": "Entra su ea.com: quando hai finito torni qui da solo.",
-      "psn": "Entra con il tuo account PlayStation: quando hai finito torni qui da solo."
+      "ea": "Entra su ea.com: quando hai finito torni qui da solo."
     },
     "failed": {
       "gog": "GOG non ha accettato il login. Riprova.",
       "amazon": "Amazon non ha accettato il login. Riprova.",
       "nintendo": "Nintendo non ha accettato il login. Riprova entro qualche minuto.",
       "epic": "Epic non ha dato il codice. Entra con email e password, non con Google, e riprova.",
-      "ea": "EA non ha dato il token. Entra prima su ea.com, poi riprova.",
-      "psn": "PlayStation non ha dato il codice. Entra prima su playstation.com, poi riprova."
+      "ea": "EA non ha dato il token. Entra prima su ea.com, poi riprova."
     }
+  },
+  "linkPsn": {
+    "title": "Collega PlayStation",
+    "signInTitle": "Entra su PlayStation",
+    "signInHint": "Si apre nel browser, dove funzionano la passkey e il password manager. Quando sei dentro, chiudi la scheda.",
+    "signIn": "Entra su PlayStation",
+    "codeTitle": "Copia il codice",
+    "codeHint": "La pagina mostra una riga con «npsso». Tieni premuto sul testo, scegli «Seleziona tutto» e poi «Copia».",
+    "openCode": "Apri il codice",
+    "pasteTitle": "Incollalo qui",
+    "pasteHint": "Il codice vale come il tuo login su PlayStation: incollalo solo qui.",
+    "submit": "Collega",
+    "linking": "Collegamento in corso…",
+    "linked": "PlayStation collegato: importazione in corso",
+    "notCode": "Qui non c'è il codice. Se la pagina diceva un errore, entra prima su PlayStation (passo 1) e riaprila.",
+    "wrongAccount": "Sei entrato con un altro account: entra con quello da ricollegare e riprova.",
+    "failed": "PlayStation non ha accettato il codice. Riapri la pagina del passo 2 e copialo di nuovo."
   },
   "linkSteam": {
     "linked": "Steam collegato: importazione in corso",

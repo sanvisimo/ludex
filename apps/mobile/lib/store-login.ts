@@ -1,10 +1,10 @@
 import type { LinkableStore } from '@repo/contracts';
 
 /**
- * I negozi che si collegano con la WebView. Xbox ha un codice e Steam il QR del
- * server: nessuno dei due è un login da leggere.
+ * I negozi che si collegano con la WebView. Xbox ha un codice, Steam la
+ * password e PSN il copia e incolla: nessuno dei tre è un login da leggere.
  */
-export type WebViewStore = Exclude<LinkableStore, 'xbox' | 'steam'>;
+export type WebViewStore = Exclude<LinkableStore, 'xbox' | 'steam' | 'psn'>;
 
 export const webViewStores: WebViewStore[] = [
   'gog',
@@ -12,7 +12,6 @@ export const webViewStores: WebViewStore[] = [
   'nintendo',
   'epic',
   'ea',
-  'psn',
 ];
 
 /**
@@ -74,19 +73,6 @@ export const storeLogins: Record<WebViewStore, StoreLogin> = {
     loggedIn: (url) =>
       url.hostname === 'www.ea.com' && !url.pathname.startsWith('/login'),
     ready: hasValue('access_token'),
-  },
-  // `loginUrl` è `ssocookie`, che vale solo dopo il login su Sony.
-  psn: {
-    kind: 'page',
-    isPage: (url) =>
-      url.startsWith('https://ca.account.sony.com/api/v1/ssocookie'),
-    // La radice di `my.account.sony.com` è un 404: il login parte dalla pagina
-    // dell'account.
-    login: 'https://my.account.sony.com/central/management/',
-    loggedIn: (url) =>
-      url.hostname === 'my.account.sony.com' &&
-      !url.pathname.includes('signin'),
-    ready: hasValue('npsso'),
   },
 };
 

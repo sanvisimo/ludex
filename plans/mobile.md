@@ -488,6 +488,17 @@ Due differenze dal wireframe:
   visto una pagina di login. Il login di Sony però si ferma dopo l'email
   («The connection to the server timed out») anche in Chrome
   sull'emulatore: non è l'app. Da rifare sull'APK, al passo 5.
+- **PSN, 09/12/2026: fuori dalla WebView, col copia e incolla.** Sull'APK
+  la passkey non parte: Proton Pass riempie l'email (un campo normale) ma
+  non la passkey, che in una WebView Android non arriva al password manager
+  per un sito altrui, e Sony ripiega sul QR. Con la password Sony manda un
+  link via email, che si apre nell'app della posta e verifica la sua
+  sessione, non la nostra. Ora `link/psn.tsx` fa tre passi: il login di Sony
+  in una scheda del browser vero (`expo-web-browser`), la pagina `ssocookie`
+  nella stessa scheda, e il testo copiato incollato in un campo. Il server
+  non cambia: `accounts.link` accetta già il JSON o il solo npsso. L'app
+  controlla il testo prima di mandarlo, perché un npsso mancante dal server
+  torna come errore generico. **Da provare** sull'APK con la passkey.
 - **Steam, 04/12/2026: il token nella WebView non va, passato al QR, che
   funziona.** Senza sessione `ajaxgetasyncconfig` fa un 302 alla home di
   Steam: la schermata non portava al login e, dopo, non ricaricava la pagina
