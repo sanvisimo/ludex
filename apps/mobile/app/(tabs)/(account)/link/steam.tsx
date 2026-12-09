@@ -88,8 +88,8 @@ export default function LinkSteam() {
           variant="outline"
           onPress={() =>
             router.push({
-              pathname: '/login/[store]',
-              params: { store: 'steam', ...(label ? { label } : {}) },
+              pathname: '/link/steam-login',
+              params: label ? { label } : {},
             })
           }
         >

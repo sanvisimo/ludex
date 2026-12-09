@@ -457,6 +457,66 @@ Due differenze dal wireframe:
   l'import, finito in un minuto (451 in libreria, 438 risolti, 13 da
   sistemare come prima). La scheda è passata da sola da «Importazione in
   corso» alla data nuova.
+- **Amazon, 04/12/2026: funziona.** La WebView ha fermato
+  `openid.oa2.authorization_code=` col serial giusto (lo `state`). L'account
+  @yahoo.it era stato scollegato prima della prova, quindi il collegamento ha
+  creato una riga nuova con lo stesso id Amazon: import di 99 giochi, e i 56
+  che esistevano solo su quell'account sono tornati nel backlog.
+- **Nintendo, 04/12/2026: funziona.** Dopo «Select this account» la
+  WebView ha fermato `npf…://auth#session_token_code=` prima che Android
+  provasse ad aprirlo (`originWhitelist` a `*`, poi `onShouldStartLoadWithRequest`
+  che rende `false`). Stessa riga di ottobre aggiornata; import di 45 giochi
+  (16 digitali, 29 fisici), 35 risolti, 10 da sistemare.
+- **Epic, 04/12/2026: funziona.** È il primo negozio che legge la pagina:
+  dopo il login la WebView apre `id/api/redirect`, il testo iniettato ha
+  l'`authorizationCode` e parte una sola volta. Stessa riga di ottobre
+  aggiornata (credenziali fino al 06/12); import in un paio di minuti, per i
+  79 cercati per nome: 769 in libreria, 690 risolti, 79 da sistemare.
+- **EA, 04/12/2026: funziona, al secondo giro.** Il primo login non è
+  arrivato al server (nessuna chiamata nel log) e la WebView è tornata a
+  «Sign in»; riprovando, `connect/auth` ha dato l'`access_token`, stessa
+  riga di ottobre aggiornata e import di 44 giochi, 41 risolti, 3 da
+  sistemare. Rifatto da zero (dati di Expo Go cancellati, quindi senza
+  sessione EA nella WebView): login, token, un solo import. Il primo
+  fallimento non si è ripetuto. Gli import doppi del log erano collegamenti
+  diversi: in Redis ogni job EA ha il suo orario.
+- **PSN, 04/12/2026: corretto l'avvio, login da provare su un telefono.**
+  Senza sessione Sony la WebView si arrendeva subito: il login apriva
+  `my.account.sony.com/`, che è un 404, e la regola lo prendeva per «login
+  fatto». Ora parte da `/central/management/`, che porta a
+  `/sonyacct/signin/`, e la schermata torna su `ssocookie` solo dopo aver
+  visto una pagina di login. Il login di Sony però si ferma dopo l'email
+  («The connection to the server timed out») anche in Chrome
+  sull'emulatore: non è l'app. Da rifare sull'APK, al passo 5.
+- **Steam, 04/12/2026: il token nella WebView non va, passato al QR, che
+  funziona.** Senza sessione `ajaxgetasyncconfig` fa un 302 alla home di
+  Steam: la schermata non portava al login e, dopo, non ricaricava la pagina
+  perché l'indirizzo era quello di partenza (corretto: cambiare pagina
+  ricarica sempre, al login si va una volta, alla pagina del valore si torna
+  una volta dopo aver visto il login; vale per EA e PSN). Ma dentro la
+  WebView, da entrati, quell'indirizzo è la pagina HTML dei punti, anche con
+  lo user agent desktop e anche letto con una `fetch`: il token non arriva.
+  Quindi la famiglia passa dal QR del server (`steamLogin.start`/`status`,
+  `link/steam-login.tsx`): «Apri nell'app Steam» apre `qrUrl`, sotto il QR
+  da inquadrare con un altro telefono. Provato inquadrando dal telefono:
+  sanvisimo (804 giochi, famiglia 279 copie) e sanvitest collegati.
+  «Apri nell'app Steam» è da provare sull'APK, al passo 5. Tornando su
+  Librerie le date erano ancora le vecchie, giuste riaprendo la schermata.
+  Causa probabile, corretta il 09/12: il server segnava `done` prima di
+  accodare l'import, e il client che rileggeva gli account in quell'istante
+  non li trovava `syncing` e non aspettava la fine. Ora `done` arriva dopo
+  l'accodamento, in `steam-login.ts` e `xbox-login.ts`. Da riprovare col
+  login Steam al passo 5.
+- **Xbox, 04/12/2026: funziona.** Scelte, «Ottieni il codice», conferma su
+  microsoft.com/link: stessa riga aggiornata e import di 128 giochi, 102
+  risolti, 15 da sistemare. Commento dell'utente: **i toast si leggono poco
+  e male**, da sistemare in questo lotto.
+- **Toast, 04/12/2026: sistemati.** Erano testo nudo: `@tamagui/toast` 3 è
+  solo il comportamento, e la pelle di `tamagui` ha i colori della v6. Ora
+  `Toaster` (`packages/ui`) disegna una scheda sua (fondo `surface`, bordo,
+  icona per tipo) e accetta `offset`; su mobile sta sopra la barra delle
+  schede, a area sicura + 49 + 12. Guardati sull'emulatore e nella storia
+  in Chromium, chiaro e scuro, telefono e desktop.
 
 Scelte fatte:
 

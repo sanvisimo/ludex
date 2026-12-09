@@ -425,7 +425,7 @@
     "reimport": "Reimporta",
     "steamNoFamily": "senza famiglia",
     "steamTokenExpired": "famiglia da rinnovare",
-    "steamLogin": "Entra su Steam"
+    "steamLogin": "Accedi con Steam"
   },
   "linkStore": {
     "title": "Collega un negozio",
@@ -458,8 +458,7 @@
       "nintendo": "Entra con il Nintendo Account, poi tocca «Select this account».",
       "epic": "Entra con il tuo account Epic. «Entra con Google» qui non funziona.",
       "ea": "Entra su ea.com: quando hai finito torni qui da solo.",
-      "psn": "Entra con il tuo account PlayStation: quando hai finito torni qui da solo.",
-      "steam": "Entra su Steam: quando hai finito torni qui da solo."
+      "psn": "Entra con il tuo account PlayStation: quando hai finito torni qui da solo."
     },
     "failed": {
       "gog": "GOG non ha accettato il login. Riprova.",
@@ -467,8 +466,7 @@
       "nintendo": "Nintendo non ha accettato il login. Riprova entro qualche minuto.",
       "epic": "Epic non ha dato il codice. Entra con email e password, non con Google, e riprova.",
       "ea": "EA non ha dato il token. Entra prima su ea.com, poi riprova.",
-      "psn": "PlayStation non ha dato il codice. Entra prima su playstation.com, poi riprova.",
-      "steam": "Steam non ha dato il token. Entra prima su Steam, poi riprova."
+      "psn": "PlayStation non ha dato il codice. Entra prima su playstation.com, poi riprova."
     }
   },
   "linkSteam": {
@@ -480,9 +478,9 @@
     "profileHint": "Il profilo e i dettagli dei giochi devono essere pubblici.",
     "profileFailed": "Non trovo questo profilo, o non è pubblico.",
     "familyTitle": "Con la famiglia",
-    "familyHint": "Entra su Steam: l'app legge da sola il token e porta anche i giochi condivisi in famiglia. Il profilo può restare privato.",
-    "familySubmit": "Entra su Steam",
-    "familyLimit": "Il token vale un giorno: per aggiornare la famiglia si rientra da Librerie."
+    "familyHint": "Accedi con l'app Steam: porta anche i giochi condivisi in famiglia, e il profilo può restare privato.",
+    "familySubmit": "Accedi con Steam",
+    "familyLimit": "Si rinnova da solo. Su Steam compare come un dispositivo nuovo nell'elenco di Steam Guard."
   },
   "linkXbox": {
     "back": "Indietro",
@@ -521,5 +519,23 @@
       "country": "Xbox non è disponibile nel paese di questo account Microsoft.",
       "child": "È l'account di un minore: serve il consenso di un adulto nella famiglia Microsoft."
     }
+  },
+  "steamLogin": {
+    "title": "Accedi con Steam",
+    "preparing": "Preparo il codice…",
+    "openHint": "Se l'app Steam è su questo telefono, la conferma si apre lì, senza inquadrare niente.",
+    "openApp": "Apri nell'app Steam",
+    "scanHint": "Oppure inquadra il codice con l'app Steam di un altro telefono: Steam Guard, poi «Accedi con un codice QR».",
+    "qrAlt": "Codice QR da inquadrare con l'app Steam",
+    "unusualHint": "Steam potrebbe segnalare un accesso insolito da Amsterdam: è il server di PileCue. Scegli «Through my web browser», poi «Other», poi «Sign in to Steam».",
+    "validFor": "Il codice vale 5 minuti.",
+    "newCode": "Genera un nuovo codice",
+    "scanned": "Conferma nell'app Steam",
+    "expired": "Il codice è scaduto.",
+    "failed": "Steam non ha confermato il login.",
+    "wrongAccount": "Hai fatto il login con un altro account Steam da quello atteso.",
+    "retry": "Riprova",
+    "startFailed": "Non sono riuscito a preparare il codice.",
+    "done": "Steam collegato: importazione avviata"
   }
 }

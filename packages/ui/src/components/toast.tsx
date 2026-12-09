@@ -1,8 +1,14 @@
 import { Toast } from '@tamagui/toast';
-import type { ToastRootProps } from '@tamagui/toast';
+import type {
+  ToastItemRenderProps,
+  ToastRootProps,
+  ToastViewportProps,
+} from '@tamagui/toast';
 import { Spinner } from 'tamagui';
 
 import { CircleCheck, Info, OctagonX, TriangleAlert } from '../icons';
+import { XStack, YStack } from '../primitives';
+import { Button } from './button';
 
 /**
  * Le notifiche a comparsa: «salvato», «import avviato», «non è riuscito».
@@ -12,9 +18,6 @@ import { CircleCheck, Info, OctagonX, TriangleAlert } from '../icons';
  * dove vogliono, e `<Toaster />` si monta una volta sola nel layout.
  * `@tamagui/toast` è fra le dipendenze fissato alla stessa versione del
  * resto, o si porterebbe dietro un secondo core.
- *
- * Il tema lo prende da solo: il toast è un componente Tamagui come gli altri,
- * e sotto il `TamaguiProvider` segue chiaro e scuro.
  */
 export { toast } from '@tamagui/toast';
 
@@ -31,13 +34,74 @@ const icons: ToastRootProps['icons'] = {
   loading: <Spinner size="small" color="color11" />,
 };
 
-export type ToasterProps = Omit<ToastRootProps, 'children'>;
+/**
+ * La scheda di un toast. `@tamagui/toast` 3 è solo il comportamento: fondo,
+ * bordo e testo stanno nella pelle di `tamagui`, che ha i colori della v6.
+ * Senza questa, il toast era testo nudo sopra la pagina.
+ */
+function renderToast({ toast, index, handleClose }: ToastItemRenderProps) {
+  const title = typeof toast.title === 'function' ? toast.title() : toast.title;
+  const description =
+    typeof toast.description === 'function'
+      ? toast.description()
+      : toast.description;
+  const action = toast.action;
 
-export function Toaster(props: ToasterProps) {
+  return (
+    <Toast.Item
+      toast={toast}
+      index={index}
+      bg="surface"
+      borderWidth={1}
+      borderColor="borderColor"
+      rounded={12}
+      px={14}
+      py={12}
+      shadowColor="rgba(0, 0, 0, 0.18)"
+      shadowOffset={{ width: 0, height: 4 }}
+      shadowRadius={12}
+    >
+      <XStack items="center" gap={10}>
+        <Toast.Icon />
+        <YStack flex={1} gap={2}>
+          {title ? (
+            <Toast.Title fontSize={14} lineHeight="20px" color="color12">
+              {title}
+            </Toast.Title>
+          ) : null}
+          {description ? (
+            <Toast.Description fontSize={13} lineHeight="18px" color="color11">
+              {description}
+            </Toast.Description>
+          ) : null}
+        </YStack>
+        {action ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onPress={(event) => {
+              action.onClick?.(event as never);
+              handleClose();
+            }}
+          >
+            {action.label}
+          </Button>
+        ) : null}
+      </XStack>
+    </Toast.Item>
+  );
+}
+
+export type ToasterProps = Omit<ToastRootProps, 'children'> & {
+  /** La distanza dai bordi: sul telefono il toast sta sopra la barra delle schede. */
+  offset?: ToastViewportProps['offset'];
+};
+
+export function Toaster({ offset, ...props }: ToasterProps) {
   return (
     <Toast position="bottom-right" icons={icons} {...props}>
-      <Toast.Viewport>
-        <Toast.List />
+      <Toast.Viewport offset={offset}>
+        <Toast.List renderItem={renderToast} />
       </Toast.Viewport>
     </Toast>
   );

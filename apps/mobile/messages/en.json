@@ -425,7 +425,7 @@
     "reimport": "Import again",
     "steamNoFamily": "no family",
     "steamTokenExpired": "family needs a new sign-in",
-    "steamLogin": "Sign in to Steam"
+    "steamLogin": "Sign in with Steam"
   },
   "linkStore": {
     "title": "Link a store",
@@ -458,8 +458,7 @@
       "nintendo": "Sign in with your Nintendo Account, then tap “Select this account”.",
       "epic": "Sign in with your Epic account. “Sign in with Google” doesn't work here.",
       "ea": "Sign in to ea.com: you'll be brought back here when done.",
-      "psn": "Sign in with your PlayStation account: you'll be brought back here when done.",
-      "steam": "Sign in to Steam: you'll be brought back here when done."
+      "psn": "Sign in with your PlayStation account: you'll be brought back here when done."
     },
     "failed": {
       "gog": "GOG didn't accept the sign-in. Try again.",
@@ -467,8 +466,7 @@
       "nintendo": "Nintendo didn't accept the sign-in. Try again within a few minutes.",
       "epic": "Epic didn't return the code. Sign in with email and password, not Google, and try again.",
       "ea": "EA didn't return the token. Sign in to ea.com first, then try again.",
-      "psn": "PlayStation didn't return the code. Sign in to playstation.com first, then try again.",
-      "steam": "Steam didn't return the token. Sign in to Steam first, then try again."
+      "psn": "PlayStation didn't return the code. Sign in to playstation.com first, then try again."
     }
   },
   "linkSteam": {
@@ -480,9 +478,9 @@
     "profileHint": "Your profile and game details must be public.",
     "profileFailed": "Can't find this profile, or it isn't public.",
     "familyTitle": "With your family",
-    "familyHint": "Sign in to Steam: the app reads the token on its own and brings in the games shared in your family too. Your profile can stay private.",
-    "familySubmit": "Sign in to Steam",
-    "familyLimit": "The token lasts a day: to refresh the family, sign in again from Libraries."
+    "familyHint": "Sign in with the Steam app: it brings in the games shared in your family too, and your profile can stay private.",
+    "familySubmit": "Sign in with Steam",
+    "familyLimit": "It renews itself. On Steam it shows up as a new device in your Steam Guard list."
   },
   "linkXbox": {
     "back": "Back",
@@ -521,5 +519,23 @@
       "country": "Xbox isn't available in this Microsoft account's country.",
       "child": "This is a child account: an adult in the Microsoft family needs to consent."
     }
+  },
+  "steamLogin": {
+    "title": "Sign in with Steam",
+    "preparing": "Preparing the code…",
+    "openHint": "If the Steam app is on this phone, the confirmation opens there, with nothing to scan.",
+    "openApp": "Open in the Steam app",
+    "scanHint": "Or scan the code with the Steam app on another phone: Steam Guard, then “Sign in with a QR code”.",
+    "qrAlt": "QR code to scan with the Steam app",
+    "unusualHint": "Steam may flag an unusual sign-in from Amsterdam: that's the PileCue server. Choose «Through my web browser», then «Other», then «Sign in to Steam».",
+    "validFor": "The code is valid for 5 minutes.",
+    "newCode": "Generate a new code",
+    "scanned": "Confirm in the Steam app",
+    "expired": "The code has expired.",
+    "failed": "Steam didn't confirm the sign-in.",
+    "wrongAccount": "You signed in with a different Steam account than the expected one.",
+    "retry": "Try again",
+    "startFailed": "Couldn't prepare the code.",
+    "done": "Steam linked: import started"
   }
 }

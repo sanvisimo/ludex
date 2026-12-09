@@ -25,10 +25,14 @@ import { openOnWeb } from '../../../lib/web-links';
 
 const SYNC_POLL_MS = 3000;
 
-/** Ricollegare: il codice per Xbox, la WebView per tutti gli altri. */
 function relink(account: Pick<StoreAccount, 'id' | 'store'>) {
   if (account.store === 'xbox')
     router.push({ pathname: '/link/xbox', params: { accountId: account.id } });
+  else if (account.store === 'steam')
+    router.push({
+      pathname: '/link/steam-login',
+      params: { accountId: account.id },
+    });
   else
     router.push({
       pathname: '/login/[store]',
@@ -189,7 +193,9 @@ function AccountCard({
             {tStore(account.store)}
           </Text>
           <Text color="color11" numberOfLines={1}>
-            {storeAccountName(account)}
+            {account.label && account.displayName
+              ? `${account.displayName} · ${account.label}`
+              : storeAccountName(account)}
           </Text>
         </YStack>
         <Pressable onPress={onRename} hitSlop={8} accessibilityRole="button">

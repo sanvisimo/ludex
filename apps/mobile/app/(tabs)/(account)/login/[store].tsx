@@ -52,20 +52,16 @@ function StoreLoginView({
   const queryClient = useQueryClient();
   const login = storeLogins[store];
 
-  // Steam non ha un `loginUrl`: la sua pagina è fissa.
   const loginUrl = useQuery({
     ...api.accounts.loginUrl.queryOptions({
       input: { store, accountId },
     }),
-    enabled: store !== 'steam',
     // Su Amazon lo `state` è il serial di un dispositivo appena deciso: deve
     // restare quello del login aperto, quindi niente ricariche.
     staleTime: Infinity,
     gcTime: 0,
   });
-  const serverUrl = loginUrl.data?.url ?? null;
-  const startUrl =
-    login.kind === 'page' ? (login.start ?? serverUrl) : serverUrl;
+  const startUrl = loginUrl.data?.url ?? null;
 
   const view = useRef<WebView<object>>(null);
   const [uri, setUri] = useState<string | null>(null);
@@ -73,21 +69,23 @@ function StoreLoginView({
   const [problem, setProblem] = useState<string | null>(null);
   // Un valore si manda una volta: lo stesso indirizzo passa da più eventi.
   const sent = useRef(false);
-  // Le letture della pagina senza valore: alla seconda, dopo un login fatto, il
-  // negozio non lo dà e si smette, invece di rimbalzare fra login e pagina.
-  const emptyReads = useRef(0);
+  // Al login si va una volta, e alla pagina del valore si torna una volta:
+  // una seconda pagina vuota vuol dire che il negozio non lo dà, e si smette
+  // invece di rimbalzare.
+  const phase = useRef<'start' | 'login' | 'back'>('start');
+  // La pagina dell'account Sony si carica anche senza sessione, prima di
+  // portare al login: il login conta fatto solo dopo averne visto la pagina.
+  const sawLogin = useRef(false);
 
   const link = useMutation({
     mutationFn: (value: string) =>
-      store === 'steam'
-        ? client.accounts.steamLogin.token({ token: value, label, accountId })
-        : client.accounts.link({
-            store,
-            value,
-            label,
-            accountId,
-            state: loginUrl.data?.state ?? null,
-          }),
+      client.accounts.link({
+        store,
+        value,
+        label,
+        accountId,
+        state: loginUrl.data?.state ?? null,
+      }),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: api.accounts.list.key() }),
@@ -114,10 +112,26 @@ function StoreLoginView({
 
   function retry() {
     sent.current = false;
-    emptyReads.current = 0;
+    phase.current = 'start';
+    sawLogin.current = false;
     setProblem(null);
     setUri(null);
     setAttempt((n) => n + 1);
+  }
+
+  // Ricaricare anche quando l'indirizzo è lo stesso: la pagina del valore da
+  // riaprire può essere quella di partenza.
+  function goTo(url: string) {
+    setUri(url);
+    setAttempt((n) => n + 1);
+  }
+
+  function goToLogin() {
+    if (login.kind !== 'page' || phase.current !== 'start' || !login.login)
+      return false;
+    phase.current = 'login';
+    goTo(login.login);
+    return true;
   }
 
   // `landing`: l'indirizzo è il valore. Fermarlo qui evita che la WebView
@@ -141,7 +155,16 @@ function StoreLoginView({
       return;
     }
     const url = parseUrl(state.url);
-    if (url && login.loggedIn(url) && startUrl) setUri(startUrl);
+    if (!url) return;
+    if (!login.loggedIn(url)) {
+      sawLogin.current = true;
+    } else if (sawLogin.current) {
+      if (phase.current === 'back' || !startUrl) return;
+      phase.current = 'back';
+      goTo(startUrl);
+    } else {
+      goToLogin();
+    }
   }
 
   function onMessage(event: WebViewMessageEvent) {
@@ -153,9 +176,7 @@ function StoreLoginView({
     }
     // Non entrato: si va al login. Epic il login l'ha già fatto prima della
     // pagina, quindi una pagina vuota lì è un rifiuto.
-    emptyReads.current += 1;
-    if (login.login && emptyReads.current < 2) setUri(login.login);
-    else setProblem(t(`failed.${store}`));
+    if (!goToLogin()) setProblem(t(`failed.${store}`));
   }
 
   const source = uri ?? startUrl;

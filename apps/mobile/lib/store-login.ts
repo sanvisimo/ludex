@@ -1,7 +1,10 @@
 import type { LinkableStore } from '@repo/contracts';
 
-/** I negozi che si collegano con la WebView. Xbox ha un codice, non un login. */
-export type WebViewStore = Exclude<LinkableStore, 'xbox'>;
+/**
+ * I negozi che si collegano con la WebView. Xbox ha un codice e Steam il QR del
+ * server: nessuno dei due è un login da leggere.
+ */
+export type WebViewStore = Exclude<LinkableStore, 'xbox' | 'steam'>;
 
 export const webViewStores: WebViewStore[] = [
   'gog',
@@ -10,11 +13,7 @@ export const webViewStores: WebViewStore[] = [
   'epic',
   'ea',
   'psn',
-  'steam',
 ];
-
-const STEAM_TOKEN_PAGE =
-  'https://store.steampowered.com/pointssummary/ajaxgetasyncconfig';
 
 /**
  * Come si legge, in una WebView, il valore che sul web l'utente incolla.
@@ -22,16 +21,15 @@ const STEAM_TOKEN_PAGE =
  * `landing`: il login finisce su un indirizzo che contiene già il valore
  * (GOG, Amazon, Nintendo). Lo si ferma lì e si manda l'indirizzo intero.
  *
- * `page`: il valore è il testo di una pagina (Epic, EA, PSN, Steam). Si apre
- * `start`; se la pagina non ha il valore perché la WebView non è entrata nel
- * negozio, si apre `login`, e appena l'indirizzo dice che il login è finito
- * (`loggedIn`) si torna a `start`. `null` = l'indirizzo di `loginUrl`.
+ * `page`: il valore è il testo di una pagina (Epic, EA, PSN). Si apre
+ * l'indirizzo di `loginUrl`; se la pagina non ha il valore perché la WebView non
+ * è entrata nel negozio, si apre `login`, e appena l'indirizzo dice che il login
+ * è finito (`loggedIn`) si torna alla pagina.
  */
 export type StoreLogin =
   | { kind: 'landing'; match: (url: string) => boolean }
   | {
       kind: 'page';
-      start: string | null;
       isPage: (url: string) => boolean;
       login: string | null;
       loggedIn: (url: URL) => boolean;
@@ -62,7 +60,6 @@ export const storeLogins: Record<WebViewStore, StoreLogin> = {
   // `loginUrl` è già il login, col ritorno su `id/api/redirect`.
   epic: {
     kind: 'page',
-    start: null,
     isPage: (url) =>
       url.startsWith('https://www.epicgames.com/id/api/redirect'),
     login: null,
@@ -72,7 +69,6 @@ export const storeLogins: Record<WebViewStore, StoreLogin> = {
   // `loginUrl` è la pagina del token, che vale solo dopo il login su ea.com.
   ea: {
     kind: 'page',
-    start: null,
     isPage: (url) => url.startsWith('https://accounts.ea.com/connect/auth'),
     login: 'https://www.ea.com/login',
     loggedIn: (url) =>
@@ -82,26 +78,15 @@ export const storeLogins: Record<WebViewStore, StoreLogin> = {
   // `loginUrl` è `ssocookie`, che vale solo dopo il login su Sony.
   psn: {
     kind: 'page',
-    start: null,
     isPage: (url) =>
       url.startsWith('https://ca.account.sony.com/api/v1/ssocookie'),
-    login: 'https://my.account.sony.com/',
+    // La radice di `my.account.sony.com` è un 404: il login parte dalla pagina
+    // dell'account.
+    login: 'https://my.account.sony.com/central/management/',
     loggedIn: (url) =>
       url.hostname === 'my.account.sony.com' &&
       !url.pathname.includes('signin'),
     ready: hasValue('npsso'),
-  },
-  // `loginUrl` per Steam è nullo: il token si legge dalla pagina dei punti.
-  steam: {
-    kind: 'page',
-    start: STEAM_TOKEN_PAGE,
-    isPage: (url) => url.startsWith(STEAM_TOKEN_PAGE),
-    login:
-      'https://store.steampowered.com/login/?redirect=pointssummary/ajaxgetasyncconfig',
-    loggedIn: (url) =>
-      url.hostname === 'store.steampowered.com' &&
-      !url.pathname.startsWith('/login'),
-    ready: hasValue('webapi_token'),
   },
 };
 

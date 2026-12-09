@@ -125,11 +125,11 @@ export async function startSteamLogin(
       try {
         const account = await linkSteamLogin(userId, login, options);
         pending.accountId = account.id;
-        pending.status = 'done';
 
-        // Collegare e importare sono la stessa azione per l'utente, come per
-        // gli altri negozi. Dopo `done`: un accodamento che fallisce non deve
-        // rovesciare un login riuscito.
+        // Collegare e importare sono la stessa azione per l'utente. `done` va
+        // dopo l'accodamento: il client, letto `done`, rilegge gli account, e
+        // solo se l'import è già in coda li trova `syncing` e aspetta la fine.
+        // Un accodamento che fallisce non deve rovesciare un login riuscito.
         await enqueueImport('steam', { storeAccountId: account.id }).catch(
           (error: unknown) =>
             console.error(
@@ -137,6 +137,7 @@ export async function startSteamLogin(
               error instanceof Error ? error.message : error,
             ),
         );
+        if (current()) pending.status = 'done';
       } catch (error) {
         if (!current()) return;
         pending.status = 'failed';
