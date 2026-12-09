@@ -10,8 +10,11 @@ import {
 } from '../../test/factories';
 import { fetchSteamPersonaName } from '../external/steam';
 import {
+  beginSteamPasswordLogin,
   beginSteamQrLogin,
+  type SteamGuard,
   type SteamLogin,
+  SteamPasswordError,
   SteamQrTimeoutError,
   SteamWebTokenError,
 } from '../external/steam-auth';
@@ -20,7 +23,9 @@ import { enqueueImport } from '../queue/imports';
 import {
   removeSteamLogin,
   startSteamLogin,
+  startSteamPasswordLogin,
   steamLoginStatus,
+  submitSteamLoginCode,
 } from './steam-login';
 import {
   linkSteamLogin,
@@ -36,6 +41,7 @@ import {
 vi.mock('../external/steam-auth', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../external/steam-auth')>()),
   beginSteamQrLogin: vi.fn(),
+  beginSteamPasswordLogin: vi.fn(),
 }));
 vi.mock('../external/steam', () => ({
   resolveSteamId: vi.fn(),
@@ -48,6 +54,7 @@ vi.mock('../queue/imports', () => ({
 }));
 
 const mockedBegin = vi.mocked(beginSteamQrLogin);
+const mockedPassword = vi.mocked(beginSteamPasswordLogin);
 const mockedPersona = vi.mocked(fetchSteamPersonaName);
 const mockedEnqueue = vi.mocked(enqueueImport);
 
@@ -259,6 +266,124 @@ describe('login Steam col QR', () => {
     mockedBegin.mockRejectedValueOnce(new Error('Steam non risponde'));
 
     await expect(startSteamLogin(userId)).rejects.toThrow('Steam non risponde');
+  });
+});
+
+/** Un login con la password finto: Steam chiede `guard`, e lo si fa confermare a comando. */
+function fakePassword(
+  guard: SteamGuard = { confirm: 'app', code: 'app' },
+  submitCode = vi.fn<(code: string) => Promise<void>>(async () => {}),
+) {
+  let resolve!: (value: SteamLogin) => void;
+  const result = new Promise<SteamLogin>((res) => {
+    resolve = res;
+  });
+  mockedPassword.mockImplementationOnce(async () => ({
+    guard,
+    result,
+    submitCode,
+    cancel: vi.fn(),
+  }));
+  return { resolve, submitCode };
+}
+
+describe('login Steam con la password', () => {
+  let userId: string;
+  const credenziali = { accountName: 'sanvitest', password: 'segreta' };
+
+  beforeEach(async () => {
+    process.env.STORE_TOKEN_KEY = Buffer.alloc(32, 7).toString('base64');
+    resetStoreTokenKey();
+    userId = await createUser();
+    mockedPersona.mockResolvedValue('sanvitest');
+    mockedEnqueue.mockResolvedValue(undefined as never);
+  });
+
+  it("all'approvazione nell'app scrive l'account e accoda l'import, come il QR", async () => {
+    const steam = fakePassword();
+    const { loginId, guard } = await startSteamPasswordLogin(
+      userId,
+      credenziali,
+      { label: 'test' },
+    );
+
+    expect(guard).toEqual({ confirm: 'app', code: 'app' });
+    expect(mockedPassword).toHaveBeenCalledWith('sanvitest', 'segreta');
+    expect(steamLoginStatus(userId, loginId).status).toBe('waiting');
+
+    steam.resolve(login());
+    await vi.waitFor(() =>
+      expect(steamLoginStatus(userId, loginId).status).toBe('done'),
+    );
+
+    const [account] = await accountsOf(userId);
+    expect(account).toMatchObject({
+      externalAccountId: STEAM_ID,
+      label: 'test',
+    });
+    expect(mockedEnqueue).toHaveBeenCalledWith('steam', {
+      storeAccountId: account!.id,
+    });
+  });
+
+  it('passa il codice di Steam Guard alla sessione', async () => {
+    const steam = fakePassword({ confirm: null, code: 'email' });
+    const { loginId } = await startSteamPasswordLogin(userId, credenziali);
+
+    expect(await submitSteamLoginCode(userId, loginId, 'AB12C')).toBe(true);
+    expect(steam.submitCode).toHaveBeenCalledWith('AB12C');
+  });
+
+  it('un codice sbagliato si può riscrivere: il login resta in attesa', async () => {
+    const submitCode = vi
+      .fn<(code: string) => Promise<void>>(async () => {})
+      .mockRejectedValueOnce(new SteamPasswordError('bad_code'));
+    fakePassword({ confirm: null, code: 'app' }, submitCode);
+    const { loginId } = await startSteamPasswordLogin(userId, credenziali);
+
+    await expect(
+      submitSteamLoginCode(userId, loginId, 'XXXXX'),
+    ).rejects.toMatchObject({ reason: 'bad_code' });
+    expect(steamLoginStatus(userId, loginId).status).toBe('waiting');
+    expect(await submitSteamLoginCode(userId, loginId, 'AB12C')).toBe(true);
+  });
+
+  it('il codice di un login altrui, o che non c’è, non arriva a nessuna sessione', async () => {
+    const steam = fakePassword();
+    const { loginId } = await startSteamPasswordLogin(userId, credenziali);
+    const altro = await createUser();
+
+    expect(await submitSteamLoginCode(altro, loginId, 'AB12C')).toBe(false);
+    expect(
+      await submitSteamLoginCode(userId, crypto.randomUUID(), 'AB12C'),
+    ).toBe(false);
+    expect(steam.submitCode).not.toHaveBeenCalled();
+  });
+
+  it('nome o password sbagliati non lasciano niente da ricordare', async () => {
+    mockedPassword.mockRejectedValueOnce(
+      new SteamPasswordError('bad_credentials'),
+    );
+
+    await expect(
+      startSteamPasswordLogin(userId, credenziali),
+    ).rejects.toMatchObject({ reason: 'bad_credentials' });
+    expect(await accountsOf(userId)).toHaveLength(0);
+  });
+
+  it('un login con la password fatto con un altro account non tocca niente', async () => {
+    const atteso = await seedAccount(userId, '76561190000000001');
+    const steam = fakePassword();
+    const { loginId } = await startSteamPasswordLogin(userId, credenziali, {
+      relinking: atteso,
+    });
+
+    steam.resolve(login(STEAM_ID));
+    await vi.waitFor(() =>
+      expect(steamLoginStatus(userId, loginId).status).toBe('failed'),
+    );
+    expect(steamLoginStatus(userId, loginId).reason).toBe('wrong_account');
+    expect(mockedEnqueue).not.toHaveBeenCalled();
   });
 });
 

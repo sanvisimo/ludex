@@ -117,7 +117,9 @@ import {
 import {
   removeSteamLogin,
   startSteamLogin,
+  startSteamPasswordLogin,
   steamLoginStatus,
+  submitSteamLoginCode,
 } from '../services/steam-login';
 import { startXboxLogin, xboxLoginStatus } from '../services/xbox-login';
 import {
@@ -163,7 +165,7 @@ import { getUserSettings, updateUserSettings } from '../services/user-settings';
 import { enqueueImportsOnOpen } from '../services/library-sync';
 import { eventForUser, liveEvents } from '../lib/events';
 import { SteamLibraryNotVisibleError } from '../external/steam';
-import { SteamWebTokenError } from '../external/steam-auth';
+import { SteamPasswordError, SteamWebTokenError } from '../external/steam-auth';
 import {
   enqueueImport,
   importPhase,
@@ -193,6 +195,17 @@ function csvFileError(error: unknown) {
  * account GOG passato a un ricollegamento Amazon, è un 404 e non un collegamento
  * nuovo fatto di nascosto.
  */
+/** Il rifiuto di Steam al login con la password, con la `reason` per la schermata. */
+function steamPasswordRefused(error: unknown): never {
+  if (error instanceof SteamPasswordError) {
+    throw new ORPCError('BAD_REQUEST', {
+      message: error.message,
+      data: { reason: error.reason },
+    });
+  }
+  throw error;
+}
+
 async function relinkTarget(
   userId: string,
   store: string,
@@ -419,6 +432,38 @@ export const router = os.router({
             syncPhase: 'queued' as const,
             wishlistSyncing: false,
           };
+        }),
+
+      password: os.accounts.steamLogin.password
+        .use(authed)
+        .handler(async ({ input, context }) => {
+          const relinking = await relinkTarget(
+            context.user.id,
+            'steam',
+            input.accountId,
+          );
+          return startSteamPasswordLogin(
+            context.user.id,
+            { accountName: input.accountName, password: input.password },
+            {
+              label: input.label,
+              relinking,
+              playedMinMinutes: input.playedMinMinutes,
+            },
+          ).catch(steamPasswordRefused);
+        }),
+
+      code: os.accounts.steamLogin.code
+        .use(authed)
+        .handler(async ({ input, context }) => {
+          const found = await submitSteamLoginCode(
+            context.user.id,
+            input.loginId,
+            input.code,
+          ).catch(steamPasswordRefused);
+          if (!found)
+            throw new ORPCError('NOT_FOUND', { message: 'Login inesistente' });
+          return { ok: true as const };
         }),
 
       status: os.accounts.steamLogin.status

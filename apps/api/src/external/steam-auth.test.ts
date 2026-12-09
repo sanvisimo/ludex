@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  beginSteamPasswordLogin,
   beginSteamQrLogin,
   jwtExpiresAt,
   parseSteamWebToken,
@@ -9,6 +10,7 @@ import {
   SteamQrTimeoutError,
   SteamWebTokenError,
   STEAM_LOGIN_USER_AGENT,
+  SteamPasswordError,
 } from './steam-auth';
 
 // Il confine è `steam-session`: si finge lì, non su `fetch`. La libreria parla
@@ -37,16 +39,32 @@ const fake = vi.hoisted(() => ({
   steamId: '76561190000000042',
   cancelled: false,
   timeout: 0,
+  // La password: le conferme che Steam chiede, e i suoi rifiuti.
+  validActions: [] as { type: number }[],
+  credentialsError: null as (Error & { eresult?: number }) | null,
+  codeError: null as (Error & { eresult?: number }) | null,
+  credentials: null as { accountName: string; password: string } | null,
+  codes: [] as string[],
 }));
 
 vi.mock('steam-session', () => ({
   EAuthTokenPlatformType: { MobileApp: 3, WebBrowser: 1 },
+  EAuthSessionGuardType: {
+    EmailCode: 2,
+    DeviceCode: 3,
+    DeviceConfirmation: 4,
+    EmailConfirmation: 5,
+  },
   EResult: {
     InvalidPassword: 5,
     AccessDenied: 15,
     Timeout: 16,
     Revoked: 26,
     Expired: 27,
+    InvalidLoginAuthCode: 65,
+    RateLimitExceeded: 84,
+    AccountLoginDeniedThrottle: 87,
+    TwoFactorCodeMismatch: 88,
     5: 'InvalidPassword',
     15: 'AccessDenied',
     16: 'Timeout',
@@ -69,6 +87,21 @@ vi.mock('steam-session', () => ({
       fake.handlers[event] = handler;
       fake.timeout = this.loginTimeout;
       return this;
+    }
+    async startWithCredentials(details: {
+      accountName: string;
+      password: string;
+    }) {
+      fake.credentials = details;
+      if (fake.credentialsError) throw fake.credentialsError;
+      return {
+        actionRequired: fake.validActions.length > 0,
+        validActions: fake.validActions,
+      };
+    }
+    async submitSteamGuardCode(code: string) {
+      if (fake.codeError) throw fake.codeError;
+      fake.codes.push(code);
     }
     async startWithQR() {
       fake.timeout = this.loginTimeout;
@@ -306,6 +339,92 @@ describe('beginSteamQrLogin', () => {
     session.cancel();
 
     expect(fake.cancelled).toBe(true);
+  });
+});
+
+describe('beginSteamPasswordLogin', () => {
+  beforeEach(() => {
+    fake.handlers = {};
+    fake.loginRefresh = jwt(9_000);
+    fake.access = jwt(2_000);
+    fake.cookiesError = null;
+    fake.cookies = null;
+    fake.cancelled = false;
+    fake.validActions = [{ type: 3 }, { type: 4 }];
+    fake.credentialsError = null;
+    fake.codeError = null;
+    fake.codes = [];
+  });
+
+  it('entra come il QR, da browser, e dice cosa chiede Steam', async () => {
+    const session = await beginSteamPasswordLogin('sanvitest', 'segreta');
+
+    expect(fake.platform).toBe(1);
+    expect(fake.options?.userAgent).toBe(STEAM_LOGIN_USER_AGENT);
+    expect(fake.credentials).toEqual({
+      accountName: 'sanvitest',
+      password: 'segreta',
+    });
+    // Misurato su sanvitest: DeviceCode e DeviceConfirmation.
+    expect(session.guard).toEqual({ confirm: 'app', code: 'app' });
+  });
+
+  it('Steam Guard via email: un codice, e nessuna approvazione', async () => {
+    fake.validActions = [{ type: 2 }];
+
+    const session = await beginSteamPasswordLogin('sanvitest', 'segreta');
+
+    expect(session.guard).toEqual({ confirm: null, code: 'email' });
+  });
+
+  it("all'approvazione rende lo stesso credenziale del QR", async () => {
+    const session = await beginSteamPasswordLogin('sanvitest', 'segreta');
+
+    fake.handlers.authenticated!();
+
+    await expect(session.result).resolves.toMatchObject({
+      steamId: '76561190000000042',
+      credentials: {
+        accessToken: fake.access,
+        refreshToken: fake.loginRefresh,
+      },
+    });
+  });
+
+  it.each([
+    [5, 'bad_credentials'],
+    [84, 'rate_limited'],
+    [87, 'rate_limited'],
+  ])('un rifiuto di Steam (%i) diventa %s', async (eresult, reason) => {
+    fake.credentialsError = refused(eresult);
+
+    const error = await beginSteamPasswordLogin('sanvitest', 'sbagliata').catch(
+      (e: unknown) => e,
+    );
+
+    expect(error).toBeInstanceOf(SteamPasswordError);
+    expect(error).toMatchObject({ reason });
+    expect(fake.cancelled).toBe(true);
+  });
+
+  it('un errore senza una ragione nota resta com’è', async () => {
+    fake.credentialsError = refused(16);
+
+    await expect(
+      beginSteamPasswordLogin('sanvitest', 'segreta'),
+    ).rejects.not.toBeInstanceOf(SteamPasswordError);
+  });
+
+  it('il codice arriva alla sessione, e uno sbagliato è bad_code', async () => {
+    const session = await beginSteamPasswordLogin('sanvitest', 'segreta');
+
+    await session.submitCode('AB12C');
+    expect(fake.codes).toEqual(['AB12C']);
+
+    fake.codeError = refused(88);
+    await expect(session.submitCode('XXXXX')).rejects.toMatchObject({
+      reason: 'bad_code',
+    });
   });
 });
 

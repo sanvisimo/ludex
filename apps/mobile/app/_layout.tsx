@@ -11,7 +11,10 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { IntlProvider } from 'use-intl';
 
 import en from '../messages/en.json';
@@ -19,6 +22,11 @@ import it from '../messages/it.json';
 import { BacklogViewProvider } from '../lib/backlog-filter';
 import { authClient } from '../lib/auth';
 import { PreferencesProvider, usePreferences } from '../lib/preferences';
+
+// La barra delle schede di React Navigation: 49 punti oltre l'area sicura.
+const TAB_BAR_HEIGHT = 49;
+
+const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 const messages = { it, en };
 const queryClient = new QueryClient();
@@ -54,13 +62,21 @@ export default function RootLayout() {
 
 function Providers() {
   const { dark, resolvedLocale } = usePreferences();
+  const insets = useSafeAreaInsets();
   return (
     <TamaguiProvider config={config} defaultTheme={dark ? 'dark' : 'light'}>
-      <IntlProvider locale={resolvedLocale} messages={messages[resolvedLocale]}>
+      <IntlProvider
+        locale={resolvedLocale}
+        messages={messages[resolvedLocale]}
+        timeZone={timeZone}
+      >
         <QueryClientProvider client={queryClient}>
           <StatusBar style={dark ? 'light' : 'dark'} />
           <Routes />
-          <Toaster />
+          <Toaster
+            position="bottom-center"
+            offset={{ bottom: insets.bottom + TAB_BAR_HEIGHT + 12 }}
+          />
         </QueryClientProvider>
       </IntlProvider>
     </TamaguiProvider>

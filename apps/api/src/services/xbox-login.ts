@@ -147,10 +147,11 @@ async function waitForConfirmation(
         options,
       );
       pending.accountId = account.id;
-      pending.status = 'done';
 
-      // Collegare e importare sono la stessa azione per l'utente. Dopo `done`:
-      // un accodamento che fallisce non deve rovesciare un login riuscito.
+      // Collegare e importare sono la stessa azione per l'utente. `done` va
+      // dopo l'accodamento: il client, letto `done`, rilegge gli account, e
+      // solo se l'import è già in coda li trova `syncing` e aspetta la fine.
+      // Un accodamento che fallisce non deve rovesciare un login riuscito.
       await enqueueImport('xbox', { storeAccountId: account.id }).catch(
         (error: unknown) =>
           console.error(
@@ -158,6 +159,7 @@ async function waitForConfirmation(
             error instanceof Error ? error.message : error,
           ),
       );
+      pending.status = 'done';
       return;
     }
     pending.status = 'expired';

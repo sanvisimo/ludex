@@ -432,12 +432,22 @@ export const StoreAccountSchema = z.object({
 export const SteamLoginStartSchema = z.object({
   // Identifica la sessione: si rende a `steamLogin.status`.
   loginId: z.uuid(),
-  // L'indirizzo dentro il QR. Sul mobile, dove il telefono è lo stesso che ha
-  // l'app, si potrà aprire invece di scansionarlo.
+  // L'indirizzo dentro il QR.
   qrUrl: z.string(),
   // Il QR già disegnato, come immagine in data URL: web e mobile lo mostrano
   // senza una libreria di QR nel bundle.
   qrImage: z.string(),
+});
+
+// Il login Steam con la password, per il telefono: il QR lì non si inquadra.
+// `guard` dice cosa chiede Steam: un'approvazione che arriva da sola (nell'app o
+// dal link nell'email), o un codice da scrivere con `steamLogin.code`.
+export const SteamPasswordStartSchema = z.object({
+  loginId: z.uuid(),
+  guard: z.object({
+    confirm: z.enum(['app', 'email']).nullable(),
+    code: z.enum(['app', 'email']).nullable(),
+  }),
 });
 
 export const SteamLoginStatusSchema = z.object({
