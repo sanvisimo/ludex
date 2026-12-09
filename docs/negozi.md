@@ -647,8 +647,9 @@ Sul branch `feat/9f-steam-login`. Il piano e le ragioni sono in
   la stessa sessione del QR (`WebBrowser`, stesso user agent) con lo stesso
   credenziale. **La password passa a Steam e non si salva né si scrive nei
   log.** Provato su sanvitest dalla rete di casa (`steam:password-probe`):
-  Steam chiede `DeviceCode` o `DeviceConfirmation`. Dal server non ancora
-  misurato. Il web resta col QR.
+  Steam chiede `DeviceCode` o `DeviceConfirmation`. Dal server di produzione
+  funziona (09/12/2026, sanvitest, con l'APK), e Steam mostra nell'app lo
+  stesso controllo dell'accesso insolito del QR. Il web resta col QR.
 - **La famiglia entra come `steam_family`**, con le ore dell'utente e **senza data
   d'acquisto** (è del proprietario, e `backlog.added_at` si porta solo
   indietro). Solo dove l'utente non ha già il gioco: sulla stessa riga Steam di

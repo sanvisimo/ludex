@@ -518,8 +518,11 @@ Due differenze dal wireframe:
   `steamLogin.code`, il QR resta sul sito. La password non si salva.
   Provato lo stesso giorno sull'emulatore, col server di sviluppo: sanvitest
   collegato, import finito, e Librerie al ritorno aveva già la data nuova (la
-  correzione di `done` regge). **Da provare**: il login dal server di
-  produzione, con un APK nuovo dopo il merge, sempre con sanvitest.
+  correzione di `done` regge). Dal server di produzione, con l'APK dopo il
+  merge della PR #177: funziona, e Steam mostra nell'app il controllo
+  dell'accesso insolito, come per il QR del sito. Quindi la nota su Amsterdam
+  sta ora nella schermata d'attesa, dove il controllo compare, e non più sotto
+  il modulo; e «Preferisci il codice QR?» ha il link al sito.
 - **Xbox, 04/12/2026: funziona.** Scelte, «Ottieni il codice», conferma su
   microsoft.com/link: stessa riga aggiornata e import di 128 giochi, 102
   risolti, 15 da sistemare. Commento dell'utente: **i toast si leggono poco

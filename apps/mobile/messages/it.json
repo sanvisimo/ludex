@@ -526,7 +526,7 @@
     "passwordField": "Password",
     "submit": "Accedi",
     "passwordNote": "La password va a Steam passando da PileCue, e non viene salvata. PileCue tiene solo l'accesso alla libreria: lo togli da Steam Guard, fra i dispositivi autorizzati.",
-    "qrOnWeb": "Preferisci il codice QR? È sul sito, da aprire sul computer.",
+    "qrOnWeb": "Preferisci il codice QR? È <link>sul sito</link>, da aprire sul computer.",
     "signingIn": "Accedo…",
     "confirmApp": "Approva l'accesso nell'app Steam, nella scheda Steam Guard.",
     "confirmEmail": "Apri il link nell'email che ti ha mandato Steam.",

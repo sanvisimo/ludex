@@ -526,7 +526,7 @@
     "passwordField": "Password",
     "submit": "Sign in",
     "passwordNote": "Your password goes to Steam through PileCue and isn't saved. PileCue only keeps access to your library: you can remove it in Steam Guard, under authorized devices.",
-    "qrOnWeb": "Prefer the QR code? It's on the website, to open on a computer.",
+    "qrOnWeb": "Prefer the QR code? It's <link>on the website</link>, to open on a computer.",
     "signingIn": "Signing in…",
     "confirmApp": "Approve the sign-in in the Steam app, in the Steam Guard tab.",
     "confirmEmail": "Open the link in the email Steam sent you.",
