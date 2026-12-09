@@ -639,6 +639,16 @@ Sul branch `feat/9f-steam-login`. Il piano e le ragioni sono in
   (`accounts.steamLogin.{start,status,remove}`); cinque minuti per il QR, e un
   riavvio costa un QR da rifare. Con più repliche servirebbe Redis. A conferma
   l'account è già scritto e l'import accodato.
+- **Sul telefono, nome utente e password al posto del QR** (09/12/2026). Il QR
+  lì non si inquadra: la fotocamera dell'app Steam dovrebbe guardare lo stesso
+  schermo, e il link `s.team/q/…` apre l'app senza fare nulla. Il mobile manda
+  nome e password (`accounts.steamLogin.password`), Steam chiede
+  l'approvazione nell'app o un codice (`accounts.steamLogin.code`), e da lì è
+  la stessa sessione del QR (`WebBrowser`, stesso user agent) con lo stesso
+  credenziale. **La password passa a Steam e non si salva né si scrive nei
+  log.** Provato su sanvitest dalla rete di casa (`steam:password-probe`):
+  Steam chiede `DeviceCode` o `DeviceConfirmation`. Dal server non ancora
+  misurato. Il web resta col QR.
 - **La famiglia entra come `steam_family`**, con le ore dell'utente e **senza data
   d'acquisto** (è del proprietario, e `backlog.added_at` si porta solo
   indietro). Solo dove l'utente non ha già il gioco: sulla stessa riga Steam di

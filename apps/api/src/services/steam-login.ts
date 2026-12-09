@@ -4,7 +4,12 @@ import { db, schema } from '@repo/db';
 import { eq } from '@repo/db/orm';
 import QRCode from 'qrcode';
 
-import { beginSteamQrLogin, SteamQrTimeoutError } from '../external/steam-auth';
+import {
+  beginSteamPasswordLogin,
+  beginSteamQrLogin,
+  type SteamLogin,
+  SteamQrTimeoutError,
+} from '../external/steam-auth';
 import { enqueueImport } from '../queue/imports';
 import {
   findStoreAccount,
@@ -15,7 +20,9 @@ import {
 import { pruneSubscriptionCopies } from './subscription-copies';
 
 /**
- * Il login Steam col QR (9f), dal lato del server.
+ * Il login Steam col QR (9f), dal lato del server. Sul telefono, dove il QR
+ * non si inquadra, lo stesso giro parte da nome utente e password
+ * (`startSteamPasswordLogin`).
  *
  * **Non è una mutazione come `link`.** Gli altri negozi si collegano con un
  * valore che l'utente incolla: una richiesta, una risposta. Qui il QR è una
@@ -57,6 +64,8 @@ export type SteamLoginStatus = {
 type Pending = SteamLoginStatus & {
   userId: string;
   cancel: () => void;
+  /** Solo per il login con la password, se Steam chiede un codice. */
+  submitCode?: (code: string) => Promise<void>;
 };
 
 const logins = new Map<string, Pending>();
@@ -80,15 +89,94 @@ const GONE: SteamLoginStatus = {
  * Rifarlo è sempre permesso: un secondo account Steam va collegabile, e
  * ricollegare lo stesso non ha nessun avviso da dare — il blocco non è venuto dai
  * dispositivi in più (l'utente li ha rifatti a decine altrove senza conseguenze).
- *
- * **Una sola sessione attiva per utente**: aprirne una seconda annulla la prima.
- * Senza, chi apre il dialogo, lo chiude e lo riapre lascia un QR vivo per ogni
- * volta, ciascuno con la sua sessione aperta sui server di Steam.
  */
 export async function startSteamLogin(
   userId: string,
   options: LinkOptions = {},
 ) {
+  const { loginId, pending } = openLogin(userId);
+
+  const session = await beginSteamQrLogin(() => {
+    if (pending.status === 'waiting') pending.status = 'scanned';
+  }).catch((error: unknown) => {
+    // Non è mai partita: niente da ricordare.
+    logins.delete(loginId);
+    throw error;
+  });
+  pending.cancel = session.cancel;
+  follow(userId, loginId, pending, session.result, options);
+
+  return {
+    loginId,
+    qrUrl: session.qrUrl,
+    // Già disegnato: web e mobile lo mostrano come un'immagine, senza una
+    // libreria di QR in più nel bundle.
+    qrImage: await QRCode.toDataURL(session.qrUrl, {
+      margin: 2,
+      width: 320,
+    }),
+  };
+}
+
+/**
+ * Apre un login con nome utente e password: la strada del telefono, dove il QR
+ * non si inquadra. Lo stato si segue con `steamLoginStatus` come per il QR;
+ * `guard` dice alla schermata se aspettare l'approvazione o chiedere un codice.
+ *
+ * `SteamPasswordError` se Steam rifiuta nome e password, o per troppi tentativi.
+ * La password passa a Steam e non resta da nessuna parte.
+ */
+export async function startSteamPasswordLogin(
+  userId: string,
+  login: { accountName: string; password: string },
+  options: LinkOptions = {},
+) {
+  const { loginId, pending } = openLogin(userId);
+
+  const session = await beginSteamPasswordLogin(
+    login.accountName,
+    login.password,
+  ).catch((error: unknown) => {
+    logins.delete(loginId);
+    throw error;
+  });
+  pending.cancel = session.cancel;
+  pending.submitCode = session.submitCode;
+  follow(userId, loginId, pending, session.result, options);
+
+  return { loginId, guard: session.guard };
+}
+
+/**
+ * Manda il codice di Steam Guard a un login con la password. False se il login
+ * non c'è, non è dell'utente o non aspetta un codice; `SteamPasswordError`
+ * (`bad_code`) se il codice è sbagliato, e si può riscrivere.
+ */
+export async function submitSteamLoginCode(
+  userId: string,
+  loginId: string,
+  code: string,
+) {
+  const pending = logins.get(loginId);
+  if (
+    !pending ||
+    pending.userId !== userId ||
+    !pending.submitCode ||
+    pending.status !== 'waiting'
+  ) {
+    return false;
+  }
+  await pending.submitCode(code);
+  return true;
+}
+
+/**
+ * Registra un login nuovo. **Una sola sessione attiva per utente**: aprirne una
+ * seconda annulla la prima. Senza, chi apre il dialogo, lo chiude e lo riapre
+ * lascia un QR vivo per ogni volta, ciascuno con la sua sessione aperta sui
+ * server di Steam.
+ */
+function openLogin(userId: string) {
   for (const [id, pending] of logins) {
     if (pending.userId !== userId) continue;
     pending.cancel();
@@ -104,22 +192,24 @@ export async function startSteamLogin(
     cancel: () => {},
   };
   logins.set(loginId, pending);
+  setTimeout(() => logins.delete(loginId), REMEMBER_MS).unref();
+  return { loginId, pending };
+}
 
-  const session = await beginSteamQrLogin(() => {
-    if (pending.status === 'waiting') pending.status = 'scanned';
-  }).catch((error: unknown) => {
-    // Non è mai partita: niente da ricordare.
-    logins.delete(loginId);
-    throw error;
-  });
-  pending.cancel = session.cancel;
-
-  // Una sessione che qualcun altro ha annullato (una seconda `startSteamLogin`)
-  // non si risolve né si rifiuta, ma per sicurezza ogni esito controlla di essere
+/** Quando Steam conferma scrive l'account e accoda l'import; lo stato lo racconta. */
+function follow(
+  userId: string,
+  loginId: string,
+  pending: Pending,
+  result: Promise<SteamLogin>,
+  options: LinkOptions,
+) {
+  // Una sessione che qualcun altro ha annullato (un secondo login) non si
+  // risolve né si rifiuta, ma per sicurezza ogni esito controlla di essere
   // ancora quella in tabella.
   const current = () => logins.get(loginId) === pending;
 
-  session.result.then(
+  result.then(
     async (login) => {
       if (!current()) return;
       try {
@@ -164,19 +254,6 @@ export async function startSteamLogin(
       );
     },
   );
-
-  setTimeout(() => logins.delete(loginId), REMEMBER_MS).unref();
-
-  return {
-    loginId,
-    qrUrl: session.qrUrl,
-    // Già disegnato: web e mobile lo mostrano come un'immagine, senza una
-    // libreria di QR in più nel bundle.
-    qrImage: await QRCode.toDataURL(session.qrUrl, {
-      margin: 2,
-      width: 320,
-    }),
-  };
 }
 
 /**

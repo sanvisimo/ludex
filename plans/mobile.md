@@ -507,6 +507,19 @@ Due differenze dal wireframe:
   non li trovava `syncing` e non aspettava la fine. Ora `done` arriva dopo
   l'accodamento, in `steam-login.ts` e `xbox-login.ts`. Da riprovare col
   login Steam al passo 5.
+- **Steam sul telefono, 09/12/2026: password al posto del QR.** Sull'APK
+  «Apri nell'app Steam» apre l'app su Steam Guard e non fa nulla: Steam
+  approva un QR solo inquadrandolo, e il QR sullo stesso telefono non si
+  inquadra. Provato il login con nome utente e password
+  (`steam:password-probe`, su sanvitest, dalla rete di casa): Steam chiede
+  l'approvazione nell'app o il codice, e i cookie della famiglia arrivano come
+  col QR. Scelto quello: `link/steam-login.tsx` è un modulo (nome, password,
+  poi approvazione o codice), il server ha `steamLogin.password` e
+  `steamLogin.code`, il QR resta sul sito. La password non si salva.
+  Provato lo stesso giorno sull'emulatore, col server di sviluppo: sanvitest
+  collegato, import finito, e Librerie al ritorno aveva già la data nuova (la
+  correzione di `done` regge). **Da provare**: il login dal server di
+  produzione, con un APK nuovo dopo il merge, sempre con sanvitest.
 - **Xbox, 04/12/2026: funziona.** Scelte, «Ottieni il codice», conferma su
   microsoft.com/link: stessa riga aggiornata e import di 128 giochi, 102
   risolti, 15 da sistemare. Commento dell'utente: **i toast si leggono poco

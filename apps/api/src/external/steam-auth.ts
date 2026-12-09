@@ -20,7 +20,12 @@
 // Il credenziale ha la stessa forma di GOG, Epic e PSN, così `storeAccessToken`
 // lo rinnova senza sapere di che negozio sia.
 
-import { EAuthTokenPlatformType, EResult, LoginSession } from 'steam-session';
+import {
+  EAuthSessionGuardType,
+  EAuthTokenPlatformType,
+  EResult,
+  LoginSession,
+} from 'steam-session';
 
 /**
  * Steam ha rifiutato il credenziale, o il credenziale non è più un token Steam.
@@ -162,8 +167,9 @@ export async function refreshSteamTokens(
 // aspetta: è per questo che il login non è una mutazione che prende un valore
 // incollato, come negli altri negozi, ma una sessione con un inizio e una fine.
 //
-// Per il mobile: `qrUrl` è un indirizzo `https://s.team/q/…` che l'app Steam
-// sullo stesso telefono potrà aprire senza scansionarlo. Non provato.
+// Sul telefono il QR non serve: la fotocamera dell'app Steam dovrebbe guardare
+// lo schermo dello stesso telefono, e il link `s.team/q/…` apre l'app senza fare
+// nulla (provato il 09/12/2026). Lì c'è il login con la password, più sotto.
 
 /** Il QR non è stato confermato nel tempo concesso. */
 export class SteamQrTimeoutError extends Error {
@@ -209,9 +215,28 @@ export async function beginSteamQrLogin(
 ): Promise<SteamQrSession> {
   const session = newSession();
   session.loginTimeout = timeoutMs;
+  session.on('remoteInteraction', onScanned);
+  const result = awaitLogin(session);
 
-  const result = new Promise<SteamLogin>((resolve, reject) => {
-    session.on('remoteInteraction', onScanned);
+  const started = await session.startWithQR();
+  if (!started.qrChallengeUrl) {
+    throw new Error('Steam non ha restituito il QR');
+  }
+
+  return {
+    qrUrl: started.qrChallengeUrl,
+    result,
+    cancel: () => session.cancelLoginAttempt(),
+  };
+}
+
+/**
+ * Il login di una sessione aperta: si risolve all'autenticazione col
+ * credenziale, si rifiuta allo scadere (`SteamQrTimeoutError`) o se Steam
+ * rifiuta. Uguale per il QR e per la password.
+ */
+function awaitLogin(session: LoginSession): Promise<SteamLogin> {
+  return new Promise<SteamLogin>((resolve, reject) => {
     session.on('timeout', () => reject(new SteamQrTimeoutError()));
     session.on('error', reject);
     session.on('authenticated', () => {
@@ -235,15 +260,109 @@ export async function beginSteamQrLogin(
         .catch(reject);
     });
   });
+}
 
-  const started = await session.startWithQR();
-  if (!started.qrChallengeUrl) {
-    throw new Error('Steam non ha restituito il QR');
+// --- Il login con la password ---
+//
+// Per il telefono, dove il QR non si inquadra. Stessa sessione del QR
+// (`WebBrowser`, lo stesso user agent) e stesso credenziale: cambia solo come
+// si entra. Provato il 09/12/2026 su sanvitest: Steam chiede l'approvazione
+// nell'app o il suo codice, e i cookie web arrivano come col QR.
+//
+// **La password non si salva e non si scrive nei log**: passa a Steam e basta.
+
+/** Perché il login con la password non è andato, quando la schermata lo deve dire. */
+export type SteamPasswordReason =
+  /** Nome utente o password sbagliati. */
+  | 'bad_credentials'
+  /** Troppi tentativi: Steam per un po' rifiuta. */
+  | 'rate_limited'
+  /** Il codice di Steam Guard non è quello giusto. Si può riscrivere. */
+  | 'bad_code';
+
+export class SteamPasswordError extends Error {
+  constructor(readonly reason: SteamPasswordReason) {
+    super(`Login Steam con la password rifiutato: ${reason}`);
+    this.name = 'SteamPasswordError';
+  }
+}
+
+const PASSWORD_REFUSED: Partial<Record<EResult, SteamPasswordReason>> = {
+  [EResult.InvalidPassword]: 'bad_credentials',
+  [EResult.RateLimitExceeded]: 'rate_limited',
+  [EResult.AccountLoginDeniedThrottle]: 'rate_limited',
+  [EResult.InvalidLoginAuthCode]: 'bad_code',
+  [EResult.TwoFactorCodeMismatch]: 'bad_code',
+};
+
+/** L'errore di Steam con la ragione da mostrare, se ne ha una; altrimenti com'è. */
+function passwordError(error: unknown): unknown {
+  const eresult = (error as { eresult?: EResult }).eresult;
+  const reason = eresult === undefined ? undefined : PASSWORD_REFUSED[eresult];
+  return reason ? new SteamPasswordError(reason) : error;
+}
+
+/** Cosa chiede Steam per finire il login. */
+export type SteamGuard = {
+  /** Un'approvazione che arriva da sola: nell'app, o dal link nell'email. */
+  confirm: 'app' | 'email' | null;
+  /** Oppure un codice da scrivere: quello dell'app o quello arrivato per email. */
+  code: 'app' | 'email' | null;
+};
+
+export type SteamPasswordSession = {
+  guard: SteamGuard;
+  /** Come per il QR: va **sempre** gestita. */
+  result: Promise<SteamLogin>;
+  /** Manda il codice di Steam Guard. `SteamPasswordError('bad_code')` se è sbagliato. */
+  submitCode: (code: string) => Promise<void>;
+  cancel: () => void;
+};
+
+/**
+ * Apre un login con nome utente e password. `SteamPasswordError` se Steam li
+ * rifiuta subito, prima di chiedere conferme.
+ */
+export async function beginSteamPasswordLogin(
+  accountName: string,
+  password: string,
+  timeoutMs = QR_TIMEOUT_MS,
+): Promise<SteamPasswordSession> {
+  const session = newSession();
+  session.loginTimeout = timeoutMs;
+  const result = awaitLogin(session);
+
+  let started;
+  try {
+    started = await session.startWithCredentials({ accountName, password });
+  } catch (error) {
+    // Senza un gestore, la sessione mai partita rifiuterebbe `result` da sola.
+    result.catch(() => {});
+    session.cancelLoginAttempt();
+    throw passwordError(error);
   }
 
+  const types = new Set((started.validActions ?? []).map((a) => a.type));
+  const guard: SteamGuard = {
+    confirm: types.has(EAuthSessionGuardType.DeviceConfirmation)
+      ? 'app'
+      : types.has(EAuthSessionGuardType.EmailConfirmation)
+        ? 'email'
+        : null,
+    code: types.has(EAuthSessionGuardType.DeviceCode)
+      ? 'app'
+      : types.has(EAuthSessionGuardType.EmailCode)
+        ? 'email'
+        : null,
+  };
+
   return {
-    qrUrl: started.qrChallengeUrl,
+    guard,
     result,
+    submitCode: (code) =>
+      session.submitSteamGuardCode(code).catch((error: unknown) => {
+        throw passwordError(error);
+      }),
     cancel: () => session.cancelLoginAttempt(),
   };
 }

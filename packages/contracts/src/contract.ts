@@ -67,6 +67,7 @@ import {
   SortDirectionSchema,
   SteamLoginRemovedSchema,
   SteamLoginStartSchema,
+  SteamPasswordStartSchema,
   SourceReasonSchema,
   SteamLoginStatusSchema,
   XboxLoginStartSchema,
@@ -319,6 +320,34 @@ export const contract = {
           }),
         )
         .output(StoreAccountSchema),
+
+      // Nome utente e password al posto del QR, per il telefono. La password
+      // passa a Steam e non si salva. Rifiutati, o troppi tentativi:
+      // BAD_REQUEST con `reason` (`bad_credentials`, `rate_limited`). Poi come
+      // il QR: `status` a intervalli, `done` ad account scritto.
+      password: oc
+        .input(
+          z.object({
+            accountName: z.string().trim().min(1).max(64),
+            password: z.string().min(1).max(256),
+            label: z.string().trim().max(60).nullish(),
+            accountId: z.uuid().nullish(),
+            playedMinMinutes: PlayedMinMinutesSchema.nullish(),
+          }),
+        )
+        .output(SteamPasswordStartSchema),
+
+      // Il codice di Steam Guard, se `guard.code` lo chiede. Sbagliato:
+      // BAD_REQUEST con `reason` `bad_code`, e si riscrive. Un login che non c'è
+      // o non aspetta un codice: NOT_FOUND.
+      code: oc
+        .input(
+          z.object({
+            loginId: z.uuid(),
+            code: z.string().trim().min(1).max(16),
+          }),
+        )
+        .output(z.object({ ok: z.literal(true) })),
 
       status: oc
         .input(z.object({ loginId: z.uuid() }))

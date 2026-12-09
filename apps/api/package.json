@@ -18,6 +18,7 @@
     "platforms:audit": "tsx src/scripts/platforms-audit.ts",
     "steam:probe": "tsx src/scripts/steam-probe.ts",
     "steam:family-probe": "tsx src/scripts/steam-family-probe.ts",
+    "steam:password-probe": "tsx src/scripts/steam-password-probe.ts",
     "hltb:probe": "tsx src/scripts/hltb-probe.ts",
     "hltb:endpoint": "tsx src/scripts/hltb-endpoint.ts",
     "opencritic:resolve": "tsx src/scripts/opencritic-resolve.ts",
