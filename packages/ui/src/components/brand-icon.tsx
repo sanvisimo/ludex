@@ -217,3 +217,7 @@ export function BrandIcon({
 export function brandTitle(brand: Brand) {
   return BRANDS[brand].title;
 }
+
+export function brandColor(brand: Brand) {
+  return BRANDS[brand].color;
+}

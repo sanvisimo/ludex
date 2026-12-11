@@ -1,4 +1,4 @@
-import { BrandIcon } from '@repo/ui';
+import { BrandIcon, brandColor } from '@repo/ui';
 import {
   BookOpen,
   CarFront,
@@ -68,6 +68,12 @@ function platformBrand(slug: string) {
   if (slug.startsWith('xbox')) return 'xbox' as const;
   if (slug.startsWith('nintendo_')) return 'nintendo' as const;
   return null;
+}
+
+/** Il colore del marchio per PlayStation, Xbox e Nintendo. */
+export function platformColor(slug: string) {
+  const brand = platformBrand(slug);
+  return brand ? brandColor(brand) : null;
 }
 
 /** Il marchio per PlayStation, Xbox e Nintendo; un monitor per i computer. */

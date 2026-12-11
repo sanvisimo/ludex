@@ -75,10 +75,15 @@ export async function buildWrapped(
       where p.minutes > 0
       order by p.minutes desc, g.name
       limit 5`),
-    db.execute<{ slug: string; name: string; minutes: number }>(sql`
+    db.execute<{
+      slug: string;
+      name: string;
+      minutes: number;
+      covers: string[];
+    }>(sql`
       with played as (${played}),
       by_platform as (
-        select p.minutes, (
+        select p.game_id, p.minutes, (
           select o.platform_slug from ownerships o
           where o.backlog_id = p.backlog_id
           order by o.playtime_minutes desc nulls last, o.created_at
@@ -87,8 +92,12 @@ export async function buildWrapped(
         from played p
         where p.minutes > 0
       )
-      select pl.slug, pl.name, sum(bp.minutes)::int as minutes
-      from by_platform bp join platforms pl on pl.slug = bp.slug
+      select pl.slug, pl.name, sum(bp.minutes)::int as minutes,
+        coalesce((array_agg(g.cover_image_id order by bp.minutes desc, g.name)
+          filter (where g.cover_image_id is not null))[1:8], '{}') as covers
+      from by_platform bp
+        join platforms pl on pl.slug = bp.slug
+        join games g on g.id = bp.game_id
       group by pl.slug, pl.name
       order by minutes desc, pl.name
       limit 5`),

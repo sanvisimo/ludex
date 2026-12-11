@@ -6,7 +6,7 @@ import { igdbCoverUrl, igdbImageUrl } from '@/lib/igdb-image';
 import { useCountUp } from '@/lib/use-count-up';
 
 import { CasePile } from './case-pile';
-import { GenreIcon, PlatformIcon } from './icons';
+import { GenreIcon, PlatformIcon, platformColor } from './icons';
 
 /** Il Wrapped condiviso porta il nome: lì i testi parlano di chi l'ha fatto. */
 export const whoOf = (wrapped: Wrapped) => (wrapped.name ? 'shared' : 'own');
@@ -180,6 +180,34 @@ function CoverSide({ covers }: { covers: string[] }) {
           />
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Copertine aperte a ventaglio come carte, imperniate in basso. */
+function CoverFan({ covers }: { covers: string[] }) {
+  const fan = covers.slice(0, 5);
+  if (fan.length === 0) return null;
+  const middle = (fan.length - 1) / 2;
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute top-[6%] right-[-40px] h-72 w-80 scale-75 opacity-40 md:top-1/2 md:right-[8%] md:-translate-y-1/2 md:scale-110 md:opacity-100"
+    >
+      {fan.map((cover, i) => (
+        <img
+          key={cover}
+          src={igdbCoverUrl(cover, 'cover_big', false)}
+          alt=""
+          className="absolute bottom-0 left-1/2 -ml-[72px] aspect-[3/4] w-36 origin-bottom rounded-xl object-cover shadow-2xl ring-2 ring-white/15 motion-safe:animate-[wrapped-in_500ms_ease-out_both]"
+          style={{
+            rotate: `${(i - middle) * 12}deg`,
+            translate: `${(i - middle) * 28}px ${Math.abs(i - middle) * 10}px`,
+            zIndex: fan.length - Math.abs(Math.round(i - middle)),
+            animationDelay: `${200 + i * 90}ms`,
+          }}
+        />
+      ))}
     </div>
   );
 }
@@ -367,7 +395,7 @@ export function PlatformSlide({ wrapped }: { wrapped: Wrapped }) {
   const share = Math.round((first.minutes / total) * 100);
   return (
     <div className="relative h-full">
-      <Glow color={brandColors.aqua} />
+      <Glow color={platformColor(first.slug) ?? brandColors.aqua} />
       <Watermark>
         <PlatformIcon
           slug={first.slug}
@@ -376,6 +404,7 @@ export function PlatformSlide({ wrapped }: { wrapped: Wrapped }) {
           bare
         />
       </Watermark>
+      <CoverFan covers={first.covers} />
       <Centered>
         <SlideTitle>{t('title', { who: whoOf(wrapped) })}</SlideTitle>
         <div className="flex flex-col gap-2">

@@ -102,6 +102,7 @@ export {
 } from './components/clearable-input';
 export {
   BrandIcon,
+  brandColor,
   brandTitle,
   brandValues,
   type Brand,

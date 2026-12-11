@@ -1698,6 +1698,8 @@ export const WrappedSchema = z.object({
       slug: z.string(),
       name: z.string(),
       minutes: z.number().int(),
+      // I più giocati su quella piattaforma, al più 8.
+      covers: z.array(z.string()),
     }),
   ),
   added: z.object({
