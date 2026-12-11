@@ -405,4 +405,15 @@ describe('findGameDetailById: ciò che serve alla pagina del gioco (12d)', () =>
       .where(eq(schema.games.id, game.id));
     expect((await findGameDetailById(game.id))?.releasePlatforms).toEqual([]);
   });
+
+  it('dice in quanti backlog sta, nascosti compresi', async () => {
+    const game = await createGame();
+    expect((await findGameDetailById(game.id))?.owners).toBe(0);
+
+    await db.insert(schema.backlog).values([
+      { userId: await createUser(), gameId: game.id },
+      { userId: await createUser(), gameId: game.id, hiddenAt: new Date() },
+    ]);
+    expect((await findGameDetailById(game.id))?.owners).toBe(2);
+  });
 });

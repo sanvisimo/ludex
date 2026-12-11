@@ -534,6 +534,7 @@
     "copyCount": "{count, plural, one {# copia} other {# copie}}",
     "notInBacklog": "Non ce l'hai",
     "releasePlatforms": "Piattaforme",
+    "owners": "{count, plural, one {In # pila} other {In # pile}}",
     "ownedPlatform": ", ce l'hai",
     "statusLine": "Stato: <value>{status}</value>",
     "goToBacklog": "Vai al backlog",
@@ -1588,6 +1589,10 @@
       "consolePrices": {
         "title": "I prezzi dei giochi console",
         "text": "Il prezzo più basso anche per i giochi delle console, non solo per quelli PC."
+      },
+      "gameOwners": {
+        "title": "In quante pile",
+        "p1": "Nella pagina del gioco, in quanti backlog sta."
       },
       "mobile": {
         "title": "L'app per il telefono",
