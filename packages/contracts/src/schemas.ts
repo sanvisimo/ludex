@@ -1708,6 +1708,8 @@ export const WrappedSchema = z.object({
     added: z.number().int(),
     finished: z.number().int(),
     dropped: z.number().int(),
+    // I giochi ancora da giocare, adesso: lo sfondo della schermata.
+    covers: z.array(z.string()),
   }),
   genres: z.array(
     z.object({

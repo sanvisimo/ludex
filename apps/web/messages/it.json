@@ -2335,6 +2335,8 @@
     "sharedMissing": {
       "title": "Questo riepilogo non è condiviso",
       "description": "Il link è sbagliato, oppure chi l'ha creato ha smesso di condividerlo."
-    }
+    },
+    "progress": "Schermate",
+    "goTo": "Schermata {n} di {total}"
   }
 }

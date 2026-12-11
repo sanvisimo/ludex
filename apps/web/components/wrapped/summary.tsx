@@ -4,7 +4,7 @@ import { RotateCw, Share2 } from '@repo/ui/icons';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
-import { igdbCoverUrl } from '@/lib/igdb-image';
+import { igdbCoverUrl, igdbImageUrl } from '@/lib/igdb-image';
 
 import { SlideTitle } from './slides';
 import { GenreIcon, PlatformIcon } from './icons';
@@ -52,12 +52,32 @@ export function SummarySlide({
 }) {
   const t = useTranslations('wrapped');
   const [sharing, setSharing] = useState(false);
+  const [top] = wrapped.topGames;
+  const backdrop = top?.artworkImageId ?? null;
   const pileGrowth =
     wrapped.pile.added - wrapped.pile.finished - wrapped.pile.dropped;
 
   return (
-    <div data-scroll className="h-full overflow-y-auto">
-      <div className="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-8">
+    <div data-scroll className="relative h-full overflow-y-auto">
+      {backdrop && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden"
+        >
+          <img
+            src={igdbImageUrl(backdrop, '1080p', false)}
+            alt=""
+            className="h-full w-full object-cover opacity-45"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(to bottom, ${brandColors.navy}66 0%, ${brandColors.navy}cc 60%, ${brandColors.navy} 100%)`,
+            }}
+          />
+        </div>
+      )}
+      <div className="relative mx-auto flex max-w-5xl flex-col gap-6 px-6 py-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
             <SlideTitle>

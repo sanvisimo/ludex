@@ -2336,6 +2336,8 @@
     "sharedMissing": {
       "title": "This recap isn't shared",
       "description": "The link is wrong, or whoever made it stopped sharing it."
-    }
+    },
+    "progress": "Screens",
+    "goTo": "Screen {n} of {total}"
   }
 }

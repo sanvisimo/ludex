@@ -142,6 +142,33 @@ describe('aggiunti e pila', () => {
     expect(pile.finished).toBe(1);
     expect(pile.dropped).toBe(1);
   });
+
+  it('le copertine della pila sono i giochi da giocare, non nascosti', async () => {
+    const userId = await createUser();
+    const year = new Date().getFullYear();
+    const giochi = {
+      daGiocare: await gioco(userId, 'Da giocare'),
+      inCorso: await gioco(userId, 'In corso'),
+      nascosto: await gioco(userId, 'Nascosto'),
+    };
+    for (const [name, { gameId }] of Object.entries(giochi)) {
+      await db
+        .update(schema.games)
+        .set({ coverImageId: `cover-${name}` })
+        .where(eq(schema.games.id, gameId));
+    }
+    await db
+      .update(schema.backlog)
+      .set({ status: 'backlog' })
+      .where(eq(schema.backlog.id, giochi.daGiocare.backlogId));
+    await db
+      .update(schema.backlog)
+      .set({ status: 'backlog', hiddenAt: new Date() })
+      .where(eq(schema.backlog.id, giochi.nascosto.backlogId));
+
+    const { pile } = await buildWrapped(userId, year);
+    expect(pile.covers).toEqual(['cover-daGiocare']);
+  });
 });
 
 describe('la condivisione', () => {

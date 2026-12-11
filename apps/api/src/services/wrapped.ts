@@ -139,7 +139,17 @@ export async function buildWrapped(
         or b.added_at <> b.created_at
       )
     order by b.added_at desc, g.name
-    limit 12`);
+    limit 24`);
+
+  // Le copertine della pila di adesso, per lo sfondo: mescolate, ma sempre
+  // allo stesso modo, o il link condiviso cambierebbe a ogni apertura.
+  const pileCovers = await db.execute<{ cover_image_id: string }>(sql`
+    select g.cover_image_id
+    from backlog b join games g on g.id = b.game_id
+    where b.user_id = ${userId} and b.hidden_at is null
+      and b.status = 'backlog' and g.cover_image_id is not null
+    order by md5(b.id::text)
+    limit 24`);
 
   // I passaggi di stato dell'anno, senza le nascite delle righe: un gioco
   // importato già «giocato» non è stato finito quest'anno.
@@ -185,6 +195,7 @@ export async function buildWrapped(
       added: addedCount,
       finished: pile?.finished ?? 0,
       dropped: pile?.dropped ?? 0,
+      covers: pileCovers.map((row) => row.cover_image_id),
     },
     genres: [...genres],
     covers: covers.map((row) => row.cover_image_id),

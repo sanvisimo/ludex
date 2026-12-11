@@ -97,22 +97,28 @@ export function WrappedStory({ slides }: { slides: WrappedSlide[] }) {
       style={{ background: brandColors.navy }}
     >
       <header className="relative z-10 flex flex-col gap-3 px-4 pt-3 md:px-8">
-        <div className="flex gap-1.5" aria-hidden>
+        <nav className="flex gap-1.5" aria-label={t('progress')}>
           {slides.map((slide, i) => (
-            <div
+            <button
               key={slide.id}
-              className="h-1 flex-1 overflow-hidden rounded-full bg-white/20"
+              type="button"
+              onClick={() => setIndex(i)}
+              aria-label={t('goTo', { n: i + 1, total: slides.length })}
+              aria-current={i === index ? 'step' : undefined}
+              className="group -my-2 flex-1 cursor-pointer py-2"
             >
-              <div
-                className="h-full rounded-full transition-[width] duration-300"
-                style={{
-                  width: i <= index ? '100%' : '0%',
-                  background: brandColors.aqua,
-                }}
-              />
-            </div>
+              <span className="block h-1 overflow-hidden rounded-full bg-white/20 transition-[height] group-hover:h-1.5">
+                <span
+                  className="block h-full rounded-full transition-[width] duration-300"
+                  style={{
+                    width: i <= index ? '100%' : '0%',
+                    background: brandColors.aqua,
+                  }}
+                />
+              </span>
+            </button>
           ))}
-        </div>
+        </nav>
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-sm font-semibold tracking-wide text-white/80">
             <Logo size={28} />

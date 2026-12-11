@@ -8,8 +8,14 @@ import { useCountUp } from '@/lib/use-count-up';
 import { CasePile } from './case-pile';
 import { GenreIcon, PlatformIcon } from './icons';
 
-/** Le copertine dell'anno, inclinate e scurite, dietro una schermata. */
-function CoverWall({ covers }: { covers: string[] }) {
+/** Copertine inclinate, sfocate e scurite dietro una schermata. */
+export function CoverWall({
+  covers,
+  tint = brandColors.navy,
+}: {
+  covers: string[];
+  tint?: string;
+}) {
   if (covers.length === 0) return null;
   const tiles = Array.from(
     { length: 40 },
@@ -33,23 +39,52 @@ function CoverWall({ covers }: { covers: string[] }) {
       <div
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(ellipse at 30% 50%, ${brandColors.navy}e6 0%, ${brandColors.navy}b3 45%, ${brandColors.navy}66 100%)`,
+          background: `radial-gradient(ellipse at 30% 50%, ${brandColors.navy}e6 0%, ${brandColors.navy}b3 45%, ${tint}66 100%)`,
         }}
       />
     </div>
   );
 }
 
-/** Il titolo di una schermata: maiuscolo, con il blocco acqua del cursore. */
-export function SlideTitle({ children }: { children: React.ReactNode }) {
+/** Gli artwork dei più giocati, grandi e sfocati, tinti di un colore. */
+function ArtworkMosaic({ images, tint }: { images: string[]; tint: string }) {
+  if (images.length === 0) return null;
+  const tiles = Array.from({ length: 9 }, (_, i) => images[i % images.length]!);
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      <div className="absolute -inset-[10%] grid grid-cols-3 gap-2 opacity-35 blur-md">
+        {tiles.map((id, i) => (
+          <img
+            key={i}
+            src={igdbImageUrl(id, 'screenshot_big', false)}
+            alt=""
+            className="h-full w-full object-cover"
+          />
+        ))}
+      </div>
+      <div
+        className="absolute inset-0 mix-blend-multiply"
+        style={{ background: tint }}
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `linear-gradient(to right, ${brandColors.navy}f2 0%, ${brandColors.navy}b3 50%, ${brandColors.navy}59 100%)`,
+        }}
+      />
+    </div>
+  );
+}
+
+/** Il titolo di una schermata: maiuscolo, con l'ultima lettera acqua. */
+export function SlideTitle({ children }: { children: string }) {
   return (
     <h2 className="text-3xl font-black tracking-tight uppercase md:text-5xl">
-      {children}
-      <span
-        aria-hidden
-        className="ml-1 inline-block h-[0.18em] w-[0.6em] align-baseline"
-        style={{ background: brandColors.aqua }}
-      />
+      {children.slice(0, -1)}
+      <span style={{ color: brandColors.aqua }}>{children.slice(-1)}</span>
     </h2>
   );
 }
@@ -384,10 +419,14 @@ export function PlatformSlide({ wrapped }: { wrapped: Wrapped }) {
 export function AddedSlide({ wrapped }: { wrapped: Wrapped }) {
   const t = useTranslations('wrapped.added');
   const count = useCountUp(wrapped.added.count);
-  const more = wrapped.added.count - wrapped.added.games.length;
+  const shown = wrapped.added.games.slice(0, 12);
+  const more = wrapped.added.count - shown.length;
+  const covers = wrapped.added.games.flatMap((game) =>
+    game.coverImageId ? [game.coverImageId] : [],
+  );
   return (
     <div className="relative h-full">
-      <Glow color={brandColors.violet} />
+      <CoverWall covers={covers} tint={brandColors.violet} />
       <Centered>
         <SlideTitle>{t('title')}</SlideTitle>
         <p
@@ -400,7 +439,7 @@ export function AddedSlide({ wrapped }: { wrapped: Wrapped }) {
           </span>
         </p>
         <div className="flex flex-wrap gap-3">
-          {wrapped.added.games.map((game, i) => (
+          {shown.map((game, i) => (
             <div
               key={game.id}
               className="w-16 motion-safe:animate-[wrapped-in_400ms_ease-out_both] md:w-24"
@@ -457,7 +496,7 @@ export function PileSlide({ wrapped }: { wrapped: Wrapped }) {
   ];
   return (
     <div className="relative h-full">
-      <Glow color={brandColors.aqua} />
+      <CoverWall covers={wrapped.pile.covers} tint={brandColors.aqua} />
       <div
         aria-hidden
         className="pointer-events-none absolute top-[4%] right-[-60px] scale-75 opacity-40 md:top-1/2 md:right-[6%] md:-translate-y-1/2 md:scale-125 md:opacity-100"
@@ -506,7 +545,12 @@ export function GenresSlide({ wrapped }: { wrapped: Wrapped }) {
   const total = wrapped.genres.reduce((sum, row) => sum + row.minutes, 0);
   return (
     <div className="relative h-full">
-      <Glow color={brandColors.violet} />
+      <ArtworkMosaic
+        images={wrapped.topGames.flatMap((game) =>
+          game.artworkImageId ? [game.artworkImageId] : [],
+        )}
+        tint={brandColors.violet}
+      />
       <Watermark>
         <GenreIcon
           igdbId={wrapped.genres[0]!.igdbId}
