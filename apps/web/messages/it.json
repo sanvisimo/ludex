@@ -1677,6 +1677,10 @@
         "p2": "Aggiungi un gioco a mano, con la ricerca su IGDB.",
         "p3": "Importa la libreria di Steam.",
         "p4": "Voto, note, tag e copie di ogni gioco."
+      },
+      "linkPreviews": {
+        "title": "Anteprime dei link",
+        "text": "Un link a PileCue incollato in una chat mostra il titolo, una descrizione e un'immagine: il gioco, la playlist o il Wrapped che condividi."
       }
     }
   },
@@ -2342,5 +2346,11 @@
       "subtitle": "Le ore, i più giocati, la piattaforma e la tua pila",
       "open": "Guardalo"
     }
+  },
+  "preview": {
+    "wrappedTitle": "Il {year} di {name} in PileCue",
+    "wrapped": "{games, plural, one {# gioco giocato} other {# giochi giocati}}, {hours, plural, one {# ora} other {# ore}}, {added, plural, one {# aggiunto} other {# aggiunti}}.",
+    "playlist": "Una playlist di {count, plural, one {# gioco} other {# giochi}} su PileCue.",
+    "game": "{name} su PileCue: quanto dura, i voti della critica e dove trovarlo."
   }
 }
