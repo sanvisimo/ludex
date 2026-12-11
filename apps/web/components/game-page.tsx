@@ -42,6 +42,7 @@ import {
   Library,
   Link2,
   Monitor,
+  Users,
   type IconProps,
 } from '@repo/ui/icons';
 import { useQuery } from '@tanstack/react-query';
@@ -75,6 +76,7 @@ import { useSession } from '@/src/use-session';
 export const GAME_PAGE_WIDTH = 1200;
 
 export function GameHero({ game }: { game: GameDetail }) {
+  const t = useTranslations('game');
   const year = game.firstReleaseDate?.getFullYear() ?? null;
   // Da loggati generi, temi e tipo portano a `/backlog` filtrato; da anonimi
   // restano semplici, perché `/backlog` è privato. E solo se sono fra le voci
@@ -178,6 +180,12 @@ export function GameHero({ game }: { game: GameDetail }) {
                 {game.name}
               </Text>
               <GameTypeBadge type={game.gameType} href={typeHref} />
+              {game.owners > 0 && (
+                <Badge variant="outline">
+                  <Users size={12} color="color12" aria-hidden />
+                  {t('owners', { count: game.owners })}
+                </Badge>
+              )}
             </XStack>
             {meta.length > 0 && <Muted>{meta.join(' · ')}</Muted>}
             {game.attributes.length > 0 && (

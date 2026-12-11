@@ -26,7 +26,7 @@ const controller = 'Simone Sanvito';
 
 const privacyIt: LegalDoc = {
   title: 'Informativa sulla privacy',
-  updated: 'Ultimo aggiornamento: 3 dicembre 2026',
+  updated: 'Ultimo aggiornamento: 11 dicembre 2026',
   sections: [
     {
       heading: 'Chi siamo',
@@ -54,7 +54,7 @@ const privacyIt: LegalDoc = {
           "Per darti il servizio: l'account, la libreria e l'aggiornamento dai negozi che colleghi. La base è il contratto con te (art. 6.1.b GDPR).",
           "Per la sicurezza: le sessioni e l'indirizzo IP servono a tenere sicuro l'accesso, a limitare i tentativi ripetuti di accesso e registrazione e a verificare che a compilare i moduli sia una persona (CAPTCHA); la sospensione di un account serve a fermare un abuso; la copia notturna del database serve a non perdere i dati per un guasto. La base è il nostro legittimo interesse (art. 6.1.f GDPR).",
           "Per scriverti: l'indirizzo email serve a confermarlo alla registrazione, a recuperare la password e a confermarne il cambio. Ti scriviamo solo per questo, mai per pubblicità. La base è il contratto con te (art. 6.1.b GDPR).",
-          'Per il catalogo: la home mostra i giochi che più persone hanno nel backlog. Usiamo solo quante persone hanno un gioco, mai chi, e un gioco compare solo se lo hanno almeno tre persone. La base è il nostro legittimo interesse (art. 6.1.f GDPR).',
+          'Per il catalogo: la pagina di un gioco dice in quanti backlog sta, e la home mostra i giochi che più persone hanno nel backlog, solo se lo hanno almeno tre persone. Usiamo solo quante persone hanno un gioco, mai chi. La base è il nostro legittimo interesse (art. 6.1.f GDPR).',
         ],
         'Non vendiamo i tuoi dati e non li usiamo per pubblicità.',
       ],
@@ -119,7 +119,7 @@ const privacyIt: LegalDoc = {
 
 const privacyEn: LegalDoc = {
   title: 'Privacy notice',
-  updated: 'Last updated: 3 December 2026',
+  updated: 'Last updated: 11 December 2026',
   sections: [
     {
       heading: 'Who we are',
@@ -147,7 +147,7 @@ const privacyEn: LegalDoc = {
           'To provide the service: the account, the library and the updates from the stores you link. The basis is the contract with you (art. 6.1.b GDPR).',
           'For security: sessions and the IP address keep sign-in safe, limit repeated sign-in and sign-up attempts and check that a person is filling in the forms (CAPTCHA); suspending an account stops an abuse; the nightly copy of the database keeps the data from being lost to a failure. The basis is our legitimate interest (art. 6.1.f GDPR).',
           'To write to you: your email address is used to confirm it when you sign up, to recover your password and to confirm a change of address. We only write for this, never for advertising. The basis is the contract with you (art. 6.1.b GDPR).',
-          'For the catalog: the home page shows the games that most people have in their backlog. We only use how many people have a game, never who, and a game only appears if at least three people have it. The basis is our legitimate interest (art. 6.1.f GDPR).',
+          "For the catalog: a game's page says how many backlogs it is in, and the home page shows the games that most people have in their backlog, only if at least three people have it. We only use how many people have a game, never who. The basis is our legitimate interest (art. 6.1.f GDPR).",
         ],
         'We do not sell your data and we do not use it for advertising.',
       ],

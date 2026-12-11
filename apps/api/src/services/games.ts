@@ -22,6 +22,7 @@ import { igdbPlatformNamer, outOfTablePlatformName } from './platform-names';
 // Postgres regge 65535 parametri per istruzione: con librerie da qualche
 // migliaio di voci un colpo solo li sfonderebbe.
 const READ_CHUNK = 1000;
+
 const WRITE_CHUNK = 500;
 
 /**
@@ -173,7 +174,17 @@ export async function findGameDetailById(
     // e i negozi che non sono nostri (itch, App Store, Google Play).
     websites: (websites ?? []).filter((site) => !isStore(site.type)),
     releasePlatforms: await releasePlatforms(platformIgdbIds),
+    owners: await ownersOf(id),
   };
+}
+
+/** Nascosti ed esclusi contano, come in home: sono giochi posseduti comunque. */
+async function ownersOf(gameId: string) {
+  const [row] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(schema.backlog)
+    .where(eq(schema.backlog.gameId, gameId));
+  return row?.n ?? 0;
 }
 
 /**

@@ -268,6 +268,8 @@ export const GameDetailSchema = GameSchema.extend({
   // Dove IGDB dice che il gioco è uscito. `slug` è nullo per le piattaforme
   // che la tabella `platforms` non ha (Android, iOS…). Nullo = IGDB non è
   // ancora passato, lista vuota = IGDB non ne ha.
+  // In quanti backlog sta il gioco.
+  owners: z.number().int(),
   releasePlatforms: z
     .array(z.object({ slug: z.string().nullable(), name: z.string() }))
     .nullable(),
