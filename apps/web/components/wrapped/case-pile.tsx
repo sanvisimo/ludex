@@ -16,7 +16,7 @@ export function CasePile({
   width?: number;
 }) {
   const height = (width * caseBox.height) / caseBox.width;
-  const step = height * 0.38;
+  const step = height * 0.42;
   return (
     <div
       aria-hidden
@@ -30,7 +30,8 @@ export function CasePile({
             key={index}
             width={width}
             height={height}
-            viewBox={`0 0 ${caseBox.width} ${caseBox.height}`}
+            viewBox={`-2 -2 ${caseBox.width + 4} ${caseBox.height + 4}`}
+            overflow="visible"
             className="absolute left-0 motion-safe:animate-[wrapped-drop_500ms_cubic-bezier(.2,.9,.3,1.2)_both]"
             style={{
               top: step * fromTop,
@@ -42,7 +43,9 @@ export function CasePile({
                 key={i}
                 d={shape.d}
                 fill={shape.fill}
-                transform={shape.transform}
+                stroke={shape.fill}
+                strokeWidth={2.5}
+                strokeLinejoin="round"
               />
             ))}
           </svg>

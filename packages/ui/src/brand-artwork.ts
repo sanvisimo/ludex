@@ -79,10 +79,22 @@ function stack(x: number, y: number, scale = 1): BrandShape[] {
   );
 }
 
-/** Una custodia sola, per chi disegna la pila a pezzi (il Wrapped). */
-export const caseBox = { width: 122, height: 66 };
+/**
+ * Una custodia sola, per chi disegna la pila in grande (il Wrapped). Non sono
+ * i tracciati del logo: lì il coperchio sporge dai fianchi di qualche unità e lo
+ * spigolo davanti è più basso, invisibile a 30 px e uno stacco evidente a 200.
+ * Qui le tre facce hanno gli stessi vertici; gli angoli li arrotonda chi
+ * disegna, con un contorno dello stesso colore.
+ */
+export const caseBox = { width: 120, height: 60 };
 export function caseShapes(color: 'violet' | 'aqua'): BrandShape[] {
-  return slab('translate(1 1)', color === 'aqua' ? aquaShades : violetShades);
+  const [top, side, edge] = color === 'aqua' ? aquaShades : violetShades;
+  return [
+    { d: 'M0 28L32 40V60L0 48Z', fill: side },
+    { d: 'M32 40L120 12V32L32 60Z', fill: side },
+    { d: 'M0 28L88 0L120 12L32 40Z', fill: top },
+    { d: 'M0 28L32 40L120 12L120 14.5L32 42.5L0 30.5Z', fill: edge },
+  ];
 }
 
 export const wordmarkShapes: BrandShape[] = [
