@@ -1680,7 +1680,8 @@
       },
       "linkPreviews": {
         "title": "Anteprime dei link",
-        "text": "Un link a PileCue incollato in una chat mostra il titolo, una descrizione e un'immagine: il gioco, la playlist o il Wrapped che condividi."
+        "p1": "Un link a PileCue incollato in una chat mostra titolo, descrizione e immagine: il gioco con la sua trama, la playlist con quanti giochi ha, il Wrapped con le ore dell'anno.",
+        "p2": "Le pagine sono anche più leggere: il CSS dei temi arriva in un file a parte, che il browser tiene in cache."
       }
     }
   },

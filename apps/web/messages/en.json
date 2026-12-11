@@ -1681,7 +1681,8 @@
       },
       "linkPreviews": {
         "title": "Link previews",
-        "text": "A PileCue link pasted into a chat shows a title, a description and an image: the game, playlist or Wrapped you're sharing."
+        "p1": "A PileCue link pasted into a chat shows a title, a description and an image: the game with its story, the playlist with how many games it holds, the Wrapped with the hours of your year.",
+        "p2": "Pages are lighter too: the theme CSS comes in a separate file that the browser keeps in its cache."
       }
     }
   },

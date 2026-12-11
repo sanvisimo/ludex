@@ -1,6 +1,6 @@
 # Anteprime dei link
 
-**Approvato l'11/12/2026.** Branch `feat/anteprime-link`, da `origin/main`.
+**Approvato l'11/12/2026, chiuso l'11/12/2026.** Branch `feat/anteprime-link`, da `origin/main`.
 
 Un link a PileCue incollato in WhatsApp o Telegram mostrava solo il dominio:
 la pagina non ha i meta Open Graph, e i dati delle pagine si caricano nel
@@ -39,3 +39,10 @@ in un `<style>` che React 19 porta in cima all'`<head>`, e WhatsApp legge solo
 l'inizio della pagina. Corretto in `fix/anteprime-head` con `outputCSS` del
 plugin di Vite: il CSS è un file in cache, i meta arrivano a circa 8 KB e
 l'HTML della home passa da 500 a 130 KB.
+
+L'immagine di base, poi: WhatsApp ne mostra un quadrato al centro, e il
+wordmark largo 860 px usciva tagliato («ileCue»). La nuova è una pila di
+copertine col nome sotto, tutta dentro il quadrato centrale, in JPEG
+(47 KB: WhatsApp tende a scartare le immagini oltre i 300 KB). Scartate, perché
+troppo simili all'anteprima di Steam, le versioni col logo su un muro di
+copertine. Il lotto è chiuso: la roadmap lo segna fatto.

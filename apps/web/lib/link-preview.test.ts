@@ -4,8 +4,8 @@ import { absoluteUrl, previewMeta, shortDescription } from './link-preview';
 
 describe("l'anteprima di un link", () => {
   it("completa un percorso con l'origine e lascia stare un indirizzo intero", () => {
-    expect(absoluteUrl('https://pilecue.com', '/og-image.png')).toBe(
-      'https://pilecue.com/og-image.png',
+    expect(absoluteUrl('https://pilecue.com', '/og-image.jpg')).toBe(
+      'https://pilecue.com/og-image.jpg',
     );
     expect(
       absoluteUrl('https://pilecue.com', 'https://images.igdb.com/a.jpg'),
@@ -27,7 +27,7 @@ describe("l'anteprima di un link", () => {
     );
     expect(meta).toContainEqual({
       property: 'og:image',
-      content: 'https://pilecue.com/og-image.png',
+      content: 'https://pilecue.com/og-image.jpg',
     });
   });
 });
