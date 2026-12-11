@@ -533,6 +533,8 @@
     "yourCollection": "Your library",
     "copyCount": "{count, plural, one {# copy} other {# copies}}",
     "notInBacklog": "You don't own it",
+    "releasePlatforms": "Platforms",
+    "ownedPlatform": ", you own it",
     "statusLine": "Status: <value>{status}</value>",
     "goToBacklog": "Go to the backlog",
     "notInBacklogHint": "This game isn't in your backlog. You can add it from the backlog page.",
@@ -1574,6 +1576,10 @@
       "filterTimesScores": {
         "title": "More choice in the length and critic filters",
         "text": "Length by main story, main plus extras, completionist or all styles; the critic rating as a maximum too (“below 50”) and from a source of your choice."
+      },
+      "releasePlatforms": {
+        "title": "Where it came out",
+        "text": "On the game page, the platforms it is available on."
       },
       "homeMostOwned": {
         "title": "On everyone's shelf",

@@ -17,7 +17,7 @@ import { chunk } from '../lib/chunk';
 import { enqueueEnrichment } from '../queue/enrichment';
 import { reopenSourcesForNewExternalIds } from './enrichment';
 import { pickSlugs, retryOnSlugConflict } from './game-slug';
-import { igdbPlatformNamer } from './platform-names';
+import { igdbPlatformNamer, outOfTablePlatformName } from './platform-names';
 
 // Postgres regge 65535 parametri per istruzione: con librerie da qualche
 // migliaio di voci un colpo solo li sfonderebbe.
@@ -102,6 +102,7 @@ export async function findGameDetailById(
       developers: true,
       publishers: true,
       websites: true,
+      platformIgdbIds: true,
       hltbMainMinutes: true,
       hltbPlusMinutes: true,
       hltbCompletionistMinutes: true,
@@ -133,7 +134,15 @@ export async function findGameDetailById(
 
   if (!game) return null;
 
-  const { attributes, sources, scores, igdbSlug, websites, ...rest } = game;
+  const {
+    attributes,
+    sources,
+    scores,
+    igdbSlug,
+    websites,
+    platformIgdbIds,
+    ...rest
+  } = game;
   const externalId = (source: string) =>
     sources.find((row) => row.source === source)?.externalId ?? null;
   // OpenCritic spento (`SHOW_OPENCRITIC=0`): né voti né link escono da qui,
@@ -163,7 +172,33 @@ export async function findGameDetailById(
     // I negozi stanno in `storeLinks`: qui il resto, sito ufficiale, Wikipedia
     // e i negozi che non sono nostri (itch, App Store, Google Play).
     websites: (websites ?? []).filter((site) => !isStore(site.type)),
+    releasePlatforms: await releasePlatforms(platformIgdbIds),
   };
+}
+
+/**
+ * Dove IGDB dice che il gioco è uscito, coi nostri nomi e slug: lo slug serve
+ * alla pagina per riconoscere le piattaforme delle tue copie. Quelle che non
+ * sappiamo nominare restano fuori.
+ */
+async function releasePlatforms(igdbIds: number[] | null) {
+  if (!igdbIds) return null;
+  if (igdbIds.length === 0) return [];
+  const righe = await db
+    .select({
+      slug: schema.platforms.slug,
+      igdbId: schema.platforms.igdbId,
+      name: schema.platforms.name,
+    })
+    .from(schema.platforms)
+    .where(inArray(schema.platforms.igdbId, igdbIds));
+  const byName = new Map<string, { slug: string | null; name: string }>();
+  for (const igdbId of igdbIds) {
+    const riga = righe.find((row) => row.igdbId === igdbId);
+    const name = riga?.name ?? outOfTablePlatformName(igdbId);
+    if (name) byName.set(name, { slug: riga?.slug ?? null, name });
+  }
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 function isStore(type: GameWebsiteType): type is GameWebsiteType & Store {

@@ -36,6 +36,7 @@ export const roadmap: RoadmapEntry[] = [
   { id: 'consolePrices', status: 'doing', areas: ['game', 'playlists'] },
   { id: 'filterTimesScores', status: 'doing', areas: ['library', 'critic'] },
   { id: 'homeMostOwned', status: 'doing', areas: ['game'] },
+  { id: 'releasePlatforms', status: 'doing', areas: ['game'] },
   { id: 'ai', status: 'next', areas: ['ai'] },
   { id: 'publicPlaylists', status: 'next', areas: ['playlists'] },
   { id: 'categoryPages', status: 'next', areas: ['game', 'library'] },

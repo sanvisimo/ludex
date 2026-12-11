@@ -28,3 +28,11 @@ export function igdbPlatformNamer(
   return (igdbId) =>
     nomeByIgdbId.get(igdbId) ?? FUORI_TABELLA[igdbId] ?? `IGDB ${igdbId}`;
 }
+
+/**
+ * Il nome di una piattaforma IGDB che `platforms` non ha, se lo conosciamo:
+ * per chi mostra le piattaforme a un utente, a cui «IGDB 170» non dice niente.
+ */
+export function outOfTablePlatformName(igdbId: number): string | null {
+  return FUORI_TABELLA[igdbId] ?? null;
+}
