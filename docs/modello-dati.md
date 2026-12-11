@@ -213,8 +213,11 @@ cambiato, per il riepilogo dell'anno ([plans/wrapped.md](../plans/wrapped.md)).
   `backlog`. L'import scrive la differenza fra il totale nuovo della copia e
   quello di prima (`recordPlaytimeChanges`); il primo totale entra **senza
   giorno**, perché sono ore di prima di PileCue. Le ore di un gioco sono la
-  somma delle righe, e ogni riga si corregge: la differenza si fa sul valore
-  della copia, non sulle righe, quindi l'import non annulla le correzioni.
+  somma delle righe. L'utente non le sfoglia: corregge tempo e numero di
+  partite dal dialogo «Modifica», e la differenza diventa una riga `manual`
+  (anche negativa) nel giorno di «Giocato l'ultima volta», che sta in
+  `backlog.last_played_at`. L'import fa la differenza sul valore della copia,
+  non sulle righe, quindi non annulla le correzioni.
 - **`backlog_status_changes`**: ogni cambio di stato, con lo stato di prima.
   **La scrive un trigger in Postgres** (migration 0074), l'unico del repo: lo
   stato lo scrivono sette punti (modifica, nascita della riga, import da CSV,

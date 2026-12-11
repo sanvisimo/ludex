@@ -351,7 +351,9 @@ describe('esportare i dati', () => {
           playtimeMinutes: 90,
         },
       ],
-      playHistory: [{ day: '2026-12-01', minutes: 90, source: 'manual' }],
+      playHistory: [
+        { day: '2026-12-01', minutes: 90, sessions: 0, source: 'manual' },
+      ],
       statusHistory: [
         { from: null, to: 'playing', changedAt: expect.any(Date) },
       ],

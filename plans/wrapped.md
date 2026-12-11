@@ -115,6 +115,24 @@ l'11/12/2026).
    produzione parte da quel rilascio.
 5. **Le righe a mano** sulla pagina del gioco: wireframe in Excalidraw,
    approvazione, poi API e schermata.
+   Prima proposta (una sezione con l'elenco delle righe e un dialogo «Segna
+   una partita») **scartata l'11/12/2026**: lo storico non si sfoglia. Decisa
+   invece, sul modello di Playnite:
+   - **tre campi nel dialogo «Modifica»** del gioco, dopo «Data di aggiunta»:
+     «Giocato l'ultima volta» (data, anche vuota), «Tempo di gioco» (ore e
+     minuti, «Non giocato» a zero), «Numero di partite». Per gioco, non per
+     copia.
+   - **Cosa mostrano**: il tempo è la somma dello storico (negozi più
+     correzioni), l'ultima volta la più recente fra negozi e quella scritta a
+     mano, le partite la somma di quelle segnate (i negozi non le danno).
+   - **Al salvataggio** la differenza di tempo e partite diventa una riga
+     `manual` dello storico, nel giorno di «Giocato l'ultima volta» (oggi se è
+     vuoto): il Wrapped la conta nell'anno giusto. Abbassare il tempo scrive
+     una riga negativa.
+   - **Schema**: `play_entries.sessions` (la differenza delle partite), il
+     vincolo diventa «minuti o partite diversi da zero»;
+     `backlog.last_played_at`, scritta solo dall'utente.
+   - La fascia della pagina del gioco e le card del backlog restano come sono.
 6. **Il Wrapped**: wireframe, approvazione, poi API e pagina. Da chiudere entro
    fine dicembre.
 

@@ -26,8 +26,9 @@ export const playEntrySource = pgEnum(
  * che è ciò che serve per sapere quanto si è giocato in un anno
  * (`plans/wrapped.md`).
  *
- * Le ore di un gioco sono la somma delle sue righe, e ogni riga si corregge:
- * anche quelle dei negozi.
+ * Le ore e le partite di un gioco sono la somma delle sue righe. L'utente non
+ * le sfoglia: corregge i totali dal dialogo «Modifica», e la differenza
+ * diventa una riga `manual`.
  */
 export const playEntries = pgTable(
   'play_entries',
@@ -45,13 +46,21 @@ export const playEntries = pgTable(
     // prima di PileCue in giorni che non si sanno: conta nelle ore del gioco e
     // in quelle di nessun anno.
     day: date('day', { mode: 'string' }),
-    minutes: integer('minutes').notNull(),
+    // Una differenza, non un totale: negativa quando l'utente abbassa il tempo
+    // dal dialogo «Modifica».
+    minutes: integer('minutes').notNull().default(0),
+    // Le partite, che i negozi non danno: le scrive solo l'utente, anche loro
+    // come differenza.
+    sessions: integer('sessions').notNull().default(0),
     source: playEntrySource('source').notNull(),
     ...timestamps,
   },
   (table) => [
     index('play_entries_backlog_id_idx').on(table.backlogId),
     index('play_entries_ownership_id_idx').on(table.ownershipId),
-    check('play_entries_minutes_positive', sql`${table.minutes} > 0`),
+    check(
+      'play_entries_not_empty',
+      sql`${table.minutes} <> 0 or ${table.sessions} <> 0`,
+    ),
   ],
 );

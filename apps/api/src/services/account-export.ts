@@ -58,6 +58,7 @@ export async function exportAccount(userId: string): Promise<AccountExport> {
       notes: schema.backlog.notes,
       addedAt: schema.backlog.addedAt,
       hiddenAt: schema.backlog.hiddenAt,
+      lastPlayedAt: schema.backlog.lastPlayedAt,
     })
     .from(schema.backlog)
     .innerJoin(schema.games, eq(schema.games.id, schema.backlog.gameId))
@@ -77,6 +78,7 @@ export async function exportAccount(userId: string): Promise<AccountExport> {
           backlogId: schema.playEntries.backlogId,
           day: schema.playEntries.day,
           minutes: schema.playEntries.minutes,
+          sessions: schema.playEntries.sessions,
           source: schema.playEntries.source,
         })
         .from(schema.playEntries)
@@ -302,6 +304,7 @@ export async function exportAccount(userId: string): Promise<AccountExport> {
       notes: entry.notes,
       addedAt: entry.addedAt,
       hiddenAt: entry.hiddenAt,
+      lastPlayedAt: entry.lastPlayedAt,
       tags: tags
         .filter((tag) => tag.backlogId === entry.id)
         .map(({ kind, name }) => ({ kind, name })),
@@ -323,7 +326,12 @@ export async function exportAccount(userId: string): Promise<AccountExport> {
         })),
       playHistory: playHistory
         .filter((row) => row.backlogId === entry.id)
-        .map(({ day, minutes, source }) => ({ day, minutes, source })),
+        .map(({ day, minutes, sessions, source }) => ({
+          day,
+          minutes,
+          sessions,
+          source,
+        })),
       statusHistory: statusHistory
         .filter((row) => row.backlogId === entry.id)
         .map(({ from, to, changedAt }) => ({ from, to, changedAt })),

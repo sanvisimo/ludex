@@ -526,6 +526,13 @@
       "when": 1796979018543,
       "tag": "0074_storico-stati-trigger",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1796981292607,
+      "tag": "0075_ore-a-mano",
+      "breakpoints": true
     }
   ]
 }

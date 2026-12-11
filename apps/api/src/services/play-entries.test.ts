@@ -3,7 +3,12 @@ import { asc, eq } from '@repo/db/orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createGame, createUser } from '../../test/factories';
-import { addToBacklog, ensureOwnerships } from './backlog';
+import {
+  addToBacklog,
+  ensureOwnerships,
+  findEntryById,
+  updateBacklogEntry,
+} from './backlog';
 
 async function storico(backlogId: string) {
   return db
@@ -106,5 +111,85 @@ describe('storico del tempo di gioco dagli import', () => {
     await importa(null);
     await importa(0);
     expect(await storico(backlogId)).toEqual([]);
+  });
+});
+
+describe('i totali corretti dal dialogo «Modifica»', () => {
+  let userId: string;
+  let backlogId: string;
+
+  const righeAMano = () =>
+    db
+      .select({
+        day: schema.playEntries.day,
+        minutes: schema.playEntries.minutes,
+        sessions: schema.playEntries.sessions,
+      })
+      .from(schema.playEntries)
+      .where(eq(schema.playEntries.source, 'manual'))
+      .orderBy(asc(schema.playEntries.createdAt));
+
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-11T10:00:00Z'));
+    userId = await createUser();
+    const game = await createGame();
+    backlogId = await addToBacklog({
+      userId,
+      gameId: game.id,
+      status: 'playing',
+      ownerships: [{ platformSlug: 'pc_windows' }],
+    });
+    await ensureOwnerships([
+      {
+        backlogId,
+        platformSlug: 'pc_windows',
+        store: 'steam',
+        playtimeMinutes: 600,
+      },
+    ]);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("la differenza entra nel giorno di «Giocato l'ultima volta»", async () => {
+    const ultima = new Date('2026-12-05T00:00:00Z');
+    await updateBacklogEntry(userId, {
+      id: backlogId,
+      playedMinutes: 660,
+      playSessions: 3,
+      lastPlayedAt: ultima,
+    });
+
+    expect(await righeAMano()).toEqual([
+      { day: '2026-12-05', minutes: 60, sessions: 3 },
+    ]);
+    expect(await findEntryById(userId, backlogId)).toMatchObject({
+      playedMinutes: 660,
+      playSessions: 3,
+      lastPlayedAt: ultima,
+    });
+  });
+
+  it('abbassare il tempo scrive una riga negativa, oggi se manca la data', async () => {
+    await updateBacklogEntry(userId, { id: backlogId, playedMinutes: 500 });
+
+    expect(await righeAMano()).toEqual([
+      { day: '2026-12-11', minutes: -100, sessions: 0 },
+    ]);
+    expect((await findEntryById(userId, backlogId))!.playedMinutes).toBe(500);
+  });
+
+  it('totali uguali, o non mandati, non scrivono niente', async () => {
+    await updateBacklogEntry(userId, {
+      id: backlogId,
+      playedMinutes: 600,
+      playSessions: 0,
+    });
+    await updateBacklogEntry(userId, { id: backlogId, notes: 'bello' });
+
+    expect(await righeAMano()).toEqual([]);
   });
 });

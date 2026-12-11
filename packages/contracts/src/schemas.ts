@@ -362,6 +362,12 @@ export const BacklogEntrySchema = z.object({
   // dell'import altrimenti, e l'utente la corregge. `createdAt` resta quando è
   // nata la riga, che su un import è lo stesso istante per mille giochi.
   addedAt: z.date(),
+  // «Giocato l'ultima volta» scritto dall'utente; quella dei negozi sta sulle
+  // copie, e la scheda mostra la più recente.
+  lastPlayedAt: z.date().nullable(),
+  // I totali dello storico del tempo di gioco: negozi più correzioni a mano.
+  playedMinutes: z.number().int(),
+  playSessions: z.number().int(),
   createdAt: z.date(),
 });
 
@@ -851,6 +857,7 @@ export const AccountExportSchema = z.object({
       notes: z.string().nullable(),
       addedAt: z.date(),
       hiddenAt: z.date().nullable(),
+      lastPlayedAt: z.date().nullable(),
       tags: z.array(z.object({ kind: UserTagKindSchema, name: z.string() })),
       ownerships: z.array(
         z.object({
@@ -870,6 +877,7 @@ export const AccountExportSchema = z.object({
         z.object({
           day: z.string().nullable(),
           minutes: z.number(),
+          sessions: z.number(),
           source: PlayEntrySourceSchema,
         }),
       ),
