@@ -315,60 +315,62 @@ export function EditEntryDialog({
             />
           </div>
 
-          <div className="grid gap-2">
-            <Label htmlFor="last-played">{t('lastPlayedLabel')}</Label>
-            <Input
-              id="last-played"
-              type="date"
-              value={lastPlayed}
-              max={toDateInput(new Date())}
-              onChange={(event) => setLastPlayed(event.target.value)}
-              width={176}
-            />
-          </div>
-
-          <div className="grid gap-2">
-            <Label htmlFor="played-hours">{t('playtimeLabel')}</Label>
-            <XStack items="center" gap={8} flexWrap="wrap">
+          <div className="grid gap-4 md:flex md:flex-wrap md:items-start md:gap-x-6">
+            <div className="grid gap-2">
+              <Label htmlFor="last-played">{t('lastPlayedLabel')}</Label>
               <Input
-                id="played-hours"
+                id="last-played"
+                type="date"
+                value={lastPlayed}
+                max={toDateInput(new Date())}
+                onChange={(event) => setLastPlayed(event.target.value)}
+                width={176}
+              />
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="played-hours">{t('playtimeLabel')}</Label>
+              <XStack items="center" gap={8} flexWrap="wrap">
+                <Input
+                  id="played-hours"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={hours}
+                  onChange={(event) => setHours(event.target.value)}
+                  width={88}
+                  aria-label={t('hoursLabel')}
+                />
+                <Text color="color11">{t('hoursUnit')}</Text>
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={59}
+                  value={minutes}
+                  onChange={(event) => setMinutes(event.target.value)}
+                  width={72}
+                  aria-label={t('minutesLabel')}
+                />
+                <Text color="color11">{t('minutesUnit')}</Text>
+                {wholeNumber(hours) * 60 + wholeNumber(minutes) === 0 && (
+                  <Text color="color11">{t('notPlayed')}</Text>
+                )}
+              </XStack>
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="play-sessions">{t('sessionsLabel')}</Label>
+              <Input
+                id="play-sessions"
                 type="number"
                 inputMode="numeric"
                 min={0}
-                value={hours}
-                onChange={(event) => setHours(event.target.value)}
+                value={sessions}
+                onChange={(event) => setSessions(event.target.value)}
                 width={88}
-                aria-label={t('hoursLabel')}
               />
-              <Text color="color11">{t('hoursUnit')}</Text>
-              <Input
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={59}
-                value={minutes}
-                onChange={(event) => setMinutes(event.target.value)}
-                width={72}
-                aria-label={t('minutesLabel')}
-              />
-              <Text color="color11">{t('minutesUnit')}</Text>
-              {wholeNumber(hours) * 60 + wholeNumber(minutes) === 0 && (
-                <Text color="color11">{t('notPlayed')}</Text>
-              )}
-            </XStack>
-          </div>
-
-          <div className="grid gap-2">
-            <Label htmlFor="play-sessions">{t('sessionsLabel')}</Label>
-            <Input
-              id="play-sessions"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              value={sessions}
-              onChange={(event) => setSessions(event.target.value)}
-              width={88}
-            />
+            </div>
           </div>
 
           <div className="grid gap-2">
