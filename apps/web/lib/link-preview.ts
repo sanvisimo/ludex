@@ -10,7 +10,7 @@ export type LinkPreview = {
   image?: string;
 };
 
-export const DEFAULT_PREVIEW_IMAGE = '/og-image.png';
+export const DEFAULT_PREVIEW_IMAGE = '/og-image.jpg';
 
 const DESCRIPTION_MAX = 200;
 
