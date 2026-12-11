@@ -242,7 +242,7 @@ export function EditEntryDialog({
           <DialogDescription>{entry?.game.name ?? ''}</DialogDescription>
         </DialogHeader>
 
-        <div className="grid max-h-[60vh] gap-4 overflow-y-auto pr-1">
+        <div className="grid max-h-[60vh] gap-4 overflow-y-auto pr-3">
           <div className="grid gap-2">
             <Label>{t('statusLabel')}</Label>
             <Select
