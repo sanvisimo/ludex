@@ -1574,15 +1574,16 @@
       },
       "filterTimesScores": {
         "title": "Più scelta nei filtri di durata e critica",
-        "text": "La durata secondo la storia principale, con gli extra, da completisti o in tutti gli stili; il voto della critica anche come massimo («sotto 50») e da una fonte scelta."
+        "p1": "La durata secondo la storia principale, con gli extra, da completisti o in tutti gli stili; il voto della critica anche come massimo («sotto 50») e da una fonte scelta."
       },
       "releasePlatforms": {
         "title": "Dove è uscito",
-        "text": "Nella pagina del gioco, le piattaforme su cui è disponibile."
+        "p1": "Nella pagina del gioco, le piattaforme su cui è uscito, ognuna con l'icona del suo marchio; quelle delle tue copie sono in evidenza.",
+        "p2": "I titoli delle sezioni della pagina del gioco hanno un'icona."
       },
       "homeMostOwned": {
         "title": "Sugli scaffali di tutti",
-        "text": "In home, al posto degli ultimi aggiunti, i giochi che più persone hanno nel backlog."
+        "p1": "In home, al posto degli ultimi aggiunti, i giochi che più persone hanno nel backlog."
       },
       "consolePrices": {
         "title": "I prezzi dei giochi console",

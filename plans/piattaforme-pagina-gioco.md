@@ -1,7 +1,7 @@
 # Le piattaforme nella pagina del gioco
 
-**Stato: in corso dall'11/12/2026.** Branch `feat/piattaforme-pagina-gioco`, da
-`main`. Roadmap: `releasePlatforms` in «in corso».
+**Stato: chiuso l'11/12/2026.** Branch `feat/piattaforme-pagina-gioco`, da
+`main`. Roadmap: `releasePlatforms` a «fatto».
 
 ## Perché
 

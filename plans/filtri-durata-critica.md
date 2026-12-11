@@ -2,7 +2,7 @@
 
 Richiesta dell'utente del 23/11/2026. Anticipa `criticMax`, che
 [ordine-sviluppo](../docs/ordine-sviluppo.md) teneva fra i prerequisiti del 13c.
-In corso; si chiude quando l'utente dice che è pronto.
+**Stato: chiuso l'11/12/2026.** Roadmap: `filterTimesScores` a «fatto».
 
 ## Cosa chiede
 
