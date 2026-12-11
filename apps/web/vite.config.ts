@@ -73,6 +73,11 @@ export default defineConfig(({ mode }) => {
         disableResolveConfig: true,
         config: '../../packages/ui/src/config.ts',
         components: ['@repo/ui'],
+        // Il CSS dei temi in un file, collegato da `__root.tsx`: inline nella
+        // pagina erano 377 KB per ogni HTML, mai in cache, e spingevano i meta
+        // delle anteprime oltre quanto legge WhatsApp. Vale nella build; in
+        // sviluppo il provider lo inserisce ancora da sé.
+        outputCSS: './src/tamagui.generated.css',
       }),
       tailwindcss(),
     ],

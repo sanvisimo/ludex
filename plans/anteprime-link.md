@@ -30,3 +30,12 @@ disegno sul server).
 
 Lint e tipi; l'HTML servito in locale letto con lo user agent di WhatsApp. La
 prova in WhatsApp solo dopo il deploy.
+
+## Dopo il deploy
+
+In WhatsApp nessuna anteprima, anche su un link nuovo: nell'HTML il titolo e i
+meta arrivavano dopo 378 KB, perché `TamaguiProvider` scriveva il CSS dei temi
+in un `<style>` che React 19 porta in cima all'`<head>`, e WhatsApp legge solo
+l'inizio della pagina. Corretto in `fix/anteprime-head` con `outputCSS` del
+plugin di Vite: il CSS è un file in cache, i meta arrivano a circa 8 KB e
+l'HTML della home passa da 500 a 130 KB.
