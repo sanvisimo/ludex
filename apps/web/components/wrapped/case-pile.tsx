@@ -5,7 +5,7 @@ import { igdbCoverUrl } from '@/lib/igdb-image';
 /** Una custodia: copertina 264×374 come quelle di IGDB, spessa come un DVD. */
 const WIDTH = 150;
 const HEIGHT = Math.round((WIDTH * 374) / 264);
-const THICKNESS = 12;
+const THICKNESS = 18;
 
 /** Spostamenti e rotazioni fissi, per una pila un po' storta ma sempre uguale. */
 const JITTER = [
@@ -53,7 +53,7 @@ export function CasePile({ covers }: { covers: string[] }) {
               className="absolute inset-0 motion-safe:animate-[wrapped-fall_550ms_cubic-bezier(.2,.9,.3,1.1)_both]"
               style={{
                 transformStyle: 'preserve-3d',
-                transform: `translate3d(${x}px, ${y}px, ${index * (THICKNESS + 2)}px) rotateZ(${turn}deg)`,
+                transform: `translate3d(${x}px, ${y}px, ${index * (THICKNESS + 3)}px) rotateZ(${turn}deg)`,
                 animationDelay: `${150 + index * 110}ms`,
               }}
             >
