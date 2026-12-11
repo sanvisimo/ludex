@@ -92,14 +92,19 @@ export async function buildWrapped(
       group by pl.slug, pl.name
       order by minutes desc, pl.name
       limit 5`),
-    db.execute<{ id: number; name: string; minutes: number }>(sql`
+    db.execute<{
+      id: number;
+      igdbId: number;
+      name: string;
+      minutes: number;
+    }>(sql`
       with played as (${played})
-      select ia.id, ia.name, sum(p.minutes)::int as minutes
+      select ia.id, ia.igdb_id as "igdbId", ia.name, sum(p.minutes)::int as minutes
       from played p
       join game_attributes ga on ga.game_id = p.game_id
       join igdb_attributes ia on ia.id = ga.attribute_id and ia.kind = 'genre'
       where p.minutes > 0
-      group by ia.id, ia.name
+      group by ia.id, ia.igdb_id, ia.name
       order by minutes desc, ia.name
       limit 5`),
     db.execute<{ cover_image_id: string }>(sql`

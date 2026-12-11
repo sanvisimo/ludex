@@ -7,6 +7,7 @@ import { useTranslations } from 'use-intl';
 import { igdbCoverUrl } from '@/lib/igdb-image';
 
 import { SlideTitle } from './slides';
+import { GenreIcon, PlatformIcon } from './icons';
 import { WrappedShareForm } from './share-form';
 
 const hoursOf = (minutes: number) => Math.round(minutes / 60);
@@ -145,7 +146,14 @@ export function SummarySlide({
                 {wrapped.platforms.map((row, i) => (
                   <li key={row.slug} className="flex flex-col gap-1">
                     <div className="flex justify-between text-sm">
-                      <span className="font-semibold">{row.name}</span>
+                      <span className="flex items-center gap-2 font-semibold">
+                        <PlatformIcon
+                          slug={row.slug}
+                          size={16}
+                          color={brandColors.white}
+                        />
+                        {row.name}
+                      </span>
                       <span className="text-white/70">
                         {t('platform.hours', { count: hoursOf(row.minutes) })}
                       </span>
@@ -219,13 +227,18 @@ export function SummarySlide({
                 {wrapped.genres.map((row, i) => (
                   <span
                     key={row.id}
-                    className="rounded-full px-3 py-1 text-sm font-semibold"
+                    className="flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold"
                     style={{
                       background:
                         i === 0 ? brandColors.aqua : `${brandColors.violet}33`,
                       color: i === 0 ? brandColors.navy : brandColors.white,
                     }}
                   >
+                    <GenreIcon
+                      igdbId={row.igdbId}
+                      size={14}
+                      color={i === 0 ? brandColors.navy : brandColors.white}
+                    />
                     {row.name}
                   </span>
                 ))}

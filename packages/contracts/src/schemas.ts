@@ -1712,6 +1712,8 @@ export const WrappedSchema = z.object({
   genres: z.array(
     z.object({
       id: z.number().int(),
+      // L'id IGDB, stabile fra un database e l'altro: sceglie l'icona.
+      igdbId: z.number().int(),
       name: z.string(),
       minutes: z.number().int(),
     }),

@@ -6,6 +6,7 @@ import { igdbCoverUrl, igdbImageUrl } from '@/lib/igdb-image';
 import { useCountUp } from '@/lib/use-count-up';
 
 import { CasePile } from './case-pile';
+import { GenreIcon, PlatformIcon } from './icons';
 
 /** Le copertine dell'anno, inclinate e scurite, dietro una schermata. */
 function CoverWall({ covers }: { covers: string[] }) {
@@ -114,6 +115,48 @@ function Glow({ color }: { color: string }) {
   );
 }
 
+/** Copertine inclinate sul lato destro, che sfumano verso il testo. */
+function CoverSide({ covers }: { covers: string[] }) {
+  if (covers.length === 0) return null;
+  const tiles = Array.from(
+    { length: 18 },
+    (_, i) => covers[i % covers.length]!,
+  );
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-y-0 right-0 w-full overflow-hidden opacity-25 md:w-1/2 md:opacity-70"
+      style={{
+        maskImage: 'linear-gradient(to right, transparent, black 45%)',
+      }}
+    >
+      <div className="absolute -top-16 -right-24 grid w-[150%] rotate-[-10deg] grid-cols-4 gap-3 md:w-[120%]">
+        {tiles.map((cover, i) => (
+          <img
+            key={i}
+            src={igdbCoverUrl(cover, 'cover_big', false)}
+            alt=""
+            className="aspect-[3/4] w-full rounded-lg object-cover motion-safe:animate-[wrapped-in_600ms_ease-out_both]"
+            style={{ animationDelay: `${(i % 4) * 80}ms` }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Il glifo grande e trasparente in fondo a destra. */
+function Watermark({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute -right-16 -bottom-10 rotate-[-12deg] opacity-[0.12] md:right-[4%] md:bottom-[8%] motion-safe:animate-[wrapped-in_800ms_ease-out_both]"
+    >
+      {children}
+    </div>
+  );
+}
+
 function Centered({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative mx-auto flex h-full w-full max-w-5xl flex-col justify-center gap-8 px-6 md:gap-10">
@@ -135,6 +178,7 @@ export function HoursSlide({ wrapped }: { wrapped: Wrapped }) {
   return (
     <div className="relative h-full">
       <Glow color={brandColors.violet} />
+      <CoverSide covers={wrapped.covers} />
       <Centered>
         <SlideTitle>{t('title')}</SlideTitle>
         <div className="flex flex-col gap-2">
@@ -251,6 +295,7 @@ function Bars({
     label: string;
     value: number;
     detail: string;
+    icon: React.ReactNode;
   }[];
 }) {
   const max = Math.max(...rows.map((row) => row.value), 1);
@@ -259,9 +304,14 @@ function Bars({
       {rows.map((row, i) => (
         <li
           key={row.key}
-          className="grid grid-cols-[8rem_minmax(0,1fr)] items-center gap-4 md:grid-cols-[11rem_minmax(0,1fr)]"
+          className="grid grid-cols-[9.5rem_minmax(0,1fr)] items-center gap-4 md:grid-cols-[13rem_minmax(0,1fr)]"
         >
-          <span className="truncate font-semibold">{row.label}</span>
+          <span className="flex items-center gap-2.5 font-semibold">
+            <span className="flex size-6 shrink-0 items-center justify-center">
+              {row.icon}
+            </span>
+            <span className="line-clamp-2 leading-tight">{row.label}</span>
+          </span>
           <div className="flex items-center gap-3">
             <div
               className="h-4 origin-left rounded-full motion-safe:animate-[wrapped-grow_700ms_ease-out_both]"
@@ -288,11 +338,19 @@ export function PlatformSlide({ wrapped }: { wrapped: Wrapped }) {
   return (
     <div className="relative h-full">
       <Glow color={brandColors.aqua} />
+      <Watermark>
+        <PlatformIcon
+          slug={first.slug}
+          size={420}
+          color={brandColors.white}
+          bare
+        />
+      </Watermark>
       <Centered>
         <SlideTitle>{t('title')}</SlideTitle>
         <div className="flex flex-col gap-2">
           <p
-            className="text-6xl leading-none font-black md:text-8xl"
+            className="text-4xl leading-tight font-black md:text-6xl"
             style={{ color: brandColors.aqua }}
           >
             {first.name}
@@ -308,6 +366,13 @@ export function PlatformSlide({ wrapped }: { wrapped: Wrapped }) {
               label: row.name,
               value: row.minutes,
               detail: t('hours', { count: hoursOf(row.minutes) }),
+              icon: (
+                <PlatformIcon
+                  slug={row.slug}
+                  size={22}
+                  color={brandColors.white}
+                />
+              ),
             }))}
           />
         )}
@@ -371,6 +436,10 @@ export function PileSlide({ wrapped }: { wrapped: Wrapped }) {
   const t = useTranslations('wrapped.pile');
   const { added, finished, dropped } = wrapped.pile;
   const growth = added - finished - dropped;
+  const addedCovers = wrapped.added.games.flatMap((game) =>
+    game.coverImageId ? [game.coverImageId] : [],
+  );
+  const pileCovers = addedCovers.length > 0 ? addedCovers : wrapped.covers;
   const stats = [
     { key: 'in', value: added, label: t('in'), color: brandColors.violetEdge },
     {
@@ -389,9 +458,15 @@ export function PileSlide({ wrapped }: { wrapped: Wrapped }) {
   return (
     <div className="relative h-full">
       <Glow color={brandColors.aqua} />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-[4%] right-[-60px] scale-75 opacity-40 md:top-1/2 md:right-[6%] md:-translate-y-1/2 md:scale-125 md:opacity-100"
+      >
+        <CasePile covers={pileCovers} />
+      </div>
       <Centered>
         <SlideTitle>{t('title')}</SlideTitle>
-        <div className="grid grid-cols-3 gap-4 md:max-w-3xl">
+        <div className="grid grid-cols-3 gap-4 md:max-w-xl">
           {stats.map((stat, i) => (
             <div
               key={stat.key}
@@ -432,14 +507,28 @@ export function GenresSlide({ wrapped }: { wrapped: Wrapped }) {
   return (
     <div className="relative h-full">
       <Glow color={brandColors.violet} />
+      <Watermark>
+        <GenreIcon
+          igdbId={wrapped.genres[0]!.igdbId}
+          size={420}
+          color={brandColors.aqua}
+        />
+      </Watermark>
       <Centered>
         <SlideTitle>{t('title')}</SlideTitle>
         <Bars
-          rows={wrapped.genres.map((row) => ({
+          rows={wrapped.genres.map((row, i) => ({
             key: row.id,
             label: row.name,
             value: row.minutes,
             detail: `${Math.round((row.minutes / total) * 100)}%`,
+            icon: (
+              <GenreIcon
+                igdbId={row.igdbId}
+                size={20}
+                color={i === 0 ? brandColors.aqua : brandColors.violetEdge}
+              />
+            ),
           }))}
         />
       </Centered>

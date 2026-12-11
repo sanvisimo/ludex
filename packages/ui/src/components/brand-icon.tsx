@@ -154,6 +154,8 @@ export type BrandIconProps = {
   brand: Brand;
   size?: number;
   label?: string;
+  /** Il solo marchio bianco, senza la tessera colorata. */
+  bare?: boolean;
 };
 
 const TILE = 31;
@@ -161,7 +163,12 @@ const GLYPH = 20;
 const INSET = (TILE - GLYPH) / 2;
 
 // Il bordo chiaro distingue le tessere nere dallo sfondo del tema scuro.
-export function BrandIcon({ brand, size = 20, label }: BrandIconProps) {
+export function BrandIcon({
+  brand,
+  size = 20,
+  label,
+  bare = false,
+}: BrandIconProps) {
   const entry: {
     color: string;
     box: number;
@@ -182,16 +189,18 @@ export function BrandIcon({ brand, size = 20, label }: BrandIconProps) {
         ? { role: 'img', 'aria-label': label }
         : { 'aria-hidden': true })}
     >
-      <Rect
-        x={0.5}
-        y={0.5}
-        width={TILE - 1}
-        height={TILE - 1}
-        rx={4}
-        fill={color}
-        stroke="rgba(255,255,255,0.18)"
-        strokeWidth={1}
-      />
+      {!bare && (
+        <Rect
+          x={0.5}
+          y={0.5}
+          width={TILE - 1}
+          height={TILE - 1}
+          rx={4}
+          fill={color}
+          stroke="rgba(255,255,255,0.18)"
+          strokeWidth={1}
+        />
+      )}
       {layers.map(({ d, fill, opacity }) => (
         <Path
           key={d}
