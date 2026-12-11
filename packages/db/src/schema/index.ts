@@ -21,3 +21,4 @@ export * from './settings';
 export * from './reports';
 export * from './platform-mismatches';
 export * from './relations';
+export * from './wrapped';

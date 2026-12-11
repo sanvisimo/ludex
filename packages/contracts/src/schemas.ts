@@ -1662,3 +1662,63 @@ export type WishlistUnresolved = z.infer<typeof WishlistUnresolvedSchema>;
 export type WishlistMembership = z.infer<typeof WishlistMembershipSchema>;
 export type BacklogFilterOptions = z.infer<typeof BacklogFilterOptionsSchema>;
 export type FilterAttribute = z.infer<typeof FilterAttributeSchema>;
+
+// --- Wrapped (plans/wrapped.md) ---
+
+const WrappedGameSchema = z.object({
+  id: z.uuid(),
+  slug: z.string(),
+  name: z.string(),
+  coverImageId: z.string().nullable(),
+});
+
+/**
+ * L'anno di un utente, calcolato all'apertura. `basis` dice da dove vengono le
+ * ore: `history` dallo storico datato, `touched` dai giochi la cui ultima
+ * partita cade nell'anno, con le ore totali (il 2026, quando lo storico parte a
+ * dicembre). `pileSince` è il giorno da cui la pila è contata, se l'anno ha
+ * lo storico degli stati solo in parte.
+ */
+export const WrappedSchema = z.object({
+  year: z.number().int(),
+  // Solo nella pagina condivisa: il titolo è «Il 2026 di …».
+  name: z.string().nullable(),
+  basis: z.enum(['history', 'touched']),
+  pileSince: z.string().nullable(),
+  playedGames: z.number().int(),
+  minutes: z.number().int(),
+  topGames: z.array(
+    WrappedGameSchema.extend({
+      minutes: z.number().int(),
+      artworkImageId: z.string().nullable(),
+    }),
+  ),
+  platforms: z.array(
+    z.object({
+      slug: z.string(),
+      name: z.string(),
+      minutes: z.number().int(),
+    }),
+  ),
+  added: z.object({
+    count: z.number().int(),
+    games: z.array(WrappedGameSchema),
+  }),
+  pile: z.object({
+    added: z.number().int(),
+    finished: z.number().int(),
+    dropped: z.number().int(),
+  }),
+  genres: z.array(
+    z.object({
+      id: z.number().int(),
+      name: z.string(),
+      minutes: z.number().int(),
+    }),
+  ),
+  // Le copertine dei giochi giocati, per gli sfondi.
+  covers: z.array(z.string()),
+});
+export type Wrapped = z.infer<typeof WrappedSchema>;
+
+export const WrappedYearSchema = z.number().int().min(2026).max(2100);

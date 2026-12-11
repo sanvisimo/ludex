@@ -64,6 +64,8 @@ import {
   ReportTargetSchema,
   ShareTokenSchema,
   SharedPlaylistSchema,
+  WrappedSchema,
+  WrappedYearSchema,
   SortDirectionSchema,
   SteamLoginRemovedSchema,
   SteamLoginStartSchema,
@@ -833,6 +835,26 @@ export const contract = {
   // proprietario non compare e dei suoi giochi esce solo ciò che il catalogo già
   // mostra; vedi `SharedPlaylistSchema`. Un link sconosciuto e uno revocato
   // rispondono `NOT_FOUND` allo stesso modo.
+  // Il Wrapped dell'anno (plans/wrapped.md). Si calcola a ogni apertura; un
+  // anno futuro è `NOT_FOUND`. `share` rende il link che c'è o ne crea uno.
+  wrapped: {
+    get: oc
+      .input(z.object({ year: WrappedYearSchema }))
+      .output(
+        WrappedSchema.extend({ shareToken: ShareTokenSchema.nullable() }),
+      ),
+    share: oc
+      .input(z.object({ year: WrappedYearSchema }))
+      .output(z.object({ token: ShareTokenSchema })),
+    unshare: oc.input(z.object({ year: WrappedYearSchema })).output(z.void()),
+  },
+
+  // Pubblica, come le playlist condivise: sconosciuto e revocato sono lo
+  // stesso `NOT_FOUND`.
+  sharedWrapped: {
+    get: oc.input(z.object({ token: ShareTokenSchema })).output(WrappedSchema),
+  },
+
   sharedPlaylists: {
     get: oc
       .input(
