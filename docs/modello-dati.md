@@ -204,6 +204,28 @@ possesso. Conseguenze:
   `advanceAddedAt`, come dopo un import. Senza, un gioco collegato a IGDB a
   mano risultava aggiunto il giorno in cui lo si collegava.
 
+### Lo storico: ore e stati nel tempo
+
+`backlog` e `ownerships` dicono com'è adesso; due tabelle dicono com'è
+cambiato, per il riepilogo dell'anno ([plans/wrapped.md](../plans/wrapped.md)).
+
+- **`play_entries`**: quanto si è giocato e in che giorno, una riga per
+  `backlog`. L'import scrive la differenza fra il totale nuovo della copia e
+  quello di prima (`recordPlaytimeChanges`); il primo totale entra **senza
+  giorno**, perché sono ore di prima di PileCue. Le ore di un gioco sono la
+  somma delle righe. L'utente non le sfoglia: corregge tempo e numero di
+  partite dal dialogo «Modifica», e la differenza diventa una riga `manual`
+  (anche negativa) nel giorno di «Giocato l'ultima volta», che sta in
+  `backlog.last_played_at`. L'import fa la differenza sul valore della copia,
+  non sulle righe, quindi non annulla le correzioni.
+- **`backlog_status_changes`**: ogni cambio di stato, con lo stato di prima.
+  **La scrive un trigger in Postgres** (migration 0074), l'unico del repo: lo
+  stato lo scrivono sette punti (modifica, nascita della riga, import da CSV,
+  soglia del «giocato», fusione), e uno nuovo non deve poter dimenticare lo
+  storico. Scrive solo se lo stato cambia davvero; alla nascita
+  `from_status` è nullo. Dal TypeScript non si vede: chi cerca chi scrive la
+  tabella la trova qui e sullo schema.
+
 ## I voti della critica stanno in `game_scores`, non su `games`
 
 Sono tre numeri diversi — IGDB, OpenCritic, Metacritic — e uno di loro **dipende

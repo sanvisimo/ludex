@@ -26,9 +26,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Text,
   Textarea,
   toast,
   RatingStars,
+  XStack,
 } from '@repo/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'use-intl';
@@ -58,6 +60,19 @@ function toDateInput(date: Date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** L'ultima partita più recente fra quella scritta a mano e quelle dei negozi. */
+function lastPlayedOf(entry: BacklogEntry) {
+  return [entry.lastPlayedAt, ...entry.ownerships.map((o) => o.lastPlayedAt)]
+    .filter((date): date is Date => date !== null)
+    .sort((a, b) => b.getTime() - a.getTime())[0];
+}
+
+/** Un intero non negativo da un campo numerico; vuoto vale zero. */
+function wholeNumber(value: string) {
+  const n = Math.floor(Number(value));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
 function namesOf(entry: BacklogEntry | null, kind: UserTagKind) {
   return (entry?.tags ?? [])
     .filter((tag) => tag.kind === kind)
@@ -85,6 +100,10 @@ export function EditEntryDialog({
   const [rating, setRating] = useState<number | null>(null);
   const [notes, setNotes] = useState('');
   const [addedAt, setAddedAt] = useState('');
+  const [lastPlayed, setLastPlayed] = useState('');
+  const [hours, setHours] = useState('');
+  const [minutes, setMinutes] = useState('');
+  const [sessions, setSessions] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [pending, setPending] = useState<OwnershipInput[]>([]);
@@ -101,6 +120,11 @@ export function EditEntryDialog({
     setRating(entry.rating);
     setNotes(entry.notes ?? '');
     setAddedAt(toDateInput(entry.addedAt));
+    const ultima = lastPlayedOf(entry);
+    setLastPlayed(ultima ? toDateInput(ultima) : '');
+    setHours(String(Math.floor(entry.playedMinutes / 60)));
+    setMinutes(String(entry.playedMinutes % 60));
+    setSessions(String(entry.playSessions));
     setTags(namesOf(entry, 'tag'));
     setCategories(namesOf(entry, 'category'));
     setPending([]);
@@ -130,6 +154,14 @@ export function EditEntryDialog({
       // perché la data non si toglie.
       const addedAtChanged =
         addedAt !== '' && addedAt !== toDateInput(entry.addedAt);
+      // Come la data di aggiunta, solo se è cambiata: è anche il giorno in cui
+      // il server mette la differenza del tempo, e una data mai toccata la
+      // metterebbe nel giorno dell'ultima partita del negozio invece che oggi.
+      const ultima = lastPlayedOf(entry);
+      const lastPlayedChanged =
+        lastPlayed !== (ultima ? toDateInput(ultima) : '');
+      const playedMinutes = wholeNumber(hours) * 60 + wholeNumber(minutes);
+      const playSessions = wholeNumber(sessions);
 
       await client.backlog.update({
         id: entry.id,
@@ -142,6 +174,15 @@ export function EditEntryDialog({
         ],
         // Mezzanotte locale: si rilegge con `toDateInput` sullo stesso giorno.
         ...(addedAtChanged ? { addedAt: new Date(`${addedAt}T00:00`) } : {}),
+        // Mezzogiorno e non mezzanotte: il server ne prende il giorno in UTC,
+        // e la mezzanotte italiana è ancora il giorno prima.
+        ...(lastPlayedChanged
+          ? {
+              lastPlayedAt: lastPlayed ? new Date(`${lastPlayed}T12:00`) : null,
+            }
+          : {}),
+        ...(playedMinutes !== entry.playedMinutes ? { playedMinutes } : {}),
+        ...(playSessions !== entry.playSessions ? { playSessions } : {}),
       });
 
       // In sequenza e non in parallelo: scrivono tutte sulla stessa riga di
@@ -201,7 +242,7 @@ export function EditEntryDialog({
           <DialogDescription>{entry?.game.name ?? ''}</DialogDescription>
         </DialogHeader>
 
-        <div className="grid max-h-[60vh] gap-4 overflow-y-auto pr-1">
+        <div className="grid max-h-[60vh] gap-4 overflow-y-auto pr-3">
           <div className="grid gap-2">
             <Label>{t('statusLabel')}</Label>
             <Select
@@ -272,6 +313,64 @@ export function EditEntryDialog({
               onChange={(event) => setAddedAt(event.target.value)}
               width={176}
             />
+          </div>
+
+          <div className="grid gap-4 md:flex md:flex-wrap md:items-start md:gap-x-6">
+            <div className="grid gap-2">
+              <Label htmlFor="last-played">{t('lastPlayedLabel')}</Label>
+              <Input
+                id="last-played"
+                type="date"
+                value={lastPlayed}
+                max={toDateInput(new Date())}
+                onChange={(event) => setLastPlayed(event.target.value)}
+                width={176}
+              />
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="played-hours">{t('playtimeLabel')}</Label>
+              <XStack items="center" gap={8} flexWrap="wrap">
+                <Input
+                  id="played-hours"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={hours}
+                  onChange={(event) => setHours(event.target.value)}
+                  width={88}
+                  aria-label={t('hoursLabel')}
+                />
+                <Text color="color11">{t('hoursUnit')}</Text>
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={59}
+                  value={minutes}
+                  onChange={(event) => setMinutes(event.target.value)}
+                  width={72}
+                  aria-label={t('minutesLabel')}
+                />
+                <Text color="color11">{t('minutesUnit')}</Text>
+                {wholeNumber(hours) * 60 + wholeNumber(minutes) === 0 && (
+                  <Text color="color11">{t('notPlayed')}</Text>
+                )}
+              </XStack>
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="play-sessions">{t('sessionsLabel')}</Label>
+              <Input
+                id="play-sessions"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                value={sessions}
+                onChange={(event) => setSessions(event.target.value)}
+                width={88}
+              />
+            </div>
           </div>
 
           <div className="grid gap-2">

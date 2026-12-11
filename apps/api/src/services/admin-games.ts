@@ -31,6 +31,7 @@ import { reopenSourcesForNewExternalIds } from './enrichment';
 import { findGameByIgdbId, resolveGameFromIgdb, sourceLinks } from './games';
 import { isDemoLikeName } from './library-import';
 import { igdbPlatformNamer } from './platform-names';
+import { absorbCopyEntries } from './play-entries';
 import { closeReports, listOpenReports } from './reports';
 
 /**
@@ -511,7 +512,29 @@ export async function repointLink(
         medium: copy.medium,
         storePage: copy.storePage,
       })),
+      { recordPlaytime: false },
     );
+    const arrivate = await db
+      .select()
+      .from(schema.ownerships)
+      .where(eq(schema.ownerships.backlogId, giusta));
+    for (const copy of daSpostare) {
+      const arrivata = arrivate.find(
+        (riga) =>
+          riga.platformSlug === copy.platformSlug &&
+          riga.store === copy.store &&
+          riga.storeAccountId === copy.storeAccountId &&
+          riga.medium === copy.medium,
+      );
+      // L'upsert ha scritto le ore della copia spostata, se ne aveva: è il
+      // suo storico a restare.
+      await absorbCopyEntries(
+        db,
+        copy.id,
+        { backlogId: giusta, ownershipId: arrivata?.id ?? null },
+        copy.playtimeMinutes !== null,
+      );
+    }
     await db
       .delete(schema.ownerships)
       .where(inArray(schema.ownerships.id, ids));

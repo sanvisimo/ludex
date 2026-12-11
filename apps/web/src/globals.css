@@ -114,3 +114,25 @@
   font-size: 0.875rem;
   line-height: 1.25rem;
 }
+
+/* Il Wrapped: l'entrata di una schermata, le custodie che cadono sulla pila.
+   La caduta non tocca l'opacità: un'opacità animata schiaccia lo spessore 3D
+   delle custodie su un piano solo. E usa `translate`, perché `transform` porta
+   già la posizione della custodia. */
+@keyframes wrapped-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes wrapped-fall {
+  from {
+    visibility: hidden;
+    translate: 0 0 220px;
+  }
+}
+@keyframes wrapped-grow {
+  from {
+    transform: scaleX(0);
+  }
+}

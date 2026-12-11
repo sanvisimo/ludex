@@ -14,6 +14,7 @@ import {
   manualSourceValues,
   mediumValues,
   missingBucketValues,
+  playEntrySourceValues,
   relatedKindValues,
   scoreSourceValues,
   sortDirectionValues,
@@ -30,6 +31,7 @@ import {
 
 export const BacklogStatusSchema = z.enum(backlogStatusValues);
 export const AttributeKindSchema = z.enum(attributeKindValues);
+export const PlayEntrySourceSchema = z.enum(playEntrySourceValues);
 export const RelatedKindSchema = z.enum(relatedKindValues);
 export const StoreSchema = z.enum(storeValues);
 export const LinkableStoreSchema = z.enum(linkableStoreValues);
@@ -360,6 +362,12 @@ export const BacklogEntrySchema = z.object({
   // dell'import altrimenti, e l'utente la corregge. `createdAt` resta quando è
   // nata la riga, che su un import è lo stesso istante per mille giochi.
   addedAt: z.date(),
+  // «Giocato l'ultima volta» scritto dall'utente; quella dei negozi sta sulle
+  // copie, e la scheda mostra la più recente.
+  lastPlayedAt: z.date().nullable(),
+  // I totali dello storico del tempo di gioco: negozi più correzioni a mano.
+  playedMinutes: z.number().int(),
+  playSessions: z.number().int(),
   createdAt: z.date(),
 });
 
@@ -849,6 +857,7 @@ export const AccountExportSchema = z.object({
       notes: z.string().nullable(),
       addedAt: z.date(),
       hiddenAt: z.date().nullable(),
+      lastPlayedAt: z.date().nullable(),
       tags: z.array(z.object({ kind: UserTagKindSchema, name: z.string() })),
       ownerships: z.array(
         z.object({
@@ -862,6 +871,21 @@ export const AccountExportSchema = z.object({
           lastPlayedAt: z.date().nullable(),
           acquiredAt: z.date().nullable(),
           storePage: z.string().nullable(),
+        }),
+      ),
+      playHistory: z.array(
+        z.object({
+          day: z.string().nullable(),
+          minutes: z.number(),
+          sessions: z.number(),
+          source: PlayEntrySourceSchema,
+        }),
+      ),
+      statusHistory: z.array(
+        z.object({
+          from: BacklogStatusSchema.nullable(),
+          to: BacklogStatusSchema,
+          changedAt: z.date(),
         }),
       ),
     }),
@@ -1638,3 +1662,69 @@ export type WishlistUnresolved = z.infer<typeof WishlistUnresolvedSchema>;
 export type WishlistMembership = z.infer<typeof WishlistMembershipSchema>;
 export type BacklogFilterOptions = z.infer<typeof BacklogFilterOptionsSchema>;
 export type FilterAttribute = z.infer<typeof FilterAttributeSchema>;
+
+// --- Wrapped (plans/wrapped.md) ---
+
+const WrappedGameSchema = z.object({
+  id: z.uuid(),
+  slug: z.string(),
+  name: z.string(),
+  coverImageId: z.string().nullable(),
+});
+
+/**
+ * L'anno di un utente, calcolato all'apertura. `basis` dice da dove vengono le
+ * ore: `history` dallo storico datato, `touched` dai giochi la cui ultima
+ * partita cade nell'anno, con le ore totali (il 2026, quando lo storico parte a
+ * dicembre). `pileSince` è il giorno da cui la pila è contata, se l'anno ha
+ * lo storico degli stati solo in parte.
+ */
+export const WrappedSchema = z.object({
+  year: z.number().int(),
+  // Solo nella pagina condivisa: il titolo è «Il 2026 di …».
+  name: z.string().nullable(),
+  basis: z.enum(['history', 'touched']),
+  pileSince: z.string().nullable(),
+  playedGames: z.number().int(),
+  minutes: z.number().int(),
+  topGames: z.array(
+    WrappedGameSchema.extend({
+      minutes: z.number().int(),
+      artworkImageId: z.string().nullable(),
+    }),
+  ),
+  platforms: z.array(
+    z.object({
+      slug: z.string(),
+      name: z.string(),
+      minutes: z.number().int(),
+      // I più giocati su quella piattaforma, al più 8.
+      covers: z.array(z.string()),
+    }),
+  ),
+  added: z.object({
+    count: z.number().int(),
+    games: z.array(WrappedGameSchema),
+  }),
+  pile: z.object({
+    added: z.number().int(),
+    finished: z.number().int(),
+    dropped: z.number().int(),
+    // I giochi ancora da giocare, adesso: lo sfondo della schermata.
+    covers: z.array(z.string()),
+  }),
+  genres: z.array(
+    z.object({
+      id: z.number().int(),
+      // L'id IGDB, stabile fra un database e l'altro: sceglie l'icona.
+      igdbId: z.number().int(),
+      name: z.string(),
+      minutes: z.number().int(),
+    }),
+  ),
+  // Le copertine dei giochi giocati, per gli sfondi.
+  covers: z.array(z.string()),
+});
+export type Wrapped = z.infer<typeof WrappedSchema>;
+
+export const WrappedYearSchema = z.number().int().min(2026).max(2100);

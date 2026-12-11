@@ -75,6 +75,13 @@ import {
 } from '../services/playlists';
 import { openSharedPlaylist } from '../services/shared-playlists';
 import {
+  buildWrapped,
+  openSharedWrapped,
+  shareWrapped,
+  unshareWrapped,
+  wrappedShareToken,
+} from '../services/wrapped';
+import {
   addToCuratedPlaylist,
   createCuratedPlaylist,
   curatedPlaylistsForGame,
@@ -1176,6 +1183,43 @@ export const router = os.router({
         if (!(await unsharePlaylist(context.user.id, input.id, 'curated')))
           throw new ORPCError('NOT_FOUND', { message: 'Playlist inesistente' });
       }),
+  },
+
+  wrapped: {
+    get: os.wrapped.get.use(authed).handler(async ({ input, context }) => {
+      if (input.year > new Date().getFullYear())
+        throw new ORPCError('NOT_FOUND', {
+          message: 'Anno non ancora iniziato',
+        });
+      const [wrapped, shareToken] = await Promise.all([
+        buildWrapped(context.user.id, input.year),
+        wrappedShareToken(context.user.id, input.year),
+      ]);
+      return { ...wrapped, name: null, shareToken };
+    }),
+
+    share: os.wrapped.share.use(authed).handler(async ({ input, context }) => {
+      if (input.year > new Date().getFullYear())
+        throw new ORPCError('NOT_FOUND', {
+          message: 'Anno non ancora iniziato',
+        });
+      return { token: await shareWrapped(context.user.id, input.year) };
+    }),
+
+    unshare: os.wrapped.unshare
+      .use(authed)
+      .handler(async ({ input, context }) => {
+        await unshareWrapped(context.user.id, input.year);
+      }),
+  },
+
+  sharedWrapped: {
+    get: os.sharedWrapped.get.handler(async ({ input }) => {
+      const wrapped = await openSharedWrapped(input.token);
+      if (!wrapped)
+        throw new ORPCError('NOT_FOUND', { message: 'Wrapped inesistente' });
+      return wrapped;
+    }),
   },
 
   sharedPlaylists: {

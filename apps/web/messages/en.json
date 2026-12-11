@@ -42,7 +42,8 @@
     "goToBacklog": "Backlog",
     "subtitle": "Explore the catalogue and discover your next adventure.",
     "error": "I can't load the catalogue.",
-    "empty": "No games yet. The catalogue fills up as games get added."
+    "empty": "No games yet. The catalogue fills up as games get added.",
+    "wrapped": "Your {year}"
   },
   "home": {
     "newest": "Newest",
@@ -635,6 +636,14 @@
     "tagPlaceholder": "e.g. when I'm tired",
     "addTag": "Add",
     "addedAtLabel": "Added on",
+    "lastPlayedLabel": "Last played",
+    "playtimeLabel": "Playtime",
+    "hoursLabel": "Hours",
+    "hoursUnit": "h",
+    "minutesLabel": "Minutes",
+    "minutesUnit": "min",
+    "notPlayed": "Not played",
+    "sessionsLabel": "Play count",
     "ownershipLabel": "Platforms",
     "noStore": "No store",
     "noMedium": "Unspecified",
@@ -1600,7 +1609,14 @@
       },
       "playtime": {
         "title": "Playtime tracking",
-        "text": "How long you've played each game, recorded in PileCue."
+        "p1": "Hours for each game day by day, from the stores that provide them.",
+        "p2": "When editing a game: when you last played, total time and number of sessions, all editable by hand."
+      },
+      "wrapped": {
+        "title": "Your year in PileCue",
+        "p1": "Your year in review as a story, screen by screen: hours, most played, platform, genres, games added and the pile.",
+        "p2": "Move on with the mouse wheel, the arrow keys, a tap or the bars at the top; at the end the whole summary sits on one page.",
+        "p3": "Share it with a link that shows your name and nothing else from your account, and revoke it whenever you like."
       },
       "gameVersions": {
         "title": "Expanded editions and main game",
@@ -2253,5 +2269,75 @@
     "saving": "Linking…",
     "alreadyLinked": "Already linked",
     "alreadyLinkedGame": "{name} is already linked"
+  },
+  "wrapped": {
+    "skip": "Skip to summary",
+    "close": "Close",
+    "intro": {
+      "title": "Your {year}",
+      "sharedTitle": "{name}'s {year}",
+      "playedBefore": "{who, select, shared {They played} other {You played}}",
+      "playedAfter": "{count, plural, one {game} other {games}}",
+      "added": "and added <strong>{count, plural, one {# game} other {# games}}</strong> {who, select, shared {to their pile} other {to your pile}}"
+    },
+    "hours": {
+      "title": "{who, select, shared {Their hours} other {Your hours}}",
+      "unit": "{count, plural, one {hour played} other {hours played}}",
+      "games": "across {count, plural, one {# game} other {# games}}"
+    },
+    "top": {
+      "title": "Most played",
+      "hours": "{count, plural, one {# hour} other {# hours}}"
+    },
+    "platform": {
+      "title": "{who, select, shared {Their platform} other {Your platform}}",
+      "share": "{hours} hours, {share}% of {who, select, shared {their time} other {your time}}",
+      "hours": "{count, plural, one {# hour} other {# hours}}"
+    },
+    "added": {
+      "title": "Added this year",
+      "unit": "{count, plural, one {game} other {games}}",
+      "unitLong": "{count, plural, one {# game added} other {# games added}}"
+    },
+    "pile": {
+      "title": "The pile",
+      "in": "in",
+      "finished": "finished",
+      "dropped": "dropped",
+      "grew": "It grew by {count, plural, one {# game} other {# games}}",
+      "shrank": "It shrank by {count, plural, one {# game} other {# games}}",
+      "even": "It stayed the same"
+    },
+    "genres": {
+      "title": "{who, select, shared {Their genres} other {Your genres}}"
+    },
+    "summary": {
+      "subtitle": "{who, select, shared {Their year in PileCue} other {Your year in PileCue}}",
+      "restart": "Watch again",
+      "share": "Share",
+      "hours": "hours",
+      "played": "games played",
+      "added": "added"
+    },
+    "shareDialog": {
+      "title": "Share your {year}",
+      "description": "Anyone with the link sees these screens and your account name. They don't see your email or the rest of your library.",
+      "linkLabel": "Link",
+      "copy": "Copy",
+      "copied": "Link copied",
+      "copyFailed": "Couldn't copy it: select it and copy it by hand",
+      "stopHint": "The numbers update on their own. Stopping makes the link stop working.",
+      "close": "Close",
+      "create": "Create link",
+      "stop": "Stop sharing",
+      "stopped": "No longer shared",
+      "failed": "That didn't work. Try again."
+    },
+    "sharedMissing": {
+      "title": "This recap isn't shared",
+      "description": "The link is wrong, or whoever made it stopped sharing it."
+    },
+    "progress": "Screens",
+    "goTo": "Screen {n} of {total}"
   }
 }

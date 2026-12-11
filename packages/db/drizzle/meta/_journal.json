@@ -498,6 +498,48 @@
       "when": 1796384816125,
       "tag": "0070_senza-interruttore-generale",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1796977863512,
+      "tag": "0071_storico-tempi-di-gioco",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1796977870745,
+      "tag": "0072_storico-tempi-di-gioco-totali",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1796979017809,
+      "tag": "0073_storico-stati",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1796979018543,
+      "tag": "0074_storico-stati-trigger",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1796981292607,
+      "tag": "0075_ore-a-mano",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1796983359066,
+      "tag": "0076_wrapped-condiviso",
+      "breakpoints": true
     }
   ]
 }

@@ -72,6 +72,9 @@ export const backlog = pgTable(
     // correzione a mano più vecchia sopravvive al reimport. Dove il negozio non
     // la dà (Steam, PSN) resta quella dell'import, e si corregge dal form.
     addedAt: timestamp('added_at').defaultNow().notNull(),
+    // «Giocato l'ultima volta» scritto dall'utente. Quella dei negozi sta sulle
+    // copie (`ownerships.lastPlayedAt`): la scheda mostra la più recente.
+    lastPlayedAt: timestamp('last_played_at'),
 
     ...timestamps,
   },

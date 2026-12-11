@@ -8,6 +8,7 @@ import type {
 
 import { chunk } from '../lib/chunk';
 import { gameColumns } from './games';
+import { recordPlaytimeChanges } from './play-entries';
 import { ensureUserTags } from './tags';
 import { dropFromWishlists } from './wishlist-sync';
 import { db, schema } from '@repo/db';
@@ -26,8 +27,25 @@ export const entryQuery = {
     notes: true,
     hiddenAt: true,
     addedAt: true,
+    lastPlayedAt: true,
     createdAt: true,
   },
+  // I totali dello storico (`play_entries`), che la scheda mostra e il
+  // dialogo «Modifica» corregge. Una somma per riga, non le righe: un gioco
+  // aggiornato ogni settimana da Steam ne ha decine.
+  // I nomi di `play_entries` sono scritti a mano: dentro `extras` Drizzle
+  // riscrive ogni colonna con l'alias di `backlog`, anche quelle di un'altra
+  // tabella.
+  extras: (fields: typeof schema.backlog._.columns) => ({
+    playedMinutes:
+      sql<number>`(select coalesce(sum(pe.minutes), 0)::int from play_entries pe where pe.backlog_id = ${fields.id})`.as(
+        'played_minutes',
+      ),
+    playSessions:
+      sql<number>`(select coalesce(sum(pe.sessions), 0)::int from play_entries pe where pe.backlog_id = ${fields.id})`.as(
+        'play_sessions',
+      ),
+  }),
   with: {
     game: { columns: gameColumns },
     ownerships: {
@@ -220,6 +238,9 @@ export async function updateBacklogEntry(
     notes?: string | null;
     tags?: UserTagInput[];
     addedAt?: Date;
+    lastPlayedAt?: Date | null;
+    playedMinutes?: number;
+    playSessions?: number;
   },
 ) {
   const owned = await db.query.backlog.findFirst({
@@ -256,8 +277,13 @@ export async function updateBacklogEntry(
         // correzione dell'utente. Il reimport la riporterà indietro solo in
         // quel caso, vedi `advanceAddedAt`.
         ...(input.addedAt !== undefined ? { addedAt: input.addedAt } : {}),
+        ...(input.lastPlayedAt !== undefined
+          ? { lastPlayedAt: input.lastPlayedAt }
+          : {}),
       })
       .where(eq(schema.backlog.id, input.id));
+
+    await correctPlayTotals(tx, input);
 
     if (tagIds === null) return;
 
@@ -273,6 +299,52 @@ export async function updateBacklogEntry(
   });
 
   return owned;
+}
+
+/**
+ * I totali del dialogo «Modifica» diventano una riga `manual` dello storico:
+ * la differenza fra quelli voluti e quelli che lo storico dà adesso, nel giorno
+ * di «Giocato l'ultima volta» (oggi se non c'è), perché il Wrapped la conti
+ * nell'anno giusto. Uguali, non scrive niente.
+ */
+async function correctPlayTotals(
+  tx: Pick<typeof db, 'select' | 'insert'>,
+  input: {
+    id: string;
+    lastPlayedAt?: Date | null;
+    playedMinutes?: number;
+    playSessions?: number;
+  },
+) {
+  if (input.playedMinutes === undefined && input.playSessions === undefined)
+    return;
+
+  const [ora] = await tx
+    .select({
+      minutes: sql<number>`coalesce(sum(${schema.playEntries.minutes}), 0)::int`,
+      sessions: sql<number>`coalesce(sum(${schema.playEntries.sessions}), 0)::int`,
+    })
+    .from(schema.playEntries)
+    .where(eq(schema.playEntries.backlogId, input.id));
+
+  const minutes =
+    input.playedMinutes === undefined ? 0 : input.playedMinutes - ora!.minutes;
+  const sessions =
+    input.playSessions === undefined ? 0 : input.playSessions - ora!.sessions;
+  if (minutes === 0 && sessions === 0) return;
+
+  const adesso = new Date();
+  const giorno =
+    input.lastPlayedAt && input.lastPlayedAt <= adesso
+      ? input.lastPlayedAt
+      : adesso;
+  await tx.insert(schema.playEntries).values({
+    backlogId: input.id,
+    day: giorno.toISOString().slice(0, 10),
+    minutes,
+    sessions,
+    source: 'manual',
+  });
 }
 
 /**
@@ -811,6 +883,23 @@ async function adottaPossessiMenoSpecifici(rows: OwnershipUpsert[]) {
   }
 }
 
+/** Le ore che le copie di questi giochi avevano prima della scrittura. */
+async function playtimeOfCopies(rows: OwnershipUpsert[]) {
+  const copie = await db
+    .select({
+      id: schema.ownerships.id,
+      playtimeMinutes: schema.ownerships.playtimeMinutes,
+      lastPlayedAt: schema.ownerships.lastPlayedAt,
+    })
+    .from(schema.ownerships)
+    .where(
+      inArray(schema.ownerships.backlogId, [
+        ...new Set(rows.map((row) => row.backlogId)),
+      ]),
+    );
+  return new Map(copie.map((copia) => [copia.id, copia]));
+}
+
 /** Fra questi account, quelli interni dell'import da CSV (10). */
 async function fileAccountIds(storeAccountIds: string[]) {
   const ids = [...new Set(storeAccountIds)];
@@ -923,7 +1012,12 @@ async function togliRifiutati(rows: OwnershipUpsert[]) {
  * cambia mai — cambiarlo vorrebbe dire che è un'altra copia, e un'altra copia
  * è un'altra riga.
  */
-export async function ensureOwnerships(rows: OwnershipUpsert[]) {
+export async function ensureOwnerships(
+  rows: OwnershipUpsert[],
+  // Spento da chi sposta copie che hanno già il loro storico: lo portano loro,
+  // con `absorbCopyEntries`, invece di farlo ripartire come un totale nuovo.
+  { recordPlaytime = true }: { recordPlaytime?: boolean } = {},
+) {
   if (rows.length === 0) return { created: 0 };
 
   let created = 0;
@@ -933,6 +1027,7 @@ export async function ensureOwnerships(rows: OwnershipUpsert[]) {
     if (scritte.length === 0) continue;
 
     await adottaPossessiMenoSpecifici(scritte);
+    const orePrima = recordPlaytime ? await playtimeOfCopies(scritte) : null;
 
     const inserted = await db
       .insert(schema.ownerships)
@@ -990,9 +1085,12 @@ export async function ensureOwnerships(rows: OwnershipUpsert[]) {
       })
       .returning({
         id: schema.ownerships.id,
-        createdAt: schema.ownerships.createdAt,
+        backlogId: schema.ownerships.backlogId,
+        playtimeMinutes: schema.ownerships.playtimeMinutes,
+        lastPlayedAt: schema.ownerships.lastPlayedAt,
       });
 
+    if (orePrima) await recordPlaytimeChanges(orePrima, inserted);
     created += inserted.length;
   }
 

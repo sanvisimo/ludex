@@ -58,6 +58,7 @@ export async function exportAccount(userId: string): Promise<AccountExport> {
       notes: schema.backlog.notes,
       addedAt: schema.backlog.addedAt,
       hiddenAt: schema.backlog.hiddenAt,
+      lastPlayedAt: schema.backlog.lastPlayedAt,
     })
     .from(schema.backlog)
     .innerJoin(schema.games, eq(schema.games.id, schema.backlog.gameId))
@@ -70,6 +71,35 @@ export async function exportAccount(userId: string): Promise<AccountExport> {
         .select()
         .from(schema.ownerships)
         .where(inArray(schema.ownerships.backlogId, ids))
+    : [];
+  const playHistory = ids.length
+    ? await db
+        .select({
+          backlogId: schema.playEntries.backlogId,
+          day: schema.playEntries.day,
+          minutes: schema.playEntries.minutes,
+          sessions: schema.playEntries.sessions,
+          source: schema.playEntries.source,
+        })
+        .from(schema.playEntries)
+        .where(inArray(schema.playEntries.backlogId, ids))
+        // Le ore di prima di PileCue, senza giorno, in testa.
+        .orderBy(
+          sql`${schema.playEntries.day} asc nulls first`,
+          asc(schema.playEntries.createdAt),
+        )
+    : [];
+  const statusHistory = ids.length
+    ? await db
+        .select({
+          backlogId: schema.backlogStatusChanges.backlogId,
+          from: schema.backlogStatusChanges.fromStatus,
+          to: schema.backlogStatusChanges.toStatus,
+          changedAt: schema.backlogStatusChanges.changedAt,
+        })
+        .from(schema.backlogStatusChanges)
+        .where(inArray(schema.backlogStatusChanges.backlogId, ids))
+        .orderBy(asc(schema.backlogStatusChanges.changedAt))
     : [];
   const tags = ids.length
     ? await db
@@ -274,6 +304,7 @@ export async function exportAccount(userId: string): Promise<AccountExport> {
       notes: entry.notes,
       addedAt: entry.addedAt,
       hiddenAt: entry.hiddenAt,
+      lastPlayedAt: entry.lastPlayedAt,
       tags: tags
         .filter((tag) => tag.backlogId === entry.id)
         .map(({ kind, name }) => ({ kind, name })),
@@ -293,6 +324,17 @@ export async function exportAccount(userId: string): Promise<AccountExport> {
           acquiredAt: o.acquiredAt,
           storePage: o.storePage,
         })),
+      playHistory: playHistory
+        .filter((row) => row.backlogId === entry.id)
+        .map(({ day, minutes, sessions, source }) => ({
+          day,
+          minutes,
+          sessions,
+          source,
+        })),
+      statusHistory: statusHistory
+        .filter((row) => row.backlogId === entry.id)
+        .map(({ from, to, changedAt }) => ({ from, to, changedAt })),
     })),
     unresolvedImports: unresolved.map((u) => ({
       store: u.store,

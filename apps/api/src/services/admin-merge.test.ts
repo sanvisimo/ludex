@@ -178,6 +178,78 @@ describe('mergeGames', () => {
     expect(copie.some((c) => c.store === 'nintendo')).toBe(true);
   });
 
+  it('lo storico segue la riga che resta: delle copie fuse, quello del totale più alto', async () => {
+    const { giusto, amano } = await coppia();
+    const userId = await createUser();
+    const sul = await riga(userId, giusto.id);
+    const via = await riga(userId, amano.id, { status: 'played' });
+    const [suSteam, viaSteam] = await db
+      .insert(schema.ownerships)
+      .values([
+        {
+          backlogId: sul.id,
+          platformSlug: 'pc_windows',
+          store: 'steam',
+          playtimeMinutes: 60,
+        },
+        {
+          backlogId: via.id,
+          platformSlug: 'pc_windows',
+          store: 'steam',
+          playtimeMinutes: 600,
+        },
+      ])
+      .returning({ id: schema.ownerships.id });
+    await db.insert(schema.playEntries).values([
+      {
+        backlogId: sul.id,
+        ownershipId: suSteam!.id,
+        minutes: 60,
+        source: 'store',
+      },
+      {
+        backlogId: via.id,
+        ownershipId: viaSteam!.id,
+        minutes: 500,
+        source: 'store',
+      },
+      {
+        backlogId: via.id,
+        ownershipId: viaSteam!.id,
+        day: '2026-12-01',
+        minutes: 100,
+        source: 'store',
+      },
+      { backlogId: via.id, day: '2026-11-20', minutes: 30, source: 'manual' },
+    ]);
+
+    await mergeGames(await createUser(), giusto.id, amano.id);
+
+    const righe = await db
+      .select()
+      .from(schema.playEntries)
+      .where(eq(schema.playEntries.backlogId, sul.id));
+    expect(
+      righe.map((r) => [r.day, r.minutes, r.source, r.ownershipId]).sort(),
+    ).toEqual(
+      [
+        [null, 500, 'store', suSteam!.id],
+        ['2026-12-01', 100, 'store', suSteam!.id],
+        ['2026-11-20', 30, 'manual', null],
+      ].sort(),
+    );
+    expect(await db.select().from(schema.playEntries)).toHaveLength(3);
+
+    const stati = await db
+      .select()
+      .from(schema.backlogStatusChanges)
+      .where(eq(schema.backlogStatusChanges.backlogId, sul.id));
+    expect(stati.map((r) => r.toStatus)).toEqual(
+      expect.arrayContaining(['backlog', 'played']),
+    );
+    expect(await db.select().from(schema.backlogStatusChanges)).toEqual(stati);
+  });
+
   it('un rifiuto contraddetto da un possesso cade; gli altri seguono la riga', async () => {
     const { giusto, amano } = await coppia();
     const userId = await createUser();

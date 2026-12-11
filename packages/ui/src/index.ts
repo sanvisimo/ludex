@@ -21,6 +21,7 @@
 
 // I primitivi di Tamagui che le app usano così come sono.
 export * from './primitives';
+export { brandColors } from './brand-artwork';
 
 // I nostri componenti.
 export {
@@ -101,6 +102,7 @@ export {
 } from './components/clearable-input';
 export {
   BrandIcon,
+  brandColor,
   brandTitle,
   brandValues,
   type Brand,

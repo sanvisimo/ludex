@@ -42,7 +42,8 @@
     "goToBacklog": "Backlog",
     "subtitle": "Esplora il catalogo e trova la tua prossima avventura.",
     "error": "Non riesco a caricare il catalogo.",
-    "empty": "Ancora nessun gioco. Il catalogo si riempie man mano che vengono aggiunti."
+    "empty": "Ancora nessun gioco. Il catalogo si riempie man mano che vengono aggiunti.",
+    "wrapped": "Il tuo {year}"
   },
   "home": {
     "newest": "Più recenti",
@@ -634,6 +635,14 @@
     "tagPlaceholder": "Es. quando sono stanco",
     "addTag": "Aggiungi",
     "addedAtLabel": "Aggiunto il",
+    "lastPlayedLabel": "Giocato l'ultima volta",
+    "playtimeLabel": "Tempo di gioco",
+    "hoursLabel": "Ore",
+    "hoursUnit": "h",
+    "minutesLabel": "Minuti",
+    "minutesUnit": "min",
+    "notPlayed": "Non giocato",
+    "sessionsLabel": "Numero di partite",
     "ownershipLabel": "Piattaforme",
     "noStore": "Nessuno store",
     "noMedium": "Non dichiarato",
@@ -1599,7 +1608,14 @@
       },
       "playtime": {
         "title": "Tracciamento dei tempi di gioco",
-        "text": "Quanto hai giocato a ogni gioco, registrato in PileCue."
+        "p1": "Le ore di ogni gioco giorno per giorno, dai negozi che le danno.",
+        "p2": "Nella modifica del gioco l'ultima volta che hai giocato, il tempo totale e il numero di partite, da correggere a mano."
+      },
+      "wrapped": {
+        "title": "Il tuo anno in PileCue",
+        "p1": "Il riepilogo dell'anno a schermate, come una storia: ore, i più giocati, la piattaforma, i generi, gli aggiunti e la pila.",
+        "p2": "Si va avanti con la rotella, le frecce, un tocco o i segmenti in alto, e alla fine c'è il riepilogo tutto in una pagina.",
+        "p3": "Si condivide con un link, che mostra il tuo nome e nient'altro del tuo account, e si può revocare."
       },
       "gameVersions": {
         "title": "Edizioni estese e gioco principale",
@@ -2252,5 +2268,75 @@
     "saving": "Collegamento…",
     "alreadyLinked": "Già collegato",
     "alreadyLinkedGame": "{name} è già collegato"
+  },
+  "wrapped": {
+    "skip": "Salta al riepilogo",
+    "close": "Chiudi",
+    "intro": {
+      "title": "Il tuo {year}",
+      "sharedTitle": "Il {year} di {name}",
+      "playedBefore": "{who, select, shared {Ha giocato a} other {Hai giocato a}}",
+      "playedAfter": "{count, plural, one {gioco} other {giochi}}",
+      "added": "{who, select, shared {e ha aggiunto} other {e hai aggiunto}} <strong>{count, plural, one {# gioco} other {# giochi}}</strong> {who, select, shared {alla sua pila} other {alla tua pila}}"
+    },
+    "hours": {
+      "title": "{who, select, shared {Le sue ore} other {Le tue ore}}",
+      "unit": "{count, plural, one {ora di gioco} other {ore di gioco}}",
+      "games": "su {count, plural, one {# gioco} other {# giochi}}"
+    },
+    "top": {
+      "title": "I più giocati",
+      "hours": "{count, plural, one {# ora} other {# ore}}"
+    },
+    "platform": {
+      "title": "{who, select, shared {La sua piattaforma} other {La tua piattaforma}}",
+      "share": "{hours} ore, il {share}% {who, select, shared {del suo tempo} other {del tuo tempo}}",
+      "hours": "{count, plural, one {# ora} other {# ore}}"
+    },
+    "added": {
+      "title": "Aggiunti quest'anno",
+      "unit": "{count, plural, one {gioco} other {giochi}}",
+      "unitLong": "{count, plural, one {# gioco aggiunto} other {# giochi aggiunti}}"
+    },
+    "pile": {
+      "title": "La pila",
+      "in": "entrati",
+      "finished": "finiti",
+      "dropped": "abbandonati",
+      "grew": "È cresciuta di {count, plural, one {# gioco} other {# giochi}}",
+      "shrank": "È calata di {count, plural, one {# gioco} other {# giochi}}",
+      "even": "È rimasta uguale"
+    },
+    "genres": {
+      "title": "{who, select, shared {I suoi generi} other {I tuoi generi}}"
+    },
+    "summary": {
+      "subtitle": "{who, select, shared {Il suo anno in PileCue} other {Il tuo anno in PileCue}}",
+      "restart": "Rivedi",
+      "share": "Condividi",
+      "hours": "ore",
+      "played": "giochi giocati",
+      "added": "aggiunti"
+    },
+    "shareDialog": {
+      "title": "Condividi il tuo {year}",
+      "description": "Chi ha il link vede queste schermate e il nome del tuo account. Non vede la tua email né il resto della libreria.",
+      "linkLabel": "Link",
+      "copy": "Copia",
+      "copied": "Link copiato",
+      "copyFailed": "Non riesco a copiarlo: selezionalo e copialo a mano",
+      "stopHint": "I numeri si aggiornano da soli. Smettere di condividere rende il link inutilizzabile.",
+      "close": "Chiudi",
+      "create": "Crea il link",
+      "stop": "Smetti di condividere",
+      "stopped": "Non è più condiviso",
+      "failed": "Non è andata: riprova"
+    },
+    "sharedMissing": {
+      "title": "Questo riepilogo non è condiviso",
+      "description": "Il link è sbagliato, oppure chi l'ha creato ha smesso di condividerlo."
+    },
+    "progress": "Schermate",
+    "goTo": "Schermata {n} di {total}"
   }
 }

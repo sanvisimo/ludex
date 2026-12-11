@@ -1,5 +1,5 @@
 import { Card, CardContent, Skeleton, Text, XStack, YStack } from '@repo/ui';
-import { Gamepad2 } from '@repo/ui/icons';
+import { Gamepad2, Trophy } from '@repo/ui/icons';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslations } from 'use-intl';
@@ -34,10 +34,19 @@ function HomePage() {
       largeTitle
       actions={
         session && (
-          <ButtonLink href="/backlog" variant="outline">
-            <Gamepad2 size={16} color="color12" />
-            {t('goToBacklog')}
-          </ButtonLink>
+          <XStack gap={8} flexWrap="wrap">
+            {/* Il Wrapped si annuncia solo a dicembre, quando l'anno è fatto. */}
+            {new Date().getMonth() === 11 && (
+              <ButtonLink href={`/wrapped/${new Date().getFullYear()}`}>
+                <Trophy size={16} color="color1" />
+                {t('wrapped', { year: new Date().getFullYear() })}
+              </ButtonLink>
+            )}
+            <ButtonLink href="/backlog" variant="outline">
+              <Gamepad2 size={16} color="color12" />
+              {t('goToBacklog')}
+            </ButtonLink>
+          </XStack>
         )
       }
     >
