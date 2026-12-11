@@ -16,6 +16,11 @@ compilatore di Tamagui è un plugin di Vite (`@tamagui/vite-plugin`) in
   e da lì risolve `@tamagui/core` e `@tamagui/web`, per questo devDependency di
   `apps/web`. Senza, la build passa lo stesso ma l'ottimizzazione salta in
   silenzio: si vede solo dall'errore nel log.
+- **il CSS dei temi è un file** (`outputCSS`, `src/tamagui.generated.css`,
+  ignorato da git e scritto dal plugin sia in build sia in sviluppo),
+  collegato da `__root.tsx`. Nella build il provider non lo inserisce più
+  inline: erano 377 KB in ogni HTML, che spingevano i meta delle anteprime
+  oltre quanto legge WhatsApp. In sviluppo lo inserisce ancora, ed è normale.
 - **gli `@tamagui/*` stanno alla radice del repo** (`publicHoistPattern` in
   `pnpm-workspace.yaml`): il compilatore di Tamagui 3 li fa caricare a Node per
   nome dalla radice dell'app, e senza la build si ferma su «Cannot find module

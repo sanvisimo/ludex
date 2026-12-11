@@ -87,8 +87,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
  * script di next-themes ha messo prima del primo paint, perché i temi di
  * Tamagui sul web sono variabili CSS appese a quella classe.
  *
- * Il CSS dei temi lo inserisce il provider stesso, con un `<style>` che React
- * 19 porta nell'`<head>` già nell'HTML del server.
+ * Il CSS dei temi nella build è un file collegato da `__root.tsx`
+ * (`outputCSS` in `vite.config.ts`), e il provider non lo inserisce; in
+ * sviluppo lo inserisce lui, in un `<style>` nell'`<head>`.
  */
 function DesignSystem({ children }: { children: React.ReactNode }) {
   const { resolvedTheme } = useTheme();

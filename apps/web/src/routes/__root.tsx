@@ -16,6 +16,7 @@ import inter from '@fontsource-variable/inter/index.css?url';
 import spaceGrotesk from '@fontsource-variable/space-grotesk/index.css?url';
 
 import globals from '../globals.css?url';
+import tamaguiCss from '../tamagui.generated.css?url';
 
 export const Route = createRootRoute({
   // La lingua si decide una volta e poi resta: navigando non cambia, e senza
@@ -69,6 +70,7 @@ export const Route = createRootRoute({
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       { rel: 'stylesheet', href: inter },
       { rel: 'stylesheet', href: spaceGrotesk },
+      { rel: 'stylesheet', href: tamaguiCss },
       { rel: 'stylesheet', href: globals },
     ],
   }),

@@ -29,3 +29,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# il CSS dei temi di Tamagui, scritto dal plugin di Vite
+/src/tamagui.generated.css
