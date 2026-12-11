@@ -4,6 +4,10 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useTranslations } from 'use-intl';
 
 import { buildSlides } from '@/components/wrapped/build-slides';
+import {
+  useSummaryInUrl,
+  validateWrappedSearch,
+} from '@/components/wrapped/summary-in-url';
 import { WrappedStory } from '@/components/wrapped/wrapped-story';
 import { igdbCoverUrl, igdbImageUrl } from '@/lib/igdb-image';
 import { api, client } from '@/lib/orpc';
@@ -49,6 +53,7 @@ export const Route = createFileRoute('/_app/shared/wrapped/$token')({
       ),
     ],
   }),
+  validateSearch: validateWrappedSearch,
   component: SharedWrappedPage,
 });
 
@@ -60,6 +65,7 @@ function SharedWrappedPage() {
     ...api.sharedWrapped.get.queryOptions({ input: { token } }),
     retry: false,
   });
+  const summaryInUrl = useSummaryInUrl(Route.useSearch(), Route.useNavigate());
   if (wrapped.isError)
     return (
       <Page>
@@ -70,5 +76,5 @@ function SharedWrappedPage() {
       </Page>
     );
   if (!wrapped.data) return null;
-  return <WrappedStory slides={buildSlides(wrapped.data)} />;
+  return <WrappedStory slides={buildSlides(wrapped.data)} {...summaryInUrl} />;
 }

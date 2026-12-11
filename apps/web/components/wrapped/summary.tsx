@@ -1,6 +1,7 @@
 import type { Wrapped } from '@repo/contracts';
 import { brandColors, Dialog, DialogContent } from '@repo/ui';
 import { RotateCw, Share2 } from '@repo/ui/icons';
+import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
@@ -139,23 +140,33 @@ export function SummarySlide({
         <div className="grid gap-4 md:grid-cols-2">
           {wrapped.topGames.length > 0 && (
             <Card title={t('top.title', { who: whoOf(wrapped) })}>
-              <ol className="flex flex-col gap-2">
+              <ol className="-mx-2 flex flex-col">
                 {wrapped.topGames.map((game, i) => (
-                  <li key={game.id} className="flex items-center gap-3">
-                    <span className="w-4 font-bold text-white/70">{i + 1}</span>
-                    {game.coverImageId ? (
-                      <img
-                        src={igdbCoverUrl(game.coverImageId, 'cover_small')}
-                        alt=""
-                        className="h-10 w-[30px] rounded object-cover"
-                      />
-                    ) : (
-                      <div className="h-10 w-[30px] rounded bg-white/10" />
-                    )}
-                    <span className="min-w-0 flex-1 truncate">{game.name}</span>
-                    <span className="text-sm text-white/70">
-                      {t('top.hours', { count: hoursOf(game.minutes) })}
-                    </span>
+                  <li key={game.id}>
+                    <Link
+                      to="/games/$slug"
+                      params={{ slug: game.slug }}
+                      className="group flex items-center gap-3 rounded-lg px-2 py-1 hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-white"
+                    >
+                      <span className="w-4 font-bold text-white/70">
+                        {i + 1}
+                      </span>
+                      {game.coverImageId ? (
+                        <img
+                          src={igdbCoverUrl(game.coverImageId, 'cover_small')}
+                          alt=""
+                          className="h-10 w-[30px] rounded object-cover"
+                        />
+                      ) : (
+                        <div className="h-10 w-[30px] rounded bg-white/10" />
+                      )}
+                      <span className="min-w-0 flex-1 truncate group-hover:underline">
+                        {game.name}
+                      </span>
+                      <span className="text-sm text-white/70">
+                        {t('top.hours', { count: hoursOf(game.minutes) })}
+                      </span>
+                    </Link>
                   </li>
                 ))}
               </ol>
@@ -199,19 +210,23 @@ export function SummarySlide({
           {wrapped.added.count > 0 && (
             <Card title={t('added.title', { who: whoOf(wrapped) })}>
               <div className="flex flex-wrap gap-2">
-                {wrapped.added.games
-                  .slice(0, 8)
-                  .map((game) =>
-                    game.coverImageId ? (
+                {wrapped.added.games.slice(0, 8).map((game) =>
+                  game.coverImageId ? (
+                    <Link
+                      key={game.id}
+                      to="/games/$slug"
+                      params={{ slug: game.slug }}
+                      title={game.name}
+                      className="rounded transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
                       <img
-                        key={game.id}
                         src={igdbCoverUrl(game.coverImageId, 'cover_small')}
                         alt={game.name}
-                        title={game.name}
                         className="h-16 w-12 rounded object-cover"
                       />
-                    ) : null,
-                  )}
+                    </Link>
+                  ) : null,
+                )}
               </div>
               <p className="text-sm text-white/60">
                 {t('added.unitLong', { count: wrapped.added.count })}

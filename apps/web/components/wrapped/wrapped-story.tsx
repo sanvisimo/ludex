@@ -29,10 +29,22 @@ export type WrappedSlide = {
  * eventi per gesto, e senza la soglia e la pausa una passata ne salterebbe
  * tre.
  */
-export function WrappedStory({ slides }: { slides: WrappedSlide[] }) {
+export function WrappedStory({
+  slides,
+  atEnd = false,
+  onAtEndChange,
+}: {
+  slides: WrappedSlide[];
+  /**
+   * Se si parte dal riepilogo. Sta nell'URL di chi monta la storia: chi apre
+   * un gioco dal riepilogo e torna indietro deve ritrovarlo, non l'intro.
+   */
+  atEnd?: boolean;
+  onAtEndChange?: (atEnd: boolean) => void;
+}) {
   const t = useTranslations('wrapped');
-  const [index, setIndex] = useState(0);
   const last = slides.length - 1;
+  const [index, setIndex] = useState(() => (atEnd ? last : 0));
   const stage = useRef<HTMLDivElement>(null);
   const wheel = useRef({ total: 0, lockedUntil: 0 });
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -90,6 +102,10 @@ export function WrappedStory({ slides }: { slides: WrappedSlide[] }) {
   useEffect(() => {
     wheel.current.total = 0;
   }, [index]);
+
+  useEffect(() => {
+    if ((index === last) !== atEnd) onAtEndChange?.(index === last);
+  }, [index, last, atEnd, onAtEndChange]);
 
   return (
     <div
