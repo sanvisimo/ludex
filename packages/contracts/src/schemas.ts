@@ -14,6 +14,7 @@ import {
   manualSourceValues,
   mediumValues,
   missingBucketValues,
+  playEntrySourceValues,
   relatedKindValues,
   scoreSourceValues,
   sortDirectionValues,
@@ -30,6 +31,7 @@ import {
 
 export const BacklogStatusSchema = z.enum(backlogStatusValues);
 export const AttributeKindSchema = z.enum(attributeKindValues);
+export const PlayEntrySourceSchema = z.enum(playEntrySourceValues);
 export const RelatedKindSchema = z.enum(relatedKindValues);
 export const StoreSchema = z.enum(storeValues);
 export const LinkableStoreSchema = z.enum(linkableStoreValues);
@@ -862,6 +864,20 @@ export const AccountExportSchema = z.object({
           lastPlayedAt: z.date().nullable(),
           acquiredAt: z.date().nullable(),
           storePage: z.string().nullable(),
+        }),
+      ),
+      playHistory: z.array(
+        z.object({
+          day: z.string().nullable(),
+          minutes: z.number(),
+          source: PlayEntrySourceSchema,
+        }),
+      ),
+      statusHistory: z.array(
+        z.object({
+          from: BacklogStatusSchema.nullable(),
+          to: BacklogStatusSchema,
+          changedAt: z.date(),
         }),
       ),
     }),

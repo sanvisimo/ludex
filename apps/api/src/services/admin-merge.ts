@@ -3,6 +3,7 @@ import { and, asc, count, eq, inArray, isNull } from '@repo/db/orm';
 
 import { enqueueEnrichment } from '../queue/enrichment';
 import { reopenSourcesForNewExternalIds } from './enrichment';
+import { absorbCopyEntries } from './play-entries';
 import {
   mergeAddedAt,
   mergeHiddenAt,
@@ -222,6 +223,15 @@ async function mergeOwnerships(tx: Tx, survivorRowId: string, rowId: string) {
 
   for (const copia of dellAssorbita) {
     const uguale = perChiave.get(chiave(copia));
+    if (uguale) {
+      await absorbCopyEntries(
+        tx,
+        copia.id,
+        { backlogId: survivorRowId, ownershipId: uguale.id },
+        // Lo stesso confronto di `piuGrande` qui sotto: vince il totale più alto.
+        (copia.playtimeMinutes ?? -1) > (uguale.playtimeMinutes ?? -1),
+      );
+    }
     if (!uguale) {
       await tx
         .update(schema.ownerships)
@@ -353,6 +363,16 @@ export async function mergeGames(
 
       await mergeOwnerships(tx, resta.id, via.id);
       await mergeRejections(tx, resta.id, via.id);
+      // Lo storico della riga assorbita è quello dello stesso gioco: passa a
+      // quella che resta. Le copie fuse l'hanno già deciso `mergeOwnerships`.
+      await tx
+        .update(schema.playEntries)
+        .set({ backlogId: resta.id })
+        .where(eq(schema.playEntries.backlogId, via.id));
+      await tx
+        .update(schema.backlogStatusChanges)
+        .set({ backlogId: resta.id })
+        .where(eq(schema.backlogStatusChanges.backlogId, via.id));
       // Cancella ciò che è rimasto (tag e rifiuti già copiati) per cascata.
       await tx.delete(schema.backlog).where(eq(schema.backlog.id, via.id));
     }

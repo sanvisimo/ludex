@@ -49,6 +49,12 @@ async function populate(userId: string, game?: { id: string }) {
     .update(schema.backlog)
     .set({ rating: 4.5, notes: 'Bellissimo' })
     .where(eq(schema.backlog.id, entryId));
+  await db.insert(schema.playEntries).values({
+    backlogId: entryId,
+    day: '2026-12-01',
+    minutes: 90,
+    source: 'manual',
+  });
   const [tag] = await db
     .insert(schema.userTags)
     .values({ userId, kind: 'tag', name: 'Da rigiocare' })
@@ -233,6 +239,8 @@ describe('cancellare l’account', () => {
     expect(await db.select().from(schema.ownershipRejections)).toHaveLength(1);
     expect(await db.select().from(schema.ownerships)).toHaveLength(1);
     expect(await db.select().from(schema.backlogTags)).toHaveLength(1);
+    expect(await db.select().from(schema.playEntries)).toHaveLength(1);
+    expect(await db.select().from(schema.backlogStatusChanges)).toHaveLength(1);
     // Anche la wishlist del negozio: le voci della lista se ne vanno con lei.
     expect(await db.select().from(schema.wishlistItems)).toHaveLength(1);
     // …quelli di Luigi sono al loro posto, e il gioco condiviso c'è ancora.
@@ -342,6 +350,10 @@ describe('esportare i dati', () => {
           account: 'Account di famiglia',
           playtimeMinutes: 90,
         },
+      ],
+      playHistory: [{ day: '2026-12-01', minutes: 90, source: 'manual' }],
+      statusHistory: [
+        { from: null, to: 'playing', changedAt: expect.any(Date) },
       ],
     });
     // I tag della playlist escono per nome: un id non dice niente fuori da qui.

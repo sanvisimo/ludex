@@ -1,4 +1,5 @@
-import { db, schema } from '@repo/db';
+import { db, schema, type Db } from '@repo/db';
+import { and, eq } from '@repo/db/orm';
 
 export type PlaytimeBefore = {
   playtimeMinutes: number | null;
@@ -70,4 +71,46 @@ function base(copy: PlaytimeAfter) {
 
 function dayOf(date: Date) {
   return date.toISOString().slice(0, 10);
+}
+
+/**
+ * Una copia confluisce in un'altra, sulla stessa riga o su un altro gioco
+ * (fusione di due giochi, copie spostate da un admin): le sue righe la
+ * seguono.
+ *
+ * Delle righe dei negozi resta lo storico di una copia sola, quella il cui
+ * totale sopravvive (`keepFrom`): l'import dopo fa la differenza su quel
+ * totale, e tenere tutti e due gli storici conterebbe le stesse ore due volte.
+ * Le righe a mano restano tutte.
+ *
+ * Senza una copia di arrivo (un rifiuto l'ha fermata) le righe passano al
+ * gioco e basta: le ore giocate restano.
+ */
+export async function absorbCopyEntries(
+  executor: Pick<Db, 'update' | 'delete'>,
+  fromOwnershipId: string,
+  to: { backlogId: string; ownershipId: string | null },
+  keepFrom: boolean,
+) {
+  if (to.ownershipId !== null) {
+    await executor
+      .delete(schema.playEntries)
+      .where(
+        and(
+          eq(schema.playEntries.source, 'store'),
+          eq(
+            schema.playEntries.ownershipId,
+            keepFrom ? to.ownershipId : fromOwnershipId,
+          ),
+        ),
+      );
+  }
+  await executor
+    .update(schema.playEntries)
+    .set({
+      backlogId: to.backlogId,
+      ownershipId: to.ownershipId,
+      updatedAt: new Date(),
+    })
+    .where(eq(schema.playEntries.ownershipId, fromOwnershipId));
 }

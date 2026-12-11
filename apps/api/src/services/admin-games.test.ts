@@ -195,6 +195,60 @@ describe('«Non è questo gioco»', () => {
     expect(rifiuti).toEqual([{ backlogId: giusta.id }]);
   });
 
+  it('lo storico delle ore segue la copia spostata, senza ripartire da capo', async () => {
+    const { arcade, linkId } = await tokiSbagliato();
+    const remake = await createGame({ igdbId: 94084 });
+    const userId = await createUser();
+    const nintendo = await linkStoreAccount(userId, 'nintendo');
+    const steam = await linkStoreAccount(userId, 'steam');
+    const sbagliata = await riga(userId, arcade.id, [
+      { store: 'nintendo', accountId: nintendo.id },
+      { store: 'steam', accountId: steam.id },
+    ]);
+    const [copia] = await db
+      .update(schema.ownerships)
+      .set({ playtimeMinutes: 300 })
+      .where(eq(schema.ownerships.store, 'nintendo'))
+      .returning({ id: schema.ownerships.id });
+    await db.insert(schema.playEntries).values([
+      {
+        backlogId: sbagliata,
+        ownershipId: copia!.id,
+        minutes: 240,
+        source: 'store',
+      },
+      {
+        backlogId: sbagliata,
+        ownershipId: copia!.id,
+        day: '2026-12-01',
+        minutes: 60,
+        source: 'store',
+      },
+    ]);
+
+    await repointLink(userId, linkId, 94084);
+
+    const giusta = (await righeDi(userId)).find((r) => r.gameId === remake.id)!;
+    const [arrivata] = await db
+      .select({ id: schema.ownerships.id })
+      .from(schema.ownerships)
+      .where(eq(schema.ownerships.backlogId, giusta.id));
+    const righe = await db
+      .select({
+        backlogId: schema.playEntries.backlogId,
+        ownershipId: schema.playEntries.ownershipId,
+        minutes: schema.playEntries.minutes,
+      })
+      .from(schema.playEntries);
+    expect(righe).toHaveLength(2);
+    expect(righe).toEqual(
+      expect.arrayContaining([
+        { backlogId: giusta.id, ownershipId: arrivata!.id, minutes: 240 },
+        { backlogId: giusta.id, ownershipId: arrivata!.id, minutes: 60 },
+      ]),
+    );
+  });
+
   it('chi ha già il gioco giusto riceve la copia, e la riga sbagliata resta', async () => {
     const { arcade, linkId } = await tokiSbagliato();
     const remake = await createGame({ igdbId: 94084 });

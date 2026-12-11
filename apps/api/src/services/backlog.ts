@@ -941,7 +941,12 @@ async function togliRifiutati(rows: OwnershipUpsert[]) {
  * cambia mai — cambiarlo vorrebbe dire che è un'altra copia, e un'altra copia
  * è un'altra riga.
  */
-export async function ensureOwnerships(rows: OwnershipUpsert[]) {
+export async function ensureOwnerships(
+  rows: OwnershipUpsert[],
+  // Spento da chi sposta copie che hanno già il loro storico: lo portano loro,
+  // con `absorbCopyEntries`, invece di farlo ripartire come un totale nuovo.
+  { recordPlaytime = true }: { recordPlaytime?: boolean } = {},
+) {
   if (rows.length === 0) return { created: 0 };
 
   let created = 0;
@@ -951,7 +956,7 @@ export async function ensureOwnerships(rows: OwnershipUpsert[]) {
     if (scritte.length === 0) continue;
 
     await adottaPossessiMenoSpecifici(scritte);
-    const orePrima = await playtimeOfCopies(scritte);
+    const orePrima = recordPlaytime ? await playtimeOfCopies(scritte) : null;
 
     const inserted = await db
       .insert(schema.ownerships)
@@ -1014,7 +1019,7 @@ export async function ensureOwnerships(rows: OwnershipUpsert[]) {
         lastPlayedAt: schema.ownerships.lastPlayedAt,
       });
 
-    await recordPlaytimeChanges(orePrima, inserted);
+    if (orePrima) await recordPlaytimeChanges(orePrima, inserted);
     created += inserted.length;
   }
 

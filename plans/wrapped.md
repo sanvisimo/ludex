@@ -101,6 +101,15 @@ l'11/12/2026).
    storico: il bilancio della pila conta dall'11/12/2026.
 3. **Esportazione, cancellazione e fusione** con le due tabelle nuove, coi
    loro test.
+   **Fatto l'11/12/2026.** L'esportazione ha `playHistory` e `statusHistory`
+   per gioco. La cancellazione non ha chiesto codice: le due tabelle cadono in
+   cascata col backlog, e il test lo controlla. Fusione (11b) e «Non è questo
+   gioco» spostano lo storico con le copie (`absorbCopyEntries`); quando due
+   copie diventano una, delle righe dei negozi resta lo storico della copia
+   il cui totale sopravvive, altrimenti le stesse ore conterebbero due volte.
+   Le righe a mano restano tutte. Le copie spostate da un admin passano da
+   `ensureOwnerships` con `recordPlaytime: false`, per non ripartire da un
+   totale nuovo.
 4. **Rilascio di 1–3**, da solo: ogni import senza foto è un dato perso.
 5. **Le righe a mano** sulla pagina del gioco: wireframe in Excalidraw,
    approvazione, poi API e schermata.
