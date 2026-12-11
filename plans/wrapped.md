@@ -83,6 +83,14 @@ queste parole. Dal 2027 i numeri sono quelli dello storico.
 Scartato: il gioco col voto più alto dell'anno (deciso dall'utente
 l'11/12/2026).
 
+**Il Wrapped si condivide** (chiesto dall'utente l'11/12/2026), come le
+playlist (15d): un bottone «Condividi» crea un link pubblico,
+`/shared/wrapped/$token`, che mostra le stesse schede a chiunque, anche senza
+account, con `noindex`. Il titolo è «Il 2026 di _nome_ in PileCue», col nome dell'account (`user.name`, quello delle impostazioni): è la prima pagina pubblica che lo mostra, e il dialogo lo dice prima di creare il link. Niente email, e niente oltre le schede.
+«Smetti di condividere» toglie il link. Un token per utente e anno, in una
+tabella `wrapped_shares` (utente, anno, token unique): i dati si leggono
+all'apertura, quindi fino al 31/12 il link si aggiorna da solo.
+
 ## Passi
 
 1. **Storico dei tempi**: schema e migration di `play_entries`, scrittura
@@ -137,7 +145,11 @@ l'11/12/2026).
      0075, `correctPlayTotals`, i totali in `entryQuery`. I tre campi stanno su
      una riga da `md`, e il modulo ha 12 px dalla barra di scorrimento.
 6. **Il Wrapped**: wireframe, approvazione, poi API e pagina. Da chiudere entro
-   fine dicembre.
+   fine dicembre. Wireframe in
+   [wrapped-pagina.excalidraw](wrapped-pagina.excalidraw): una fascia coi
+   numeri (ore, giochi giocati, aggiunti), poi le schede in griglia da due su
+   desktop e in colonna sul telefono; il dialogo «Condividi» e la pagina
+   pubblica.
 
 ## Verifiche
 
