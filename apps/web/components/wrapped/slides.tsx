@@ -184,40 +184,57 @@ function CoverSide({ covers }: { covers: string[] }) {
   );
 }
 
-/** Copertine aperte a ventaglio come carte, imperniate in basso. */
+/**
+ * Lo sfondo della piattaforma: copertine grandi aperte a ventaglio da un perno
+ * sotto lo schermo, sfumate verso il testo.
+ */
 function CoverFan({ covers }: { covers: string[] }) {
-  const fan = covers.slice(0, 5);
-  if (fan.length === 0) return null;
+  if (covers.length === 0) return null;
+  const fan = Array.from({ length: 7 }, (_, i) => covers[i % covers.length]!);
   const middle = (fan.length - 1) / 2;
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute top-[6%] right-[-40px] h-72 w-80 scale-75 opacity-40 md:top-1/2 md:right-[8%] md:-translate-y-1/2 md:scale-110 md:opacity-100"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
     >
-      {fan.map((cover, i) => (
-        <img
-          key={cover}
-          src={igdbCoverUrl(cover, 'cover_big', false)}
-          alt=""
-          className="absolute bottom-0 left-1/2 -ml-[72px] aspect-[3/4] w-36 origin-bottom rounded-xl object-cover shadow-2xl ring-2 ring-white/15 motion-safe:animate-[wrapped-in_500ms_ease-out_both]"
-          style={{
-            rotate: `${(i - middle) * 12}deg`,
-            translate: `${(i - middle) * 28}px ${Math.abs(i - middle) * 10}px`,
-            zIndex: fan.length - Math.abs(Math.round(i - middle)),
-            animationDelay: `${200 + i * 90}ms`,
-          }}
-        />
-      ))}
+      <div className="absolute right-[-12%] bottom-[-30%] h-full w-[70%] opacity-30 blur-[1px] md:right-[-4%] md:bottom-[-22%] md:w-[55%] md:opacity-45">
+        {fan.map((cover, i) => (
+          <img
+            key={i}
+            src={igdbCoverUrl(cover, 'cover_big', false)}
+            alt=""
+            className="absolute bottom-0 left-1/2 -ml-[140px] aspect-[3/4] w-[280px] origin-[50%_160%] rounded-2xl object-cover shadow-2xl motion-safe:animate-[wrapped-in_600ms_ease-out_both] md:-ml-[170px] md:w-[340px]"
+            style={{
+              rotate: `${(i - middle) * 14}deg`,
+              zIndex: fan.length - Math.abs(Math.round(i - middle)),
+              animationDelay: `${100 + i * 70}ms`,
+            }}
+          />
+        ))}
+      </div>
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `linear-gradient(to right, ${brandColors.navy} 30%, ${brandColors.navy}99 60%, ${brandColors.navy}33 100%)`,
+        }}
+      />
     </div>
   );
 }
 
 /** Il glifo grande e trasparente in fondo a destra. */
-function Watermark({ children }: { children: React.ReactNode }) {
+function Watermark({
+  children,
+  opacity = 0.12,
+}: {
+  children: React.ReactNode;
+  opacity?: number;
+}) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute -right-16 -bottom-10 rotate-[-12deg] opacity-[0.12] md:right-[4%] md:bottom-[8%] motion-safe:animate-[wrapped-in_800ms_ease-out_both]"
+      className="pointer-events-none absolute -right-16 -bottom-10 rotate-[-12deg] md:right-[4%] md:bottom-[8%] motion-safe:animate-[wrapped-in_800ms_ease-out_both]"
+      style={{ opacity }}
     >
       {children}
     </div>
@@ -395,8 +412,9 @@ export function PlatformSlide({ wrapped }: { wrapped: Wrapped }) {
   const share = Math.round((first.minutes / total) * 100);
   return (
     <div className="relative h-full">
+      <CoverFan covers={first.covers} />
       <Glow color={platformColor(first.slug) ?? brandColors.aqua} />
-      <Watermark>
+      <Watermark opacity={0.22}>
         <PlatformIcon
           slug={first.slug}
           size={420}
@@ -404,7 +422,6 @@ export function PlatformSlide({ wrapped }: { wrapped: Wrapped }) {
           bare
         />
       </Watermark>
-      <CoverFan covers={first.covers} />
       <Centered>
         <SlideTitle>{t('title', { who: whoOf(wrapped) })}</SlideTitle>
         <div className="flex flex-col gap-2">
