@@ -265,6 +265,12 @@ export const GameDetailSchema = GameSchema.extend({
   websites: z.array(
     z.object({ type: z.enum(gameWebsiteTypeValues), url: z.string() }),
   ),
+  // Dove IGDB dice che il gioco è uscito. `slug` è nullo per le piattaforme
+  // che la tabella `platforms` non ha (Android, iOS…). Nullo = IGDB non è
+  // ancora passato, lista vuota = IGDB non ne ha.
+  releasePlatforms: z
+    .array(z.object({ slug: z.string().nullable(), name: z.string() }))
+    .nullable(),
 });
 
 // Risultato di ricerca su IGDB: NON è una riga `games`, è un candidato da cui

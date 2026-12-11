@@ -1,6 +1,6 @@
 # La fascia «Sugli scaffali di tutti» in home
 
-**Stato: in corso dal 03/12/2026.**
+**Stato: chiuso l'11/12/2026.** Roadmap: `homeMostOwned` a «fatto».
 
 ## Perché
 

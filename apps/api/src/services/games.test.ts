@@ -379,4 +379,30 @@ describe('findGameDetailById: ciò che serve alla pagina del gioco (12d)', () =>
 
     expect((await findGameDetailById(game.id))?.storeLinks).toEqual([]);
   });
+
+  it('dice dove è uscito, solo con le piattaforme che sappiamo nominare, e distingue «non chiesto» da «nessuna»', async () => {
+    const [ps4] = await db
+      .select({ slug: schema.platforms.slug, name: schema.platforms.name })
+      .from(schema.platforms)
+      .where(eq(schema.platforms.igdbId, 48));
+    const game = await createGame();
+
+    expect((await findGameDetailById(game.id))?.releasePlatforms).toBeNull();
+
+    await db
+      .update(schema.games)
+      .set({ platformIgdbIds: [48, 39, 999999] })
+      .where(eq(schema.games.id, game.id));
+    expect((await findGameDetailById(game.id))?.releasePlatforms).toEqual(
+      [{ slug: null, name: 'iOS' }, ps4].sort((a, b) =>
+        a!.name.localeCompare(b!.name),
+      ),
+    );
+
+    await db
+      .update(schema.games)
+      .set({ platformIgdbIds: [] })
+      .where(eq(schema.games.id, game.id));
+    expect((await findGameDetailById(game.id))?.releasePlatforms).toEqual([]);
+  });
 });

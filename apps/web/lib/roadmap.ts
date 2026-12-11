@@ -34,8 +34,6 @@ export type RoadmapEntry = {
 export const roadmap: RoadmapEntry[] = [
   { id: 'mobile', status: 'doing', areas: ['mobile'] },
   { id: 'consolePrices', status: 'doing', areas: ['game', 'playlists'] },
-  { id: 'filterTimesScores', status: 'doing', areas: ['library', 'critic'] },
-  { id: 'homeMostOwned', status: 'doing', areas: ['game'] },
   { id: 'ai', status: 'next', areas: ['ai'] },
   { id: 'publicPlaylists', status: 'next', areas: ['playlists'] },
   { id: 'categoryPages', status: 'next', areas: ['game', 'library'] },
@@ -43,6 +41,27 @@ export const roadmap: RoadmapEntry[] = [
   { id: 'notifications', status: 'idea', areas: ['account', 'import'] },
   { id: 'friends', status: 'idea', areas: ['account', 'library'] },
   { id: 'publicProfile', status: 'idea', areas: ['account', 'library'] },
+  {
+    id: 'releasePlatforms',
+    status: 'done',
+    areas: ['game'],
+    month: '2026-12',
+    points: 2,
+  },
+  {
+    id: 'homeMostOwned',
+    status: 'done',
+    areas: ['game'],
+    month: '2026-12',
+    points: 1,
+  },
+  {
+    id: 'filterTimesScores',
+    status: 'done',
+    areas: ['library', 'critic'],
+    month: '2026-12',
+    points: 1,
+  },
   {
     id: 'linkPreviews',
     status: 'done',

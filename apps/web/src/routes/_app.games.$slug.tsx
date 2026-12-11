@@ -8,7 +8,17 @@ import {
   YStack,
   toast,
 } from '@repo/ui';
-import { Eye, EyeOff, Pencil, Shield, Trash2 } from '@repo/ui/icons';
+import {
+  BookOpen,
+  Compass,
+  Copy,
+  Eye,
+  EyeOff,
+  Pencil,
+  Puzzle,
+  Shield,
+  Trash2,
+} from '@repo/ui/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -22,6 +32,7 @@ import {
   BacklogPanel,
   DurationAndCritics,
   GamePriceCard,
+  ReleasePlatforms,
   StoreLinks,
   GAME_PAGE_WIDTH,
   GameGallery,
@@ -30,6 +41,7 @@ import {
   RelatedRow,
 } from '@/components/game-page';
 import { RemoveEntryDialog } from '@/components/remove-entry-dialog';
+import { SectionTitle } from '@/components/section-title';
 import { WishlistControl } from '@/components/wishlist-control';
 import { useApiErrorMessage } from '@/lib/api-error';
 import { validateRandomSearch } from '@/lib/backlog-filter';
@@ -245,17 +257,7 @@ function GamePage() {
 
           {game.summary && (
             <YStack gap={8} render="section">
-              <Text
-                render="h2"
-                fontFamily="heading"
-                fontSize={16}
-                lineHeight="22px"
-                fontWeight="600"
-                color="color12"
-                m={0}
-              >
-                {t('description')}
-              </Text>
+              <SectionTitle icon={BookOpen}>{t('description')}</SectionTitle>
               <Text
                 fontSize={15}
                 lineHeight="24px"
@@ -266,6 +268,7 @@ function GamePage() {
               </Text>
             </YStack>
           )}
+          <ReleasePlatforms platforms={game.releasePlatforms} entry={entry} />
         </YStack>
         <YStack className="game-detail-collection" minW={0} gap={16}>
           {/* Il prezzo serve a chi il gioco non ce l'ha: nel backlog è già tuo. */}
@@ -332,9 +335,14 @@ function GamePage() {
         </YStack>
         {(!!mainGame.length || !!versions.length || !!similar.length) && (
           <YStack className="game-detail-related" minW={0} gap={24}>
-            <RelatedRow title={t('mainGame')} games={mainGame} />
-            <RelatedRow title={t('versions')} games={versions} showKind />
-            <RelatedRow title={t('similar')} games={similar} />
+            <RelatedRow title={t('mainGame')} icon={Puzzle} games={mainGame} />
+            <RelatedRow
+              title={t('versions')}
+              icon={Copy}
+              games={versions}
+              showKind
+            />
+            <RelatedRow title={t('similar')} icon={Compass} games={similar} />
           </YStack>
         )}
       </div>

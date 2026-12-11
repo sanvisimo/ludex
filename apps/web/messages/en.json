@@ -533,6 +533,8 @@
     "yourCollection": "Your library",
     "copyCount": "{count, plural, one {# copy} other {# copies}}",
     "notInBacklog": "You don't own it",
+    "releasePlatforms": "Platforms",
+    "ownedPlatform": ", you own it",
     "statusLine": "Status: <value>{status}</value>",
     "goToBacklog": "Go to the backlog",
     "notInBacklogHint": "This game isn't in your backlog. You can add it from the backlog page.",
@@ -1573,11 +1575,16 @@
       },
       "filterTimesScores": {
         "title": "More choice in the length and critic filters",
-        "text": "Length by main story, main plus extras, completionist or all styles; the critic rating as a maximum too (“below 50”) and from a source of your choice."
+        "p1": "Length by main story, main plus extras, completionist or all styles; the critic rating as a maximum too (“below 50”) and from a source of your choice."
+      },
+      "releasePlatforms": {
+        "title": "Where it came out",
+        "p1": "On the game page, the platforms it came out on, each with its brand icon; the ones you own a copy on are highlighted.",
+        "p2": "The section titles on the game page have an icon."
       },
       "homeMostOwned": {
         "title": "On everyone's shelf",
-        "text": "On the home page, instead of the latest additions, the games that most people have in their backlog."
+        "p1": "On the home page, instead of the latest additions, the games that most people have in their backlog."
       },
       "consolePrices": {
         "title": "Prices for console games",

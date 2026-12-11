@@ -31,10 +31,22 @@ import {
   YStack,
   type GalleryItem,
 } from '@repo/ui';
-import { ArrowDown, Globe, Info } from '@repo/ui/icons';
+import {
+  ArrowDown,
+  Award,
+  Check,
+  Gamepad2,
+  Globe,
+  Info,
+  Joystick,
+  Library,
+  Link2,
+  Monitor,
+  type IconProps,
+} from '@repo/ui/icons';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentType, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 
 import { BadgeLink } from '@/components/badge-link';
@@ -51,7 +63,9 @@ import { useRatingLabels } from '@/lib/rating-labels';
 import { ScrollRow } from '@/components/scroll-row';
 import { statusIcons } from '@/components/status-icon';
 import { useBacklogHref } from '@/lib/backlog-filter';
+import { SectionTitle } from '@/components/section-title';
 import { useDuration } from '@/lib/duration';
+import { platformIcon, type PlatformIcon } from '@/lib/platform-family';
 import { igdbImageUrl } from '@/lib/igdb-image';
 import { STORE_BRAND } from '@/lib/store-brand';
 import { useStatusLabels, useStoreLabels } from '@/lib/labels';
@@ -190,6 +204,56 @@ export function GameHero({ game }: { game: GameDetail }) {
       </YStack>
     </Theme>
   );
+}
+
+export function ReleasePlatforms({
+  platforms,
+  entry,
+}: {
+  platforms: GameDetail['releasePlatforms'];
+  entry: BacklogEntry | null;
+}) {
+  const t = useTranslations('game');
+  if (!platforms?.length) return null;
+  const owned = new Set(entry?.ownerships.map((o) => o.platformSlug));
+
+  return (
+    <YStack gap={8} render="section">
+      <SectionTitle icon={Joystick}>{t('releasePlatforms')}</SectionTitle>
+      <XStack render="ul" flexWrap="wrap" gap={6} m={0} p={0}>
+        {platforms.map((platform) => {
+          const mine = platform.slug !== null && owned.has(platform.slug);
+          return (
+            <XStack key={platform.name} render="li">
+              <Badge variant={mine ? 'default' : 'outline'}>
+                <PlatformGlyph
+                  icon={platformIcon(platform)}
+                  color={mine ? 'actionColor' : 'color11'}
+                />
+                {platform.name}
+                {mine ? <Check size={12} color="actionColor" /> : null}
+                {mine ? (
+                  <span className="sr-only">{t('ownedPlatform')}</span>
+                ) : null}
+              </Badge>
+            </XStack>
+          );
+        })}
+      </XStack>
+    </YStack>
+  );
+}
+
+function PlatformGlyph({
+  icon,
+  color,
+}: {
+  icon: PlatformIcon;
+  color: 'actionColor' | 'color11';
+}) {
+  if (icon.kind === 'brand') return <BrandIcon brand={icon.brand} size={14} />;
+  const Glyph = icon.kind === 'computer' ? Monitor : Gamepad2;
+  return <Glyph size={12} color={color} aria-hidden />;
 }
 
 export function GameGallery({ game }: { game: GameDetail }) {
@@ -336,7 +400,7 @@ export function DurationAndCritics({
         borderTopWidth={1}
         borderColor="border-color"
       >
-        <DetailPanelTitle>{tCritic('title')}</DetailPanelTitle>
+        <SectionTitle icon={Award}>{tCritic('title')}</SectionTitle>
         {scores.length === 0 ? (
           <Muted>{tCritic('none')}</Muted>
         ) : (
@@ -525,7 +589,7 @@ export function BacklogPanel({
   return (
     <DetailPanel id="game-copies" label={t('copies')}>
       <XStack items="center" justify="space-between" gap={8}>
-        <DetailPanelTitle>{t('copies')}</DetailPanelTitle>
+        <SectionTitle icon={Library}>{t('copies')}</SectionTitle>
         <Badge variant="secondary">{entry.ownerships.length}</Badge>
       </XStack>
       <YStack gap={8}>
@@ -652,7 +716,7 @@ export function StoreLinks({ game }: { game: GameDetail }) {
 
   return (
     <DetailPanel label={t('links')}>
-      <DetailPanelTitle>{t('links')}</DetailPanelTitle>
+      <SectionTitle icon={Link2}>{t('links')}</SectionTitle>
       {official && (
         <LinkRow href={official.url} title={t('officialSite')} tile>
           <Globe size={20} color="color11" aria-hidden />
@@ -751,10 +815,12 @@ export function StoreLinks({ game }: { game: GameDetail }) {
 
 export function RelatedRow({
   title,
+  icon,
   games,
   showKind = false,
 }: {
   title: string;
+  icon: ComponentType<IconProps>;
   games: RelatedGame[];
   showKind?: boolean;
 }) {
@@ -773,7 +839,7 @@ export function RelatedRow({
 
   return (
     <ScrollRow
-      title={<DetailPanelTitle>{title}</DetailPanelTitle>}
+      title={<SectionTitle icon={icon}>{title}</SectionTitle>}
       itemCount={games.length}
     >
       {games.map((game) => {
