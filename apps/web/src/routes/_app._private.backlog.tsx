@@ -24,6 +24,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useTranslations } from 'use-intl';
 import { useEffect, useMemo, useState } from 'react';
 
+import { WrappedBanner } from '@/components/wrapped/wrapped-banner';
 import { AddGameDialog } from '@/components/add-game-dialog';
 import { BacklogToolbar, FilterPanel } from '@/components/backlog-filters';
 import { ManagedEntries } from '@/components/entry-list';
@@ -179,6 +180,8 @@ function BacklogPage() {
           {t('hiddenViewHint')}
         </Text>
       )}
+
+      <WrappedBanner />
 
       <BacklogToolbar
         onOpenFilters={() => setFiltersOpen(true)}
