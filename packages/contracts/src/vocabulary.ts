@@ -454,7 +454,14 @@ export const AUTO_SYNC_EVERY_DAYS: Record<
   xbox: 7,
 };
 
+/**
+ * Da dove viene una riga dello storico del tempo di gioco: la differenza fra
+ * due import di un negozio, o una partita segnata a mano.
+ */
+export const playEntrySourceValues = ['store', 'manual'] as const;
+
 export type BacklogStatus = (typeof backlogStatusValues)[number];
+export type PlayEntrySource = (typeof playEntrySourceValues)[number];
 export type UserTagKind = (typeof userTagKindValues)[number];
 export type WishlistSort = (typeof wishlistSortValues)[number];
 export type AttributeKind = (typeof attributeKindValues)[number];

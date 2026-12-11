@@ -6,6 +6,7 @@ export * from './auth';
 export * from './platforms';
 export * from './games';
 export * from './backlog';
+export * from './play-entries';
 export * from './attributes';
 export * from './related';
 export * from './data-source';

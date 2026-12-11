@@ -8,6 +8,7 @@ import type {
 
 import { chunk } from '../lib/chunk';
 import { gameColumns } from './games';
+import { recordPlaytimeChanges } from './play-entries';
 import { ensureUserTags } from './tags';
 import { dropFromWishlists } from './wishlist-sync';
 import { db, schema } from '@repo/db';
@@ -811,6 +812,23 @@ async function adottaPossessiMenoSpecifici(rows: OwnershipUpsert[]) {
   }
 }
 
+/** Le ore che le copie di questi giochi avevano prima della scrittura. */
+async function playtimeOfCopies(rows: OwnershipUpsert[]) {
+  const copie = await db
+    .select({
+      id: schema.ownerships.id,
+      playtimeMinutes: schema.ownerships.playtimeMinutes,
+      lastPlayedAt: schema.ownerships.lastPlayedAt,
+    })
+    .from(schema.ownerships)
+    .where(
+      inArray(schema.ownerships.backlogId, [
+        ...new Set(rows.map((row) => row.backlogId)),
+      ]),
+    );
+  return new Map(copie.map((copia) => [copia.id, copia]));
+}
+
 /** Fra questi account, quelli interni dell'import da CSV (10). */
 async function fileAccountIds(storeAccountIds: string[]) {
   const ids = [...new Set(storeAccountIds)];
@@ -933,6 +951,7 @@ export async function ensureOwnerships(rows: OwnershipUpsert[]) {
     if (scritte.length === 0) continue;
 
     await adottaPossessiMenoSpecifici(scritte);
+    const orePrima = await playtimeOfCopies(scritte);
 
     const inserted = await db
       .insert(schema.ownerships)
@@ -990,9 +1009,12 @@ export async function ensureOwnerships(rows: OwnershipUpsert[]) {
       })
       .returning({
         id: schema.ownerships.id,
-        createdAt: schema.ownerships.createdAt,
+        backlogId: schema.ownerships.backlogId,
+        playtimeMinutes: schema.ownerships.playtimeMinutes,
+        lastPlayedAt: schema.ownerships.lastPlayedAt,
       });
 
+    await recordPlaytimeChanges(orePrima, inserted);
     created += inserted.length;
   }
 

@@ -37,7 +37,7 @@ Misurato sul codice l'11/12/2026:
 **Una riga per giorno e minuti**, non sessioni con inizio e fine: è ciò che i
 negozi danno (un totale che cresce) e ciò che si ricorda a mano.
 
-**`play_entries`**: utente, gioco, copia (facoltativa), giorno (facoltativo),
+**`play_entries`**: riga di `backlog` (cioè utente e gioco, e segue le copie), copia (facoltativa), giorno (facoltativo),
 minuti, origine `store` o `manual`.
 
 - **Dai negozi**: a ogni import, se le ore di una copia sono salite, una riga
@@ -88,6 +88,11 @@ l'11/12/2026).
    all'import, righe senza giorno per i totali che ci sono già. Test contro
    Postgres: la differenza all'import, la prima foto, un import ripetuto che
    non scrive niente, una correzione a mano che l'import non tocca.
+   **Fatto l'11/12/2026**: migration 0071 e 0072, `recordPlaytimeChanges`
+   chiamata da `ensureOwnerships`. Sul database di sviluppo la 0072 ha scritto
+   177 righe senza giorno, una per copia con ore (2418 ore). Le ore nuove
+   vanno nel giorno dell'ultima partita solo se il negozio l'ha spostata in
+   avanti: un'ultima partita ferma le metterebbe prima dell'import di prima.
 2. **Storico degli stati**: schema, migration e scrittura di
    `backlog_status_changes`. Test sulle due strade di scrittura.
 3. **Esportazione, cancellazione e fusione** con le due tabelle nuove, coi
