@@ -44,6 +44,7 @@ import { Route as AppPrivatePlaylistIndexRouteImport } from './routes/_app._priv
 import { Route as AppPrivatePlaylistIdRouteImport } from './routes/_app._private.playlist.$id'
 import { Route as AppPrivateWishlistIndexRouteImport } from './routes/_app._private.wishlist.index'
 import { Route as AppPrivateWishlistIdRouteImport } from './routes/_app._private.wishlist.$id'
+import { Route as AppPrivateWrappedYearRouteImport } from './routes/_app._private.wrapped.$year'
 import { Route as AppAdminGamesSlugRouteImport } from './routes/_app.admin.games.$slug'
 import { Route as AppPrivatePlaylistCuratedIdRouteImport } from './routes/_app._private.playlist.curated.$id'
 
@@ -220,6 +221,11 @@ const AppPrivateWishlistIdRoute = AppPrivateWishlistIdRouteImport.update({
   path: '/wishlist/$id',
   getParentRoute: () => AppPrivateRoute,
 } as any)
+const AppPrivateWrappedYearRoute = AppPrivateWrappedYearRouteImport.update({
+  id: '/wrapped/$year',
+  path: '/wrapped/$year',
+  getParentRoute: () => AppPrivateRoute,
+} as any)
 const AppAdminGamesSlugRoute = AppAdminGamesSlugRouteImport.update({
   id: '/games/$slug',
   path: '/games/$slug',
@@ -263,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AppAdminIndexRoute
   '/playlist/$id': typeof AppPrivatePlaylistIdRoute
   '/wishlist/$id': typeof AppPrivateWishlistIdRoute
+  '/wrapped/$year': typeof AppPrivateWrappedYearRoute
   '/admin/games/$slug': typeof AppAdminGamesSlugRoute
   '/playlist/': typeof AppPrivatePlaylistIndexRoute
   '/wishlist/': typeof AppPrivateWishlistIndexRoute
@@ -297,6 +304,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AppAdminIndexRoute
   '/playlist/$id': typeof AppPrivatePlaylistIdRoute
   '/wishlist/$id': typeof AppPrivateWishlistIdRoute
+  '/wrapped/$year': typeof AppPrivateWrappedYearRoute
   '/admin/games/$slug': typeof AppAdminGamesSlugRoute
   '/playlist': typeof AppPrivatePlaylistIndexRoute
   '/wishlist': typeof AppPrivateWishlistIndexRoute
@@ -337,6 +345,7 @@ export interface FileRoutesById {
   '/_app/admin/': typeof AppAdminIndexRoute
   '/_app/_private/playlist/$id': typeof AppPrivatePlaylistIdRoute
   '/_app/_private/wishlist/$id': typeof AppPrivateWishlistIdRoute
+  '/_app/_private/wrapped/$year': typeof AppPrivateWrappedYearRoute
   '/_app/admin/games/$slug': typeof AppAdminGamesSlugRoute
   '/_app/_private/playlist/': typeof AppPrivatePlaylistIndexRoute
   '/_app/_private/wishlist/': typeof AppPrivateWishlistIndexRoute
@@ -375,6 +384,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/playlist/$id'
     | '/wishlist/$id'
+    | '/wrapped/$year'
     | '/admin/games/$slug'
     | '/playlist/'
     | '/wishlist/'
@@ -409,6 +419,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/playlist/$id'
     | '/wishlist/$id'
+    | '/wrapped/$year'
     | '/admin/games/$slug'
     | '/playlist'
     | '/wishlist'
@@ -448,6 +459,7 @@ export interface FileRouteTypes {
     | '/_app/admin/'
     | '/_app/_private/playlist/$id'
     | '/_app/_private/wishlist/$id'
+    | '/_app/_private/wrapped/$year'
     | '/_app/admin/games/$slug'
     | '/_app/_private/playlist/'
     | '/_app/_private/wishlist/'
@@ -706,6 +718,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPrivateWishlistIdRouteImport
       parentRoute: typeof AppPrivateRoute
     }
+    '/_app/_private/wrapped/$year': {
+      id: '/_app/_private/wrapped/$year'
+      path: '/wrapped/$year'
+      fullPath: '/wrapped/$year'
+      preLoaderRoute: typeof AppPrivateWrappedYearRouteImport
+      parentRoute: typeof AppPrivateRoute
+    }
     '/_app/admin/games/$slug': {
       id: '/_app/admin/games/$slug'
       path: '/games/$slug'
@@ -727,6 +746,7 @@ interface AppPrivateRouteChildren {
   AppPrivateBacklogRoute: typeof AppPrivateBacklogRoute
   AppPrivatePlaylistIdRoute: typeof AppPrivatePlaylistIdRoute
   AppPrivateWishlistIdRoute: typeof AppPrivateWishlistIdRoute
+  AppPrivateWrappedYearRoute: typeof AppPrivateWrappedYearRoute
   AppPrivatePlaylistIndexRoute: typeof AppPrivatePlaylistIndexRoute
   AppPrivateWishlistIndexRoute: typeof AppPrivateWishlistIndexRoute
   AppPrivatePlaylistCuratedIdRoute: typeof AppPrivatePlaylistCuratedIdRoute
@@ -736,6 +756,7 @@ const AppPrivateRouteChildren: AppPrivateRouteChildren = {
   AppPrivateBacklogRoute: AppPrivateBacklogRoute,
   AppPrivatePlaylistIdRoute: AppPrivatePlaylistIdRoute,
   AppPrivateWishlistIdRoute: AppPrivateWishlistIdRoute,
+  AppPrivateWrappedYearRoute: AppPrivateWrappedYearRoute,
   AppPrivatePlaylistIndexRoute: AppPrivatePlaylistIndexRoute,
   AppPrivateWishlistIndexRoute: AppPrivateWishlistIndexRoute,
   AppPrivatePlaylistCuratedIdRoute: AppPrivatePlaylistCuratedIdRoute,

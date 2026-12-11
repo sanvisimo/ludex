@@ -2265,5 +2265,16 @@
     "saving": "Linking…",
     "alreadyLinked": "Already linked",
     "alreadyLinkedGame": "{name} is already linked"
+  },
+  "wrapped": {
+    "skip": "Skip to summary",
+    "close": "Close",
+    "intro": {
+      "title": "Your {year}",
+      "sharedTitle": "{name}'s {year}",
+      "playedBefore": "You played",
+      "playedAfter": "{count, plural, one {game} other {games}}",
+      "added": "and added <strong>{count, plural, one {# game} other {# games}}</strong> to your pile"
+    }
   }
 }

@@ -114,3 +114,17 @@
   font-size: 0.875rem;
   line-height: 1.25rem;
 }
+
+/* Il Wrapped: l'entrata di una schermata, le custodie che cadono. */
+@keyframes wrapped-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes wrapped-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-60px);
+  }
+}

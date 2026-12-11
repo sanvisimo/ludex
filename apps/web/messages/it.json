@@ -2264,5 +2264,16 @@
     "saving": "Collegamento…",
     "alreadyLinked": "Già collegato",
     "alreadyLinkedGame": "{name} è già collegato"
+  },
+  "wrapped": {
+    "skip": "Salta al riepilogo",
+    "close": "Chiudi",
+    "intro": {
+      "title": "Il tuo {year}",
+      "sharedTitle": "Il {year} di {name}",
+      "playedBefore": "Hai giocato a",
+      "playedAfter": "{count, plural, one {gioco} other {giochi}}",
+      "added": "e hai aggiunto <strong>{count, plural, one {# gioco} other {# giochi}}</strong> alla tua pila"
+    }
   }
 }

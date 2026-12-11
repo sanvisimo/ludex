@@ -30,35 +30,59 @@ const c =
 const u =
   'M6 50H26Q32 50 32 56V124H62V56Q62 50 68 50H88Q94 50 94 56V138Q94 144 88 144H82V150Q82 156 76 156H18Q12 156 12 150V144H6Q0 144 0 138V56Q0 50 6 50Z';
 
-/** Tre faccette di una custodia, nello stesso piano isometrico per ogni asset. */
+/** Le facce di una custodia, nello stesso piano isometrico per ogni asset. */
+function slab(
+  transform: string,
+  [top, side, edge]: readonly [string, string, string],
+): BrandShape[] {
+  return [
+    { d: 'M2 28L32 40V60L5 50Q0 48 0 43V31Z', fill: side, transform },
+    {
+      d: 'M32 40L120 12V33Q120 37 115 39L36 64Q32 65 32 60Z',
+      fill: side,
+      transform,
+    },
+    {
+      d: 'M5 23L86 0Q90-1 95 1L116 9Q122 12 116 15L37 41Q32 43 27 41L4 32Q-2 29 5 23Z',
+      fill: top,
+      transform,
+    },
+    {
+      d: 'M5 24L28 33Q32 35 37 33L116 9L119 11Q121 13 116 15L37 41Q32 43 27 41L4 32Q0 30 2 28Z',
+      fill: edge,
+      transform: `${transform} translate(0 -1) scale(1 .97)`,
+    },
+  ];
+}
+
+const violetShades = [
+  brandColors.violet,
+  brandColors.violetSide,
+  brandColors.violetEdge,
+] as const;
+const aquaShades = [
+  brandColors.aqua,
+  brandColors.aquaSide,
+  brandColors.aquaEdge,
+] as const;
+
+/** Tre custodie impilate, due viola e una acqua in cima. */
 function stack(x: number, y: number, scale = 1): BrandShape[] {
-  const shapes: BrandShape[] = [];
-  for (const [dy, top, side, edge] of [
-    [50, brandColors.violet, brandColors.violetSide, brandColors.violetEdge],
-    [25, brandColors.violet, brandColors.violetSide, brandColors.violetEdge],
-    [0, brandColors.aqua, brandColors.aquaSide, brandColors.aquaEdge],
-  ] as const) {
-    const transform = `translate(${x} ${y}) scale(${scale}) translate(0 ${dy})`;
-    shapes.push(
-      { d: 'M2 28L32 40V60L5 50Q0 48 0 43V31Z', fill: side, transform },
-      {
-        d: 'M32 40L120 12V33Q120 37 115 39L36 64Q32 65 32 60Z',
-        fill: side,
-        transform,
-      },
-      {
-        d: 'M5 23L86 0Q90-1 95 1L116 9Q122 12 116 15L37 41Q32 43 27 41L4 32Q-2 29 5 23Z',
-        fill: top,
-        transform,
-      },
-      {
-        d: 'M5 24L28 33Q32 35 37 33L116 9L119 11Q121 13 116 15L37 41Q32 43 27 41L4 32Q0 30 2 28Z',
-        fill: edge,
-        transform: `${transform} translate(0 -1) scale(1 .97)`,
-      },
-    );
-  }
-  return shapes;
+  return (
+    [
+      [50, violetShades],
+      [25, violetShades],
+      [0, aquaShades],
+    ] as const
+  ).flatMap(([dy, shades]) =>
+    slab(`translate(${x} ${y}) scale(${scale}) translate(0 ${dy})`, shades),
+  );
+}
+
+/** Una custodia sola, per chi disegna la pila a pezzi (il Wrapped). */
+export const caseBox = { width: 122, height: 66 };
+export function caseShapes(color: 'violet' | 'aqua'): BrandShape[] {
+  return slab('translate(1 1)', color === 'aqua' ? aquaShades : violetShades);
 }
 
 export const wordmarkShapes: BrandShape[] = [

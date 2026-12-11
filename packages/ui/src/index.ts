@@ -21,6 +21,12 @@
 
 // I primitivi di Tamagui che le app usano così come sono.
 export * from './primitives';
+export {
+  brandColors,
+  caseBox,
+  caseShapes,
+  type BrandShape,
+} from './brand-artwork';
 
 // I nostri componenti.
 export {
