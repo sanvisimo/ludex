@@ -9,7 +9,7 @@ import {
   Crosshair,
   Footprints,
   Gamepad2,
-  Gem,
+  Sprout,
   Joystick,
   Monitor,
   MousePointerClick,
@@ -25,7 +25,7 @@ import {
   WandSparkles,
 } from '@repo/ui/icons';
 
-type Icon = typeof Gem;
+type Icon = typeof Sprout;
 type IconProps = { size: number; color: React.ComponentProps<Icon>['color'] };
 
 // Per id IGDB: il nome cambia con la lingua, l'id no.
@@ -48,7 +48,7 @@ const GENRE_ICONS: Record<number, Icon> = {
   26: CircleHelp,
   30: CircleDot,
   31: Compass,
-  32: Gem,
+  32: Sprout,
   33: Joystick,
   34: BookOpen,
   35: Spade,

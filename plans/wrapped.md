@@ -177,14 +177,19 @@ all'apertura, quindi fino al 31/12 il link si aggiorna da solo.
    - Il link condiviso apre la stessa sequenza, con «Il 2026 di _nome_» in
      apertura e senza «Condividi».
 
-   **In corso dall'11/12/2026.** Fatti: il calcolo (`services/wrapped.ts`,
-   con i test) e il link (`wrapped_shares`, migration 0076); la sequenza in
-   `apps/web/components/wrapped/`, le rotte `/wrapped/$year` e
-   `/shared/wrapped/$token`, il bottone nella home a dicembre. L'apertura è
-   approvata dall'utente dopo averla vista; la pila sono custodie in 3D CSS
-   con le copertine dei più giocati (la pila del logo, ridisegnata in grande,
-   aveva il coperchio che sporgeva dai fianchi). Da vedere: le altre
-   schermate, il riepilogo, la pagina condivisa, il telefono.
+   **Fatto l'11/12/2026**, approvato dall'utente dopo averlo visto. Il calcolo
+   sta in `services/wrapped.ts`, con i test, e il link in `wrapped_shares`
+   (migration 0076). La sequenza è in `apps/web/components/wrapped/`, con le
+   rotte `/wrapped/$year` e `/shared/wrapped/$token` e il bottone nella home
+   a dicembre. Cambiato in corsa, vedendolo:
+   - la pila sono custodie in 3D CSS con le copertine, perché la pila del
+     logo, ridisegnata in grande, aveva il coperchio che sporgeva dai fianchi;
+   - ogni schermata ha un'immagine: copertine, artwork, il marchio della
+     piattaforma, l'icona del genere (per id IGDB); le barre hanno le icone;
+   - il titolo finisce con l'ultima lettera acqua, non col trattino;
+   - i segmenti in alto portano alla loro schermata;
+   - niente note di spiegazione sotto le schermate;
+   - sul link condiviso i testi sono in terza persona (`who` nei messaggi).
 
 ## Verifiche
 

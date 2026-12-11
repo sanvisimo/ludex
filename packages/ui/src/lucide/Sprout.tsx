@@ -2,8 +2,8 @@ import { memo, type JSX } from 'react';
 import { Svg, Path, type SvgProps } from 'react-native-svg';
 import { themed, type IconProps } from '@tamagui/helpers-icon';
 
-export const Gem: (props: IconProps) => JSX.Element = themed(
-  memo(function Gem(props: IconProps) {
+export const Sprout: (props: IconProps) => JSX.Element = themed(
+  memo(function Sprout(props: IconProps) {
     const {
       color = 'black',
       size = 24,
@@ -24,12 +24,12 @@ export const Gem: (props: IconProps) => JSX.Element = themed(
         strokeLinejoin="round"
         {...otherProps}
       >
-        <Path d="M10.5 3 8 9l4 13 4-13-2.5-6" stroke={color} />
         <Path
-          d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"
+          d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"
           stroke={color}
         />
-        <Path d="M2 9h20" stroke={color} />
+        <Path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" stroke={color} />
+        <Path d="M5 21h14" stroke={color} />
       </Svg>
     );
   }),

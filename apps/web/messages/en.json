@@ -1609,11 +1609,14 @@
       },
       "playtime": {
         "title": "Playtime tracking",
-        "text": "How long you've played each game, day by day: from your stores or logged by hand, and always editable."
+        "p1": "Hours for each game day by day, from the stores that provide them.",
+        "p2": "When editing a game: when you last played, total time and number of sessions, all editable by hand."
       },
       "wrapped": {
         "title": "Your year in PileCue",
-        "text": "Your year in review: the games you added, the ones you played most, the platform you used most and whether your pile grew or shrank."
+        "p1": "Your year in review as a story, screen by screen: hours, most played, platform, genres, games added and the pile.",
+        "p2": "Move on with the mouse wheel, the arrow keys, a tap or the bars at the top; at the end the whole summary sits on one page.",
+        "p3": "Share it with a link that shows your name and nothing else from your account, and revoke it whenever you like."
       },
       "gameVersions": {
         "title": "Expanded editions and main game",

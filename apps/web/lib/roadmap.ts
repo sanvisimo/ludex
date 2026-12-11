@@ -32,8 +32,6 @@ export type RoadmapEntry = {
  * facendo adesso, e una voce passa a «fatto» quando l'utente dice che è pronta.
  */
 export const roadmap: RoadmapEntry[] = [
-  { id: 'playtime', status: 'doing', areas: ['game'] },
-  { id: 'wrapped', status: 'doing', areas: ['library'] },
   { id: 'mobile', status: 'doing', areas: ['mobile'] },
   { id: 'consolePrices', status: 'doing', areas: ['game', 'playlists'] },
   { id: 'filterTimesScores', status: 'doing', areas: ['library', 'critic'] },
@@ -45,6 +43,20 @@ export const roadmap: RoadmapEntry[] = [
   { id: 'notifications', status: 'idea', areas: ['account', 'import'] },
   { id: 'friends', status: 'idea', areas: ['account', 'library'] },
   { id: 'publicProfile', status: 'idea', areas: ['account', 'library'] },
+  {
+    id: 'wrapped',
+    status: 'done',
+    areas: ['library'],
+    month: '2026-12',
+    points: 3,
+  },
+  {
+    id: 'playtime',
+    status: 'done',
+    areas: ['game'],
+    month: '2026-12',
+    points: 2,
+  },
   {
     id: 'igdbCredits',
     status: 'done',
