@@ -185,29 +185,29 @@ function CoverSide({ covers }: { covers: string[] }) {
 }
 
 /**
- * Lo sfondo della piattaforma: copertine grandi aperte a ventaglio da un perno
- * sotto lo schermo, sfumate verso il testo.
+ * Lo sfondo della piattaforma: copertine alte quanto lo schermo, aperte a
+ * ventaglio da un perno in basso al centro.
  */
 function CoverFan({ covers }: { covers: string[] }) {
   if (covers.length === 0) return null;
-  const fan = Array.from({ length: 7 }, (_, i) => covers[i % covers.length]!);
+  const fan = Array.from({ length: 9 }, (_, i) => covers[i % covers.length]!);
   const middle = (fan.length - 1) / 2;
   return (
     <div
       aria-hidden
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
-      <div className="absolute right-[-12%] bottom-[-30%] h-full w-[70%] opacity-30 blur-[1px] md:right-[-4%] md:bottom-[-22%] md:w-[55%] md:opacity-45">
+      <div className="absolute inset-0 opacity-30 blur-[2px]">
         {fan.map((cover, i) => (
           <img
             key={i}
             src={igdbCoverUrl(cover, 'cover_big', false)}
             alt=""
-            className="absolute bottom-0 left-1/2 -ml-[140px] aspect-[3/4] w-[280px] origin-[50%_160%] rounded-2xl object-cover shadow-2xl motion-safe:animate-[wrapped-in_600ms_ease-out_both] md:-ml-[170px] md:w-[340px]"
+            className="absolute bottom-[-25vh] left-1/2 -ml-[40vh] aspect-[3/4] w-[80vh] origin-bottom rounded-3xl object-cover shadow-2xl motion-safe:animate-[wrapped-in_600ms_ease-out_both]"
             style={{
-              rotate: `${(i - middle) * 14}deg`,
+              rotate: `${(i - middle) * 16}deg`,
               zIndex: fan.length - Math.abs(Math.round(i - middle)),
-              animationDelay: `${100 + i * 70}ms`,
+              animationDelay: `${i * 60}ms`,
             }}
           />
         ))}
@@ -215,7 +215,7 @@ function CoverFan({ covers }: { covers: string[] }) {
       <div
         className="absolute inset-0"
         style={{
-          background: `linear-gradient(to right, ${brandColors.navy} 30%, ${brandColors.navy}99 60%, ${brandColors.navy}33 100%)`,
+          background: `radial-gradient(ellipse at 30% 50%, ${brandColors.navy}e6 0%, ${brandColors.navy}b3 45%, ${brandColors.navy}66 100%)`,
         }}
       />
     </div>
