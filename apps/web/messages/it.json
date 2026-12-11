@@ -2272,13 +2272,12 @@
     "intro": {
       "title": "Il tuo {year}",
       "sharedTitle": "Il {year} di {name}",
-      "playedBefore": "Hai giocato a",
+      "playedBefore": "{who, select, shared {Ha giocato a} other {Hai giocato a}}",
       "playedAfter": "{count, plural, one {gioco} other {giochi}}",
-      "added": "e hai aggiunto <strong>{count, plural, one {# gioco} other {# giochi}}</strong> alla tua pila"
+      "added": "{who, select, shared {e ha aggiunto} other {e hai aggiunto}} <strong>{count, plural, one {# gioco} other {# giochi}}</strong> {who, select, shared {alla sua pila} other {alla tua pila}}"
     },
-    "touchedNote": "Il 2026 conta i giochi con l'ultima partita quest'anno, con tutte le loro ore: lo storico giorno per giorno parte a dicembre.",
     "hours": {
-      "title": "Le tue ore",
+      "title": "{who, select, shared {Le sue ore} other {Le tue ore}}",
       "unit": "{count, plural, one {ora di gioco} other {ore di gioco}}",
       "games": "su {count, plural, one {# gioco} other {# giochi}}"
     },
@@ -2287,15 +2286,14 @@
       "hours": "{count, plural, one {# ora} other {# ore}}"
     },
     "platform": {
-      "title": "La tua piattaforma",
-      "share": "{hours} ore, il {share}% del tuo tempo",
+      "title": "{who, select, shared {La sua piattaforma} other {La tua piattaforma}}",
+      "share": "{hours} ore, il {share}% {who, select, shared {del suo tempo} other {del tuo tempo}}",
       "hours": "{count, plural, one {# ora} other {# ore}}"
     },
     "added": {
       "title": "Aggiunti quest'anno",
       "unit": "{count, plural, one {gioco} other {giochi}}",
-      "unitLong": "{count, plural, one {# gioco aggiunto} other {# giochi aggiunti}}",
-      "note": "Contano i giochi con una data d'acquisto o aggiunti a mano: un import senza date non dice quando li hai presi."
+      "unitLong": "{count, plural, one {# gioco aggiunto} other {# giochi aggiunti}}"
     },
     "pile": {
       "title": "La pila",
@@ -2304,14 +2302,13 @@
       "dropped": "abbandonati",
       "grew": "È cresciuta di {count, plural, one {# gioco} other {# giochi}}",
       "shrank": "È calata di {count, plural, one {# gioco} other {# giochi}}",
-      "even": "È rimasta uguale",
-      "since": "Finiti e abbandonati contano dal {date, date, long}, quando PileCue ha cominciato a ricordarli."
+      "even": "È rimasta uguale"
     },
     "genres": {
-      "title": "I tuoi generi"
+      "title": "{who, select, shared {I suoi generi} other {I tuoi generi}}"
     },
     "summary": {
-      "subtitle": "Il tuo anno in PileCue, tutto insieme",
+      "subtitle": "{who, select, shared {Il suo anno in PileCue} other {Il tuo anno in PileCue}}",
       "restart": "Rivedi",
       "share": "Condividi",
       "hours": "ore",

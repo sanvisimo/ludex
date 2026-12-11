@@ -6,7 +6,7 @@ import { useTranslations } from 'use-intl';
 
 import { igdbCoverUrl, igdbImageUrl } from '@/lib/igdb-image';
 
-import { SlideTitle } from './slides';
+import { SlideTitle, whoOf } from './slides';
 import { GenreIcon, PlatformIcon } from './icons';
 import { WrappedShareForm } from './share-form';
 
@@ -88,7 +88,9 @@ export function SummarySlide({
                   })
                 : t('intro.title', { year: wrapped.year })}
             </SlideTitle>
-            <p className="text-white/70">{t('summary.subtitle')}</p>
+            <p className="text-white/70">
+              {t('summary.subtitle', { who: whoOf(wrapped) })}
+            </p>
           </div>
           <div className="flex gap-2">
             <button
@@ -136,7 +138,7 @@ export function SummarySlide({
 
         <div className="grid gap-4 md:grid-cols-2">
           {wrapped.topGames.length > 0 && (
-            <Card title={t('top.title')}>
+            <Card title={t('top.title', { who: whoOf(wrapped) })}>
               <ol className="flex flex-col gap-2">
                 {wrapped.topGames.map((game, i) => (
                   <li key={game.id} className="flex items-center gap-3">
@@ -161,7 +163,7 @@ export function SummarySlide({
           )}
 
           {wrapped.platforms.length > 0 && (
-            <Card title={t('platform.title')}>
+            <Card title={t('platform.title', { who: whoOf(wrapped) })}>
               <ul className="flex flex-col gap-3">
                 {wrapped.platforms.map((row, i) => (
                   <li key={row.slug} className="flex flex-col gap-1">
@@ -195,7 +197,7 @@ export function SummarySlide({
           )}
 
           {wrapped.added.count > 0 && (
-            <Card title={t('added.title')}>
+            <Card title={t('added.title', { who: whoOf(wrapped) })}>
               <div className="flex flex-wrap gap-2">
                 {wrapped.added.games
                   .slice(0, 8)
@@ -217,7 +219,7 @@ export function SummarySlide({
             </Card>
           )}
 
-          <Card title={t('pile.title')}>
+          <Card title={t('pile.title', { who: whoOf(wrapped) })}>
             <div className="grid grid-cols-3 gap-2">
               {[
                 [wrapped.pile.added, t('pile.in')],
@@ -242,7 +244,7 @@ export function SummarySlide({
           </Card>
 
           {wrapped.genres.length > 0 && (
-            <Card title={t('genres.title')} wide>
+            <Card title={t('genres.title', { who: whoOf(wrapped) })} wide>
               <div className="flex flex-wrap gap-2">
                 {wrapped.genres.map((row, i) => (
                   <span
@@ -266,9 +268,6 @@ export function SummarySlide({
             </Card>
           )}
         </div>
-        {wrapped.basis === 'touched' && (
-          <p className="text-sm text-white/60">{t('touchedNote')}</p>
-        )}
       </div>
 
       {shareToken !== undefined && (

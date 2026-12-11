@@ -8,6 +8,9 @@ import { useCountUp } from '@/lib/use-count-up';
 import { CasePile } from './case-pile';
 import { GenreIcon, PlatformIcon } from './icons';
 
+/** Il Wrapped condiviso porta il nome: lì i testi parlano di chi l'ha fatto. */
+export const whoOf = (wrapped: Wrapped) => (wrapped.name ? 'shared' : 'own');
+
 /** Copertine inclinate, sfocate e scurite dietro una schermata. */
 export function CoverWall({
   covers,
@@ -104,7 +107,7 @@ export function IntroSlide({ wrapped }: { wrapped: Wrapped }) {
           </SlideTitle>
           <div className="flex flex-col gap-1">
             <p className="text-xl font-semibold text-white/85 md:text-2xl">
-              {t('playedBefore')}
+              {t('playedBefore', { who: whoOf(wrapped) })}
             </p>
             <p
               className="text-8xl leading-none font-black tabular-nums md:text-[10rem]"
@@ -119,6 +122,7 @@ export function IntroSlide({ wrapped }: { wrapped: Wrapped }) {
           {wrapped.added.count > 0 && (
             <p className="text-lg text-white/75">
               {t.rich('added', {
+                who: whoOf(wrapped),
                 count: wrapped.added.count,
                 strong: (chunks) => (
                   <strong style={{ color: brandColors.violetEdge }}>
@@ -200,13 +204,6 @@ function Centered({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** La nota per gli anni senza storico datato, sotto le schermate delle ore. */
-function BasisNote({ wrapped }: { wrapped: Wrapped }) {
-  const t = useTranslations('wrapped');
-  if (wrapped.basis !== 'touched') return null;
-  return <p className="max-w-xl text-sm text-white/60">{t('touchedNote')}</p>;
-}
-
 export function HoursSlide({ wrapped }: { wrapped: Wrapped }) {
   const t = useTranslations('wrapped.hours');
   const hours = useCountUp(hoursOf(wrapped.minutes));
@@ -215,7 +212,7 @@ export function HoursSlide({ wrapped }: { wrapped: Wrapped }) {
       <Glow color={brandColors.violet} />
       <CoverSide covers={wrapped.covers} />
       <Centered>
-        <SlideTitle>{t('title')}</SlideTitle>
+        <SlideTitle>{t('title', { who: whoOf(wrapped) })}</SlideTitle>
         <div className="flex flex-col gap-2">
           <p
             className="text-8xl leading-none font-black tabular-nums md:text-[11rem]"
@@ -230,7 +227,6 @@ export function HoursSlide({ wrapped }: { wrapped: Wrapped }) {
             {t('games', { count: wrapped.playedGames })}
           </p>
         </div>
-        <BasisNote wrapped={wrapped} />
       </Centered>
     </div>
   );
@@ -259,7 +255,7 @@ export function TopGamesSlide({ wrapped }: { wrapped: Wrapped }) {
         </div>
       )}
       <Centered>
-        <SlideTitle>{t('title')}</SlideTitle>
+        <SlideTitle>{t('title', { who: whoOf(wrapped) })}</SlideTitle>
         <div className="grid gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-center">
           <div className="flex items-end gap-5">
             {first.coverImageId && (
@@ -315,7 +311,6 @@ export function TopGamesSlide({ wrapped }: { wrapped: Wrapped }) {
             </ol>
           )}
         </div>
-        <BasisNote wrapped={wrapped} />
       </Centered>
     </div>
   );
@@ -382,7 +377,7 @@ export function PlatformSlide({ wrapped }: { wrapped: Wrapped }) {
         />
       </Watermark>
       <Centered>
-        <SlideTitle>{t('title')}</SlideTitle>
+        <SlideTitle>{t('title', { who: whoOf(wrapped) })}</SlideTitle>
         <div className="flex flex-col gap-2">
           <p
             className="text-4xl leading-tight font-black md:text-6xl"
@@ -391,7 +386,11 @@ export function PlatformSlide({ wrapped }: { wrapped: Wrapped }) {
             {first.name}
           </p>
           <p className="text-xl text-white/80">
-            {t('share', { hours: hoursOf(first.minutes), share })}
+            {t('share', {
+              hours: hoursOf(first.minutes),
+              share,
+              who: whoOf(wrapped),
+            })}
           </p>
         </div>
         {wrapped.platforms.length > 1 && (
@@ -428,7 +427,7 @@ export function AddedSlide({ wrapped }: { wrapped: Wrapped }) {
     <div className="relative h-full">
       <CoverWall covers={covers} tint={brandColors.violet} />
       <Centered>
-        <SlideTitle>{t('title')}</SlideTitle>
+        <SlideTitle>{t('title', { who: whoOf(wrapped) })}</SlideTitle>
         <p
           className="text-7xl leading-none font-black tabular-nums md:text-9xl"
           style={{ color: brandColors.violetEdge }}
@@ -465,7 +464,6 @@ export function AddedSlide({ wrapped }: { wrapped: Wrapped }) {
             </div>
           )}
         </div>
-        <p className="text-sm text-white/60">{t('note')}</p>
       </Centered>
     </div>
   );
@@ -504,7 +502,7 @@ export function PileSlide({ wrapped }: { wrapped: Wrapped }) {
         <CasePile covers={pileCovers} />
       </div>
       <Centered>
-        <SlideTitle>{t('title')}</SlideTitle>
+        <SlideTitle>{t('title', { who: whoOf(wrapped) })}</SlideTitle>
         <div className="grid grid-cols-3 gap-4 md:max-w-xl">
           {stats.map((stat, i) => (
             <div
@@ -529,11 +527,6 @@ export function PileSlide({ wrapped }: { wrapped: Wrapped }) {
               ? t('shrank', { count: -growth })
               : t('even')}
         </p>
-        {wrapped.pileSince && (
-          <p className="text-sm text-white/60">
-            {t('since', { date: new Date(`${wrapped.pileSince}T12:00`) })}
-          </p>
-        )}
       </Centered>
     </div>
   );
@@ -559,7 +552,7 @@ export function GenresSlide({ wrapped }: { wrapped: Wrapped }) {
         />
       </Watermark>
       <Centered>
-        <SlideTitle>{t('title')}</SlideTitle>
+        <SlideTitle>{t('title', { who: whoOf(wrapped) })}</SlideTitle>
         <Bars
           rows={wrapped.genres.map((row, i) => ({
             key: row.id,
