@@ -133,6 +133,9 @@ l'11/12/2026).
      vincolo diventa «minuti o partite diversi da zero»;
      `backlog.last_played_at`, scritta solo dall'utente.
    - La fascia della pagina del gioco e le card del backlog restano come sono.
+     **Fatto l'11/12/2026**, approvato dall'utente dopo averlo visto: migration
+     0075, `correctPlayTotals`, i totali in `entryQuery`. I tre campi stanno su
+     una riga da `md`, e il modulo ha 12 px dalla barra di scorrimento.
 6. **Il Wrapped**: wireframe, approvazione, poi API e pagina. Da chiudere entro
    fine dicembre.
 
