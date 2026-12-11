@@ -93,10 +93,7 @@ export function IntroSlide({ wrapped }: { wrapped: Wrapped }) {
             </p>
           )}
         </div>
-        <CasePile
-          count={Math.max(3, Math.min(7, wrapped.playedGames))}
-          width={190}
-        />
+        <CasePile covers={wrapped.covers} />
       </div>
     </div>
   );

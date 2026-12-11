@@ -30,71 +30,35 @@ const c =
 const u =
   'M6 50H26Q32 50 32 56V124H62V56Q62 50 68 50H88Q94 50 94 56V138Q94 144 88 144H82V150Q82 156 76 156H18Q12 156 12 150V144H6Q0 144 0 138V56Q0 50 6 50Z';
 
-/** Le facce di una custodia, nello stesso piano isometrico per ogni asset. */
-function slab(
-  transform: string,
-  [top, side, edge]: readonly [string, string, string],
-): BrandShape[] {
-  return [
-    { d: 'M2 28L32 40V60L5 50Q0 48 0 43V31Z', fill: side, transform },
-    {
-      d: 'M32 40L120 12V33Q120 37 115 39L36 64Q32 65 32 60Z',
-      fill: side,
-      transform,
-    },
-    {
-      d: 'M5 23L86 0Q90-1 95 1L116 9Q122 12 116 15L37 41Q32 43 27 41L4 32Q-2 29 5 23Z',
-      fill: top,
-      transform,
-    },
-    {
-      d: 'M5 24L28 33Q32 35 37 33L116 9L119 11Q121 13 116 15L37 41Q32 43 27 41L4 32Q0 30 2 28Z',
-      fill: edge,
-      transform: `${transform} translate(0 -1) scale(1 .97)`,
-    },
-  ];
-}
-
-const violetShades = [
-  brandColors.violet,
-  brandColors.violetSide,
-  brandColors.violetEdge,
-] as const;
-const aquaShades = [
-  brandColors.aqua,
-  brandColors.aquaSide,
-  brandColors.aquaEdge,
-] as const;
-
-/** Tre custodie impilate, due viola e una acqua in cima. */
+/** Tre faccette di una custodia, nello stesso piano isometrico per ogni asset. */
 function stack(x: number, y: number, scale = 1): BrandShape[] {
-  return (
-    [
-      [50, violetShades],
-      [25, violetShades],
-      [0, aquaShades],
-    ] as const
-  ).flatMap(([dy, shades]) =>
-    slab(`translate(${x} ${y}) scale(${scale}) translate(0 ${dy})`, shades),
-  );
-}
-
-/**
- * Una custodia sola, per chi disegna la pila in grande (il Wrapped). Non sono
- * i tracciati del logo: lì il coperchio sporge dai fianchi di qualche unità e lo
- * spigolo davanti è più basso, invisibile a 30 px e uno stacco evidente a 200.
- * Qui le tre facce hanno gli stessi vertici; gli angoli li arrotonda chi
- * disegna, con un contorno dello stesso colore.
- */
-export const caseBox = { width: 120, height: 60 };
-export function caseShapes(color: 'violet' | 'aqua'): BrandShape[] {
-  const [top, side, edge] = color === 'aqua' ? aquaShades : violetShades;
-  return [
-    { d: 'M0 28L32 40V60L0 48Z', fill: side },
-    { d: 'M32 40L120 12V32L32 60Z', fill: side },
-    { d: 'M0 28L88 0L120 12L32 40Z', fill: top },
-    { d: 'M0 28L32 40L120 12L120 14.5L32 42.5L0 30.5Z', fill: edge },
-  ];
+  const shapes: BrandShape[] = [];
+  for (const [dy, top, side, edge] of [
+    [50, brandColors.violet, brandColors.violetSide, brandColors.violetEdge],
+    [25, brandColors.violet, brandColors.violetSide, brandColors.violetEdge],
+    [0, brandColors.aqua, brandColors.aquaSide, brandColors.aquaEdge],
+  ] as const) {
+    const transform = `translate(${x} ${y}) scale(${scale}) translate(0 ${dy})`;
+    shapes.push(
+      { d: 'M2 28L32 40V60L5 50Q0 48 0 43V31Z', fill: side, transform },
+      {
+        d: 'M32 40L120 12V33Q120 37 115 39L36 64Q32 65 32 60Z',
+        fill: side,
+        transform,
+      },
+      {
+        d: 'M5 23L86 0Q90-1 95 1L116 9Q122 12 116 15L37 41Q32 43 27 41L4 32Q-2 29 5 23Z',
+        fill: top,
+        transform,
+      },
+      {
+        d: 'M5 24L28 33Q32 35 37 33L116 9L119 11Q121 13 116 15L37 41Q32 43 27 41L4 32Q0 30 2 28Z',
+        fill: edge,
+        transform: `${transform} translate(0 -1) scale(1 .97)`,
+      },
+    );
+  }
+  return shapes;
 }
 
 export const wordmarkShapes: BrandShape[] = [

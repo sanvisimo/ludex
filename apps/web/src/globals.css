@@ -115,16 +115,17 @@
   line-height: 1.25rem;
 }
 
-/* Il Wrapped: l'entrata di una schermata, le custodie che cadono. */
+/* Il Wrapped: l'entrata di una schermata, le custodie che cadono sulla pila.
+   `translate` e non `transform`, che sulle custodie porta già la loro posizione. */
 @keyframes wrapped-in {
   from {
     opacity: 0;
     transform: translateY(24px);
   }
 }
-@keyframes wrapped-drop {
+@keyframes wrapped-fall {
   from {
     opacity: 0;
-    transform: translateY(-60px);
+    translate: 0 0 220px;
   }
 }
