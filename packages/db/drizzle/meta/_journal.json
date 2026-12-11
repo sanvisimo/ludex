@@ -512,6 +512,20 @@
       "when": 1796977870745,
       "tag": "0072_storico-tempi-di-gioco-totali",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1796979017809,
+      "tag": "0073_storico-stati",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1796979018543,
+      "tag": "0074_storico-stati-trigger",
+      "breakpoints": true
     }
   ]
 }

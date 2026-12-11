@@ -52,8 +52,9 @@ minuti, origine `store` o `manual`.
 - Le ore di un gioco sono la somma delle sue righe. Chi gioca su disco, o su
   un negozio che non tiene il conto, può ricostruire a mano anche il 2026.
 
-**`backlog_status_changes`**: utente, gioco, stato di prima, stato nuovo,
-quando. Lo scrivono la modifica dello stato e l'import. Serve a «finiti
+**`backlog_status_changes`**: riga di `backlog`, stato di prima, stato nuovo,
+quando. La scrive un trigger in Postgres (deciso dall'utente l'11/12/2026): lo
+stato lo scrivono sette punti, non due. Serve a «finiti
 quest'anno» e al bilancio della pila.
 
 Le due tabelle sono dell'utente come `backlog`, quindi:
@@ -95,6 +96,9 @@ l'11/12/2026).
    avanti: un'ultima partita ferma le metterebbe prima dell'import di prima.
 2. **Storico degli stati**: schema, migration e scrittura di
    `backlog_status_changes`. Test sulle due strade di scrittura.
+   **Fatto l'11/12/2026**: migration 0073 (tabella) e 0074 (trigger
+   `AFTER INSERT` e `AFTER UPDATE OF status`). Le righe che c'erano non hanno
+   storico: il bilancio della pila conta dall'11/12/2026.
 3. **Esportazione, cancellazione e fusione** con le due tabelle nuove, coi
    loro test.
 4. **Rilascio di 1–3**, da solo: ogni import senza foto è un dato perso.
