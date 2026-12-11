@@ -110,7 +110,9 @@ l'11/12/2026).
    Le righe a mano restano tutte. Le copie spostate da un admin passano da
    `ensureOwnerships` con `recordPlaytime: false`, per non ripartire da un
    totale nuovo.
-4. **Rilascio di 1–3**, da solo: ogni import senza foto è un dato perso.
+4. ~~**Rilascio di 1–3**, da solo~~: **spostato alla fine** l'11/12/2026,
+   deciso dall'utente. Una PR sola per tutto il lotto; lo storico in
+   produzione parte da quel rilascio.
 5. **Le righe a mano** sulla pagina del gioco: wireframe in Excalidraw,
    approvazione, poi API e schermata.
 6. **Il Wrapped**: wireframe, approvazione, poi API e pagina. Da chiudere entro
