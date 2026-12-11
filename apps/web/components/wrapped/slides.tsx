@@ -15,9 +15,12 @@ export const whoOf = (wrapped: Wrapped) => (wrapped.name ? 'shared' : 'own');
 export function CoverWall({
   covers,
   tint = brandColors.navy,
+  bright = false,
 }: {
   covers: string[];
   tint?: string;
+  /** Più visibile, per un riquadro piccolo come il banner. */
+  bright?: boolean;
 }) {
   if (covers.length === 0) return null;
   const tiles = Array.from(
@@ -29,7 +32,9 @@ export function CoverWall({
       aria-hidden
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
-      <div className="absolute -inset-1/4 grid -rotate-12 grid-cols-8 gap-3 opacity-25 blur-[2px]">
+      <div
+        className={`absolute -inset-1/4 grid -rotate-12 grid-cols-8 gap-3 ${bright ? 'opacity-70' : 'opacity-25 blur-[2px]'}`}
+      >
         {tiles.map((id, i) => (
           <img
             key={i}
@@ -42,7 +47,9 @@ export function CoverWall({
       <div
         className="absolute inset-0"
         style={{
-          background: `radial-gradient(ellipse at 30% 50%, ${brandColors.navy}e6 0%, ${brandColors.navy}b3 45%, ${tint}66 100%)`,
+          background: bright
+            ? `linear-gradient(90deg, ${brandColors.navy}f2 0%, ${brandColors.navy}cc 35%, ${tint}66 70%, ${tint}26 100%)`
+            : `radial-gradient(ellipse at 30% 50%, ${brandColors.navy}e6 0%, ${brandColors.navy}b3 45%, ${tint}66 100%)`,
         }}
       />
     </div>

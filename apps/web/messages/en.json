@@ -42,8 +42,7 @@
     "goToBacklog": "Backlog",
     "subtitle": "Explore the catalogue and discover your next adventure.",
     "error": "I can't load the catalogue.",
-    "empty": "No games yet. The catalogue fills up as games get added.",
-    "wrapped": "Your {year}"
+    "empty": "No games yet. The catalogue fills up as games get added."
   },
   "home": {
     "newest": "Newest",
@@ -2338,6 +2337,11 @@
       "description": "The link is wrong, or whoever made it stopped sharing it."
     },
     "progress": "Screens",
-    "goTo": "Screen {n} of {total}"
+    "goTo": "Screen {n} of {total}",
+    "banner": {
+      "title": "Your {year} in PileCue is ready",
+      "subtitle": "Your hours, most played, platform and your pile",
+      "open": "Watch it"
+    }
   }
 }

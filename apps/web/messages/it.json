@@ -42,8 +42,7 @@
     "goToBacklog": "Backlog",
     "subtitle": "Esplora il catalogo e trova la tua prossima avventura.",
     "error": "Non riesco a caricare il catalogo.",
-    "empty": "Ancora nessun gioco. Il catalogo si riempie man mano che vengono aggiunti.",
-    "wrapped": "Il tuo {year}"
+    "empty": "Ancora nessun gioco. Il catalogo si riempie man mano che vengono aggiunti."
   },
   "home": {
     "newest": "Più recenti",
@@ -2337,6 +2336,11 @@
       "description": "Il link è sbagliato, oppure chi l'ha creato ha smesso di condividerlo."
     },
     "progress": "Schermate",
-    "goTo": "Schermata {n} di {total}"
+    "goTo": "Schermata {n} di {total}",
+    "banner": {
+      "title": "Il tuo {year} in PileCue è pronto",
+      "subtitle": "Le ore, i più giocati, la piattaforma e la tua pila",
+      "open": "Guardalo"
+    }
   }
 }
