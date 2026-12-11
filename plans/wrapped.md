@@ -145,11 +145,37 @@ all'apertura, quindi fino al 31/12 il link si aggiorna da solo.
      0075, `correctPlayTotals`, i totali in `entryQuery`. I tre campi stanno su
      una riga da `md`, e il modulo ha 12 px dalla barra di scorrimento.
 6. **Il Wrapped**: wireframe, approvazione, poi API e pagina. Da chiudere entro
-   fine dicembre. Wireframe in
-   [wrapped-pagina.excalidraw](wrapped-pagina.excalidraw): una fascia coi
-   numeri (ore, giochi giocati, aggiunti), poi le schede in griglia da due su
-   desktop e in colonna sul telefono; il dialogo «Condividi» e la pagina
-   pubblica.
+   fine dicembre. **Una sequenza di schermate**, come i riepiloghi di Spotify,
+   Instagram e PlayStation (cambiato l'11/12/2026: la prima proposta, una
+   pagina sola con tutto subito, resta come ultima schermata). Wireframe in
+   [wrapped-sequenza.excalidraw](wrapped-sequenza.excalidraw), e il riepilogo
+   finale in [wrapped-pagina.excalidraw](wrapped-pagina.excalidraw).
+   - Le schermate: apertura (giochi giocati e aggiunti), le ore, i più
+     giocati, la piattaforma, gli aggiunti, la pila, i generi, il riepilogo
+     con «Condividi» e «Rivedi». Una schermata senza dati non compare.
+   - Si va avanti con la rotella del mouse (o il trackpad), il clic o tap a
+     destra (indietro a sinistra), le frecce della tastiera e lo swipe. Un
+     gesto della rotella vale una schermata, non uno scorrimento: si sommano
+     gli spostamenti fino a una soglia, poi si blocca per il tempo del
+     passaggio. Sul riepilogo la rotella torna a scorrere la pagina. Una barra
+     a segmenti in alto dice dove si è; niente avanzamento automatico; «Salta
+     al riepilogo» sempre visibile.
+   - Desktop a tutta finestra, telefono a schermo intero col contenuto in
+     colonna.
+   - **L'aspetto è quello di PileCue** (`brandColors` in
+     `packages/ui/src/brand-artwork.ts`), scuro in entrambi i temi come un
+     riepilogo vero: fondo navy, numeri grandi in aqua, titoli bianchi, il
+     violetto per le barre e i fondi alternati delle schermate. Il motivo è
+     la pila di custodie isometriche del marchio: nell'apertura si alza coi
+     giochi dell'anno, nella pila cresce o cala col bilancio. Le immagini
+     sono dei giochi: copertine, e l'artwork IGDB (`artworkImageIds`, o uno
+     screenshot) a tutta schermata e scurito dietro il gioco più giocato. I
+     numeri contano fino al valore e le copertine entrano in sequenza, tranne
+     con `prefers-reduced-motion`.
+   - La prima schermata si fa per prima e si mostra con gli screenshot: si
+     corregge la direzione lì, poi le altre.
+   - Il link condiviso apre la stessa sequenza, con «Il 2026 di _nome_» in
+     apertura e senza «Condividi».
 
 ## Verifiche
 
