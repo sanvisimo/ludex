@@ -42,7 +42,8 @@
     "goToBacklog": "Backlog",
     "subtitle": "Esplora il catalogo e trova la tua prossima avventura.",
     "error": "Non riesco a caricare il catalogo.",
-    "empty": "Ancora nessun gioco. Il catalogo si riempie man mano che vengono aggiunti."
+    "empty": "Ancora nessun gioco. Il catalogo si riempie man mano che vengono aggiunti.",
+    "wrapped": "Il tuo {year}"
   },
   "home": {
     "newest": "Più recenti",
@@ -2274,6 +2275,66 @@
       "playedBefore": "Hai giocato a",
       "playedAfter": "{count, plural, one {gioco} other {giochi}}",
       "added": "e hai aggiunto <strong>{count, plural, one {# gioco} other {# giochi}}</strong> alla tua pila"
+    },
+    "touchedNote": "Il 2026 conta i giochi con l'ultima partita quest'anno, con tutte le loro ore: lo storico giorno per giorno parte a dicembre.",
+    "hours": {
+      "title": "Le tue ore",
+      "unit": "{count, plural, one {ora di gioco} other {ore di gioco}}",
+      "games": "su {count, plural, one {# gioco} other {# giochi}}"
+    },
+    "top": {
+      "title": "I più giocati",
+      "hours": "{count, plural, one {# ora} other {# ore}}"
+    },
+    "platform": {
+      "title": "La tua piattaforma",
+      "share": "{hours} ore, il {share}% del tuo tempo",
+      "hours": "{count, plural, one {# ora} other {# ore}}"
+    },
+    "added": {
+      "title": "Aggiunti quest'anno",
+      "unit": "{count, plural, one {gioco} other {giochi}}",
+      "unitLong": "{count, plural, one {# gioco aggiunto} other {# giochi aggiunti}}",
+      "note": "Contano i giochi con una data d'acquisto o aggiunti a mano: un import senza date non dice quando li hai presi."
+    },
+    "pile": {
+      "title": "La pila",
+      "in": "entrati",
+      "finished": "finiti",
+      "dropped": "abbandonati",
+      "grew": "È cresciuta di {count, plural, one {# gioco} other {# giochi}}",
+      "shrank": "È calata di {count, plural, one {# gioco} other {# giochi}}",
+      "even": "È rimasta uguale",
+      "since": "Finiti e abbandonati contano dal {date, date, long}, quando PileCue ha cominciato a ricordarli."
+    },
+    "genres": {
+      "title": "I tuoi generi"
+    },
+    "summary": {
+      "subtitle": "Il tuo anno in PileCue, tutto insieme",
+      "restart": "Rivedi",
+      "share": "Condividi",
+      "hours": "ore",
+      "played": "giochi giocati",
+      "added": "aggiunti"
+    },
+    "shareDialog": {
+      "title": "Condividi il tuo {year}",
+      "description": "Chi ha il link vede queste schermate e il nome del tuo account. Non vede la tua email né il resto della libreria.",
+      "linkLabel": "Link",
+      "copy": "Copia",
+      "copied": "Link copiato",
+      "copyFailed": "Non riesco a copiarlo: selezionalo e copialo a mano",
+      "stopHint": "I numeri si aggiornano da soli. Smettere di condividere rende il link inutilizzabile.",
+      "close": "Chiudi",
+      "create": "Crea il link",
+      "stop": "Smetti di condividere",
+      "stopped": "Non è più condiviso",
+      "failed": "Non è andata: riprova"
+    },
+    "sharedMissing": {
+      "title": "Questo riepilogo non è condiviso",
+      "description": "Il link è sbagliato, oppure chi l'ha creato ha smesso di condividerlo."
     }
   }
 }

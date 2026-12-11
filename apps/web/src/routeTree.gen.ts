@@ -46,6 +46,7 @@ import { Route as AppPrivateWishlistIndexRouteImport } from './routes/_app._priv
 import { Route as AppPrivateWishlistIdRouteImport } from './routes/_app._private.wishlist.$id'
 import { Route as AppPrivateWrappedYearRouteImport } from './routes/_app._private.wrapped.$year'
 import { Route as AppAdminGamesSlugRouteImport } from './routes/_app.admin.games.$slug'
+import { Route as AppSharedWrappedTokenRouteImport } from './routes/_app.shared.wrapped.$token'
 import { Route as AppPrivatePlaylistCuratedIdRouteImport } from './routes/_app._private.playlist.curated.$id'
 
 const AppRoute = AppRouteImport.update({
@@ -231,6 +232,11 @@ const AppAdminGamesSlugRoute = AppAdminGamesSlugRouteImport.update({
   path: '/games/$slug',
   getParentRoute: () => AppAdminRoute,
 } as any)
+const AppSharedWrappedTokenRoute = AppSharedWrappedTokenRouteImport.update({
+  id: '/shared/wrapped/$token',
+  path: '/shared/wrapped/$token',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPrivatePlaylistCuratedIdRoute =
   AppPrivatePlaylistCuratedIdRouteImport.update({
     id: '/playlist/curated/$id',
@@ -271,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/wishlist/$id': typeof AppPrivateWishlistIdRoute
   '/wrapped/$year': typeof AppPrivateWrappedYearRoute
   '/admin/games/$slug': typeof AppAdminGamesSlugRoute
+  '/shared/wrapped/$token': typeof AppSharedWrappedTokenRoute
   '/playlist/': typeof AppPrivatePlaylistIndexRoute
   '/wishlist/': typeof AppPrivateWishlistIndexRoute
   '/playlist/curated/$id': typeof AppPrivatePlaylistCuratedIdRoute
@@ -306,6 +313,7 @@ export interface FileRoutesByTo {
   '/wishlist/$id': typeof AppPrivateWishlistIdRoute
   '/wrapped/$year': typeof AppPrivateWrappedYearRoute
   '/admin/games/$slug': typeof AppAdminGamesSlugRoute
+  '/shared/wrapped/$token': typeof AppSharedWrappedTokenRoute
   '/playlist': typeof AppPrivatePlaylistIndexRoute
   '/wishlist': typeof AppPrivateWishlistIndexRoute
   '/playlist/curated/$id': typeof AppPrivatePlaylistCuratedIdRoute
@@ -347,6 +355,7 @@ export interface FileRoutesById {
   '/_app/_private/wishlist/$id': typeof AppPrivateWishlistIdRoute
   '/_app/_private/wrapped/$year': typeof AppPrivateWrappedYearRoute
   '/_app/admin/games/$slug': typeof AppAdminGamesSlugRoute
+  '/_app/shared/wrapped/$token': typeof AppSharedWrappedTokenRoute
   '/_app/_private/playlist/': typeof AppPrivatePlaylistIndexRoute
   '/_app/_private/wishlist/': typeof AppPrivateWishlistIndexRoute
   '/_app/_private/playlist/curated/$id': typeof AppPrivatePlaylistCuratedIdRoute
@@ -386,6 +395,7 @@ export interface FileRouteTypes {
     | '/wishlist/$id'
     | '/wrapped/$year'
     | '/admin/games/$slug'
+    | '/shared/wrapped/$token'
     | '/playlist/'
     | '/wishlist/'
     | '/playlist/curated/$id'
@@ -421,6 +431,7 @@ export interface FileRouteTypes {
     | '/wishlist/$id'
     | '/wrapped/$year'
     | '/admin/games/$slug'
+    | '/shared/wrapped/$token'
     | '/playlist'
     | '/wishlist'
     | '/playlist/curated/$id'
@@ -461,6 +472,7 @@ export interface FileRouteTypes {
     | '/_app/_private/wishlist/$id'
     | '/_app/_private/wrapped/$year'
     | '/_app/admin/games/$slug'
+    | '/_app/shared/wrapped/$token'
     | '/_app/_private/playlist/'
     | '/_app/_private/wishlist/'
     | '/_app/_private/playlist/curated/$id'
@@ -732,6 +744,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminGamesSlugRouteImport
       parentRoute: typeof AppAdminRoute
     }
+    '/_app/shared/wrapped/$token': {
+      id: '/_app/shared/wrapped/$token'
+      path: '/shared/wrapped/$token'
+      fullPath: '/shared/wrapped/$token'
+      preLoaderRoute: typeof AppSharedWrappedTokenRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/_private/playlist/curated/$id': {
       id: '/_app/_private/playlist/curated/$id'
       path: '/playlist/curated/$id'
@@ -825,6 +844,7 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppGamesSlugRoute: typeof AppGamesSlugRoute
   AppSharedTokenRoute: typeof AppSharedTokenRoute
+  AppSharedWrappedTokenRoute: typeof AppSharedWrappedTokenRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -840,6 +860,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppGamesSlugRoute: AppGamesSlugRoute,
   AppSharedTokenRoute: AppSharedTokenRoute,
+  AppSharedWrappedTokenRoute: AppSharedWrappedTokenRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

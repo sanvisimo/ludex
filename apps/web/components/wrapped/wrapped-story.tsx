@@ -15,7 +15,10 @@ const WHEEL_THRESHOLD = 60;
 const WHEEL_LOCK_MS = 700;
 const SWIPE_MIN = 50;
 
-export type WrappedSlide = { id: string; node: ReactNode };
+export type WrappedSlide = {
+  id: string;
+  render: (controls: { restart: () => void }) => ReactNode;
+};
 
 /**
  * La sequenza del Wrapped a tutta finestra: una schermata alla volta, avanti
@@ -168,7 +171,7 @@ export function WrappedStory({ slides }: { slides: WrappedSlide[] }) {
           aria-live="polite"
           className="absolute inset-0 motion-safe:animate-[wrapped-in_450ms_ease-out_both]"
         >
-          {slides[index]!.node}
+          {slides[index]!.render({ restart: () => setIndex(0) })}
         </div>
       </div>
     </div>

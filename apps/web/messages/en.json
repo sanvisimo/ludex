@@ -42,7 +42,8 @@
     "goToBacklog": "Backlog",
     "subtitle": "Explore the catalogue and discover your next adventure.",
     "error": "I can't load the catalogue.",
-    "empty": "No games yet. The catalogue fills up as games get added."
+    "empty": "No games yet. The catalogue fills up as games get added.",
+    "wrapped": "Your {year}"
   },
   "home": {
     "newest": "Newest",
@@ -2275,6 +2276,66 @@
       "playedBefore": "You played",
       "playedAfter": "{count, plural, one {game} other {games}}",
       "added": "and added <strong>{count, plural, one {# game} other {# games}}</strong> to your pile"
+    },
+    "touchedNote": "2026 counts the games you last played this year, with all their hours: the day-by-day history starts in December.",
+    "hours": {
+      "title": "Your hours",
+      "unit": "{count, plural, one {hour played} other {hours played}}",
+      "games": "across {count, plural, one {# game} other {# games}}"
+    },
+    "top": {
+      "title": "Most played",
+      "hours": "{count, plural, one {# hour} other {# hours}}"
+    },
+    "platform": {
+      "title": "Your platform",
+      "share": "{hours} hours, {share}% of your time",
+      "hours": "{count, plural, one {# hour} other {# hours}}"
+    },
+    "added": {
+      "title": "Added this year",
+      "unit": "{count, plural, one {game} other {games}}",
+      "unitLong": "{count, plural, one {# game added} other {# games added}}",
+      "note": "Only games with a purchase date or added by hand count: an import without dates doesn't say when you got them."
+    },
+    "pile": {
+      "title": "The pile",
+      "in": "in",
+      "finished": "finished",
+      "dropped": "dropped",
+      "grew": "It grew by {count, plural, one {# game} other {# games}}",
+      "shrank": "It shrank by {count, plural, one {# game} other {# games}}",
+      "even": "It stayed the same",
+      "since": "Finished and dropped count from {date, date, long}, when PileCue started keeping track."
+    },
+    "genres": {
+      "title": "Your genres"
+    },
+    "summary": {
+      "subtitle": "Your year in PileCue, all together",
+      "restart": "Watch again",
+      "share": "Share",
+      "hours": "hours",
+      "played": "games played",
+      "added": "added"
+    },
+    "shareDialog": {
+      "title": "Share your {year}",
+      "description": "Anyone with the link sees these screens and your account name. They don't see your email or the rest of your library.",
+      "linkLabel": "Link",
+      "copy": "Copy",
+      "copied": "Link copied",
+      "copyFailed": "Couldn't copy it: select it and copy it by hand",
+      "stopHint": "The numbers update on their own. Stopping makes the link stop working.",
+      "close": "Close",
+      "create": "Create link",
+      "stop": "Stop sharing",
+      "stopped": "No longer shared",
+      "failed": "That didn't work. Try again."
+    },
+    "sharedMissing": {
+      "title": "This recap isn't shared",
+      "description": "The link is wrong, or whoever made it stopped sharing it."
     }
   }
 }
