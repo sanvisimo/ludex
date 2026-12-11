@@ -34,7 +34,9 @@ import { WishlistControl } from '@/components/wishlist-control';
 import { useApiErrorMessage } from '@/lib/api-error';
 import { validateRandomSearch } from '@/lib/backlog-filter';
 import { useSetEntryHidden } from '@/lib/hide-entry';
+import { igdbCoverUrl, igdbImageUrl } from '@/lib/igdb-image';
 import { api, client } from '@/lib/orpc';
+import { loadOnServer, pagePreviewMeta } from '@/src/link-preview-head';
 import { splitRelated } from '@/lib/related-games';
 import { ButtonLink } from '@/src/components/button-link';
 import { Page } from '@/src/components/page';
@@ -72,6 +74,32 @@ function isEnriching(game: GameDetail) {
 // (15c), se si arriva da lì: la pagina non lo legge, lo legge il dado.
 export const Route = createFileRoute('/_app/games/$slug')({
   validateSearch: validateRandomSearch,
+  loader: ({ params }) =>
+    loadOnServer(async () => {
+      const { game } = await client.games.bySlug({ slug: params.slug });
+      const artwork = game.artworkImageIds?.[0];
+      return {
+        name: game.name,
+        summary: game.summary,
+        image: artwork
+          ? igdbImageUrl(artwork, '1080p', false)
+          : game.coverImageId
+            ? igdbCoverUrl(game.coverImageId, 'cover_big', false)
+            : undefined,
+      };
+    }),
+  head: ({ loaderData, matches }) => ({
+    meta: pagePreviewMeta(matches, (t) =>
+      loaderData
+        ? {
+            title: loaderData.name,
+            description:
+              loaderData.summary ?? t('game', { name: loaderData.name }),
+            image: loaderData.image,
+          }
+        : null,
+    ),
+  }),
   component: GamePage,
 });
 

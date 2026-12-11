@@ -32,6 +32,7 @@ export type RoadmapEntry = {
  * facendo adesso, e una voce passa a «fatto» quando l'utente dice che è pronta.
  */
 export const roadmap: RoadmapEntry[] = [
+  { id: 'linkPreviews', status: 'doing', areas: ['playlists', 'game'] },
   { id: 'mobile', status: 'doing', areas: ['mobile'] },
   { id: 'consolePrices', status: 'doing', areas: ['game', 'playlists'] },
   { id: 'filterTimesScores', status: 'doing', areas: ['library', 'critic'] },

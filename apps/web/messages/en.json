@@ -1678,6 +1678,10 @@
         "p2": "Add a game by hand, with search on IGDB.",
         "p3": "Import your Steam library.",
         "p4": "Rating, notes, tags and copies of every game."
+      },
+      "linkPreviews": {
+        "title": "Link previews",
+        "text": "A PileCue link pasted into a chat shows a title, a description and an image: the game, playlist or Wrapped you're sharing."
       }
     }
   },
@@ -2343,5 +2347,11 @@
       "subtitle": "Your hours, most played, platform and your pile",
       "open": "Watch it"
     }
+  },
+  "preview": {
+    "wrappedTitle": "{name}'s {year} in PileCue",
+    "wrapped": "{games, plural, one {# game played} other {# games played}}, {hours, plural, one {# hour} other {# hours}}, {added} added.",
+    "playlist": "A playlist of {count, plural, one {# game} other {# games}} on PileCue.",
+    "game": "{name} on PileCue: how long it takes, critic scores and where to get it."
   }
 }

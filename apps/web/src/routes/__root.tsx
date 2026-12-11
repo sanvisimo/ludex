@@ -7,7 +7,9 @@ import {
 import { IntlProvider } from 'use-intl';
 
 import { Providers } from '@/components/providers';
+import { previewMeta } from '@/lib/link-preview';
 import { getI18n } from '@/src/i18n';
+import { getOrigin } from '@/src/origin';
 import { NotFoundPage } from '@/src/components/not-found-page';
 
 import inter from '@fontsource-variable/inter/index.css?url';
@@ -19,7 +21,10 @@ export const Route = createRootRoute({
   // La lingua si decide una volta e poi resta: navigando non cambia, e senza
   // questo ogni cambio di pagina la richiederebbe al server. A cambiarla è
   // `router.invalidate()`, dopo che il selettore ha scritto il cookie.
-  loader: () => getI18n(),
+  loader: async () => {
+    const [i18n, origin] = await Promise.all([getI18n(), getOrigin()]);
+    return { ...i18n, origin };
+  },
   staleTime: Infinity,
   head: ({ loaderData }) => ({
     meta: [
@@ -27,6 +32,21 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { title: loaderData?.messages.app.title },
       { name: 'description', content: loaderData?.messages.app.description },
+      { property: 'og:site_name', content: 'PileCue' },
+      { property: 'og:type', content: 'website' },
+      {
+        property: 'og:locale',
+        content: loaderData?.locale === 'en' ? 'en_US' : 'it_IT',
+      },
+      ...(loaderData
+        ? previewMeta(
+            {
+              title: loaderData.messages.app.title,
+              description: loaderData.messages.app.description,
+            },
+            loaderData.origin,
+          )
+        : []),
     ],
     // I caratteri li serve l'app, non Google: `@fontsource` li mette nel
     // bundle. Ogni file è diviso per alfabeto (`unicode-range`), e il browser

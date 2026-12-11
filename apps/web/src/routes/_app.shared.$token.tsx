@@ -15,7 +15,9 @@ import { CARD_WIDTH, HomeCard } from '@/components/home-band';
 import { ListPagination } from '@/components/list-pagination';
 import { hasErrorCode } from '@/lib/api-error';
 import { playlistSearch, validatePagingSearch } from '@/lib/backlog-filter';
-import { api } from '@/lib/orpc';
+import { igdbCoverUrl } from '@/lib/igdb-image';
+import { api, client } from '@/lib/orpc';
+import { loadOnServer, pagePreviewMeta } from '@/src/link-preview-head';
 import {
   defaultPageSize,
   maxSharedPageSize,
@@ -32,7 +34,34 @@ export const Route = createFileRoute('/_app/shared/$token')({
   validateSearch: validatePagingSearch,
   // Una pagina che chiunque può aprire e nessuno deve trovare per caso: è
   // raggiungibile solo da chi ha il link.
-  head: () => ({ meta: [{ name: 'robots', content: 'noindex, nofollow' }] }),
+  loader: ({ params }) =>
+    loadOnServer(async () => {
+      const playlist = await client.sharedPlaylists.get({
+        token: params.token,
+        limit: 1,
+        offset: 0,
+      });
+      const cover = playlist.games[0]?.coverImageId;
+      return {
+        name: playlist.name,
+        count: playlist.total,
+        image: cover ? igdbCoverUrl(cover, 'cover_big', false) : undefined,
+      };
+    }),
+  head: ({ loaderData, matches }) => ({
+    meta: [
+      { name: 'robots', content: 'noindex, nofollow' },
+      ...pagePreviewMeta(matches, (t) =>
+        loaderData
+          ? {
+              title: loaderData.name,
+              description: t('playlist', { count: loaderData.count }),
+              image: loaderData.image,
+            }
+          : null,
+      ),
+    ],
+  }),
   component: SharedPlaylistPage,
 });
 
