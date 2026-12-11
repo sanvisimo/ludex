@@ -1600,7 +1600,11 @@
       },
       "playtime": {
         "title": "Playtime tracking",
-        "text": "How long you've played each game, recorded in PileCue."
+        "text": "How long you've played each game, day by day: from your stores or logged by hand, and always editable."
+      },
+      "wrapped": {
+        "title": "Your year in PileCue",
+        "text": "Your year in review: the games you added, the ones you played most, the platform you used most and whether your pile grew or shrank."
       },
       "gameVersions": {
         "title": "Expanded editions and main game",

@@ -1599,7 +1599,11 @@
       },
       "playtime": {
         "title": "Tracciamento dei tempi di gioco",
-        "text": "Quanto hai giocato a ogni gioco, registrato in PileCue."
+        "text": "Quanto hai giocato a ogni gioco, giorno per giorno: dai negozi o segnato a mano, e sempre correggibile."
+      },
+      "wrapped": {
+        "title": "Il tuo anno in PileCue",
+        "text": "Il riepilogo dell'anno: i giochi aggiunti, i più giocati, la piattaforma che hai usato di più e se la pila è cresciuta o calata."
       },
       "gameVersions": {
         "title": "Edizioni estese e gioco principale",

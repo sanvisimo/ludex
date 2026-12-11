@@ -1,0 +1,107 @@
+# Wrapped e tempi di gioco
+
+**Approvato l'11/12/2026.** Branch `feat/wrapped`, da `origin/main`. Entra
+nell'ordine subito, davanti al mobile, per decisione dell'utente.
+
+Due cose in un lotto, perché la seconda vive della prima:
+
+- il **tracciamento dei tempi di gioco** (voce `playtime` della roadmap, «quanto
+  hai giocato a ogni gioco, registrato in PileCue»): uno storico che si segna e
+  si corregge;
+- il **Wrapped**, il riepilogo dell'anno per utente, che legge quello storico.
+
+Il Wrapped guarda indietro, come le statistiche da tracker che
+[ordine-sviluppo](../docs/ordine-sviluppo.md) teneva fuori. Entra lo stesso:
+lo storico dei tempi serve anche al 13, per sapere a cosa si sta giocando
+davvero.
+
+## Contesto
+
+Misurato sul codice l'11/12/2026:
+
+- `ownerships.playtimeMinutes` è il **totale di sempre** e l'import lo
+  **sovrascrive** (`excluded.playtime_minutes`,
+  [library-import.ts:607](../apps/api/src/services/library-import.ts)): il
+  valore di prima si perde. L'aggiornamento automatico gira ogni 3 giorni su
+  PSN e ogni 7 su Steam e GOG, quindi una foto per import basta per avere le
+  ore di un anno.
+- `backlog` ha solo lo **stato attuale**: quando un gioco è passato a
+  `completed` non si sa.
+- `backlog.addedAt` è il primo acquisto noto, ma dove il negozio non dà la
+  data è il giorno dell'import ([data-aggiunta](data-aggiunta.md)): chi si è
+  iscritto nel 2026 avrebbe «aggiunto» tutta la libreria quest'anno.
+- Generi e temi IGDB stanno in `game_attributes` (`attribute_kind`).
+
+## Scelte
+
+**Una riga per giorno e minuti**, non sessioni con inizio e fine: è ciò che i
+negozi danno (un totale che cresce) e ciò che si ricorda a mano.
+
+**`play_entries`**: utente, gioco, copia (facoltativa), giorno (facoltativo),
+minuti, origine `store` o `manual`.
+
+- **Dai negozi**: a ogni import, se le ore di una copia sono salite, una riga
+  con la differenza, datata al giorno dell'import. La prima volta che una
+  copia ha un totale si scrive il totale **senza giorno** («prima di
+  PileCue»), che conta nelle ore del gioco e non in quelle di nessun anno.
+- **A mano**: dalla pagina del gioco, «ho giocato X il giorno Y». Ogni riga si
+  corregge e si cancella, anche quelle dei negozi.
+- L'import calcola la differenza sul valore che aveva la copia, non sulla
+  somma delle righe: una correzione a mano non viene annullata dall'import
+  dopo.
+- Le ore di un gioco sono la somma delle sue righe. Chi gioca su disco, o su
+  un negozio che non tiene il conto, può ricostruire a mano anche il 2026.
+
+**`backlog_status_changes`**: utente, gioco, stato di prima, stato nuovo,
+quando. Lo scrivono la modifica dello stato e l'import. Serve a «finiti
+quest'anno» e al bilancio della pila.
+
+Le due tabelle sono dell'utente come `backlog`, quindi:
+
+- entrano nell'**esportazione** e nella **cancellazione** dell'account (16);
+- la **fusione** di due giochi (11b) sposta anche le loro righe sul gioco che
+  resta.
+
+**Il Wrapped**: una pagina web, `/wrapped/2026`, con le query in SQL. Nel mese
+di dicembre la home ha un link alla pagina. Il mobile viene dopo, con le sue
+schermate.
+
+| Scheda                | Da dove                                                                                        |
+| --------------------- | ---------------------------------------------------------------------------------------------- |
+| Aggiunti quest'anno   | `addedAt` nell'anno, solo dove c'è una data d'acquisto vera (`ownerships.acquiredAt` o a mano) |
+| Più giocati           | righe di `play_entries` con il giorno nell'anno                                                |
+| Piattaforma più usata | le stesse righe, per piattaforma della copia                                                   |
+| Bilancio della pila   | aggiunti contro passati a `played` / `completed` / `dropped` in `backlog_status_changes`       |
+| Generi dell'anno      | `game_attributes` dei giochi giocati nell'anno                                                 |
+
+**Il 2026 ha poco storico**: le foto partono adesso. Per il 2026 «più giocati»
+e «piattaforma» ripiegano su «i giochi che hai toccato quest'anno»
+(`lastPlayedAt` nel 2026, ordinati per ore totali), e la pagina lo dice con
+queste parole. Dal 2027 i numeri sono quelli dello storico.
+
+Scartato: il gioco col voto più alto dell'anno (deciso dall'utente
+l'11/12/2026).
+
+## Passi
+
+1. **Storico dei tempi**: schema e migration di `play_entries`, scrittura
+   all'import, righe senza giorno per i totali che ci sono già. Test contro
+   Postgres: la differenza all'import, la prima foto, un import ripetuto che
+   non scrive niente, una correzione a mano che l'import non tocca.
+2. **Storico degli stati**: schema, migration e scrittura di
+   `backlog_status_changes`. Test sulle due strade di scrittura.
+3. **Esportazione, cancellazione e fusione** con le due tabelle nuove, coi
+   loro test.
+4. **Rilascio di 1–3**, da solo: ogni import senza foto è un dato perso.
+5. **Le righe a mano** sulla pagina del gioco: wireframe in Excalidraw,
+   approvazione, poi API e schermata.
+6. **Il Wrapped**: wireframe, approvazione, poi API e pagina. Da chiudere entro
+   fine dicembre.
+
+## Verifiche
+
+- `pnpm --filter api test` per 1–3.
+- Sul database di sviluppo, dopo un import di Steam: una riga senza giorno per
+  copia con ore; un secondo import senza partite in mezzo non aggiunge righe.
+- Pagine del 5 e del 6 aperte nell'app: tema chiaro e scuro, desktop e
+  telefono, con gli screenshot.

@@ -7,7 +7,7 @@ Parte della documentazione in `docs/`, spostata dal CLAUDE.md della radice. Gli 
 I numeri degli step sono nomi, non una sequenza: compaiono nei piani, nei
 commenti e nei messaggi dei commit, e non si rinumerano. Quello che resta si fa
 in quest'ordine (deciso il 09/10/2026, aggiornato il 16/10, il 18/10, il 19/10,
-il 21/10, il 22/10 e il 16/11), e l'ordine è anche quello della
+il 21/10, il 22/10, il 16/11 e l'11/12), e l'ordine è anche quello della
 [roadmap](../apps/web/lib/roadmap.ts) pubblica:
 
 1. **Rilascio — fatto l'08/11/2026**: un server stabile al posto del mini PC
@@ -15,8 +15,13 @@ il 21/10, il 22/10 e il 16/11), e l'ordine è anche quello della
    il recupero della password e login e registrazione da stabilizzare. Non ha
    un numero: non è una feature ma il passaggio da ambiente di prova a
    servizio. Piano in `plans/rilascio.md`.
-2. **Mobile — in corso dal 16/11/2026**: un'app nuova, con le sue schermate
-   (`plans/mobile.md`).
+2. **Wrapped e tempi di gioco — in corso dall'11/12/2026**, davanti al mobile
+   su decisione dell'utente: lo storico delle ore, dai negozi e a mano, e
+   degli stati, e il riepilogo dell'anno che lo legge (`plans/wrapped.md`).
+   Guarda indietro come le statistiche da tracker qui sotto, ed entra lo
+   stesso: lo storico delle ore serve anche al 13.
+   **Mobile — in corso dal 16/11/2026**: un'app nuova, con le sue schermate
+   (`plans/mobile.md`), riprende dopo.
 3. **13a e 13b — AI**: la base (provider, embedding, profilo, serie IGDB) e
    l'assistente in sola lettura. Analisi di fornitori e costi, fatta in
    anticipo (18–22/10/2026), in `plans/13-ai.md`.
