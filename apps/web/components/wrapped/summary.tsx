@@ -137,7 +137,7 @@ export function SummarySlide({
           ))}
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {wrapped.topGames.length > 0 && (
             <Card title={t('top.title', { who: whoOf(wrapped) })}>
               <ol className="-mx-2 flex flex-col">
