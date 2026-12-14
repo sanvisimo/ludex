@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { isAbsolute } from 'node:path';
 
-import { parseCurl } from '../lib/curl';
+import { parseCurl } from './curl';
 
 // Misura: la wishlist dell'account Nintendo si legge? Dal My Nintendo Store
 // (`store.nintendo.com/api/wishlist/v2/getWishlist`), rotta interna del sito,

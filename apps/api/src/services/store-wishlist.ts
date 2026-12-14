@@ -10,7 +10,6 @@ import {
 } from '../external/gog';
 import { findIgdbGamesByExternalIds } from '../external/igdb';
 import { findNintendoByNsuids } from '../external/nintendo-eshop';
-import type { NintendoWishlistItem } from '../external/nintendo-store';
 import { fetchPsnWishlist, PsnAuthError } from '../external/psn';
 import {
   fetchSteamAppDetails,
@@ -543,8 +542,11 @@ async function readPsnWishlist(account: StoreAccountRow) {
   }
 }
 
+/** Una voce della wishlist Nintendo: l'nsuid europeo e quando è entrata. */
+export type NintendoWishlistItem = { nsuid: string; addedAt: Date | null };
+
 /**
- * Le voci Nintendo, già lette dalla richiesta dell'utente: dall'nsuid il
+ * Le voci Nintendo, già lette dal browser dell'utente: dall'nsuid il
  * catalogo europeo dà titolo, `titleId` e immagine. Un nsuid che il catalogo
  * non ha resta col ripiego, e va fra quelle da sistemare.
  */
@@ -569,7 +571,7 @@ export async function readNintendoWishlist(items: NintendoWishlistItem[]) {
 /**
  * Importa la wishlist di un account: legge il negozio e allinea la lista. È ciò che
  * il job esegue (3e). Nintendo non si legge da qui: le voci arrivano col job,
- * lette quando l'utente ha incollato il cURL.
+ * lette dal browser dell'utente sulla pagina del negozio.
  */
 export async function importStoreWishlist(
   account: StoreAccountRow,

@@ -104,34 +104,43 @@ del negozio Salesforce (`category: 4`, `ee…`). Quindi:
   `category: 4`, e andrebbe perso. Non c'è sull'account provato, e non è
   verificato; nemmeno che le coppie abbiano lo stesso `created_at`.
 
-## Il piano (approvato il 14/12/2026)
+## Il piano (approvato il 14/12/2026, cambiato lo stesso giorno)
 
-1. **I cookie si leggono subito, nella richiesta dell'utente.** Dal cURL
-   incollato il server prende **solo l'header `cookie`**, fa la POST a
-   `store.nintendo.com/api/wishlist/v2/getWishlist` e accoda il job con le sole
-   voci (nsuid e data di aggiunta). I cookie non si salvano, né nel DB né in
-   Redis, e una sessione scaduta si dice subito nel dialog. Scartato: salvarli
-   cifrati come EA, in una colonna nuova, perché le `credentials` dell'account
-   tengono il session token della 9d.
-2. **API.** `nintendo` entra in `wishlistStoreValues`; `accounts.syncWishlist`
-   prende un `pasted` facoltativo, obbligatorio per Nintendo. Solo le voci
-   `category: 0`; `has_next_page: true` ferma l'import con un errore; un
-   401/403 o un redirect dicono «sessione del negozio scaduta», senza mandare
-   l'account 9d in `needs_reauth`. **Niente aggiornamento automatico** della
-   wishlist Nintendo, né dalla spazzata né da «aggiorna tutti».
-3. **Riconoscimento.** nsuid → catalogo europeo (una ricerca per tutte le
-   voci) → `titleId` in `external_ids` (fonte `nintendo`, minuscolo, come la
-   9d) → nome. La data di aggiunta da `created_at`, il link
-   `ec.nintendo.com/…/titles/<nsuid>`. Un nsuid fuori catalogo va in
-   `wishlist_unresolved`.
-4. **Interfaccia.** Sul web il cuore della scheda Nintendo apre un dialog con
-   le istruzioni e il campo del cURL: **prima il wireframe** da approvare. Sul
-   mobile il bottone dice di aggiornare dal web.
-5. **Test** contro Postgres, come la 15e; il client stubbato al confine.
-6. **Verifica**: l'utente importa la sua wishlist dall'interfaccia vera (una
-   richiesta, annunciata), che misura anche se Akamai lascia passare la
-   richiesta coi soli cookie; screenshot chiaro e scuro, desktop e telefono.
-   Poi `docs/negozi.md`.
+**Prima versione, superata:** il cURL incollato, letto dal server coi soli
+cookie (commit `b6e62f3`). Vista nel wireframe era troppo complicata: F12,
+scheda Rete, «Copia come cURL». Un pulsante su PileCue che fa tutto da solo
+non si può fare: il browser non lascia leggere a un sito i dati che un altro
+ti mostra col tuo login, e Nintendo non ha un login per siti esterni.
+Un'estensione del browser lo farebbe, ma va pubblicata e mantenuta su due
+store: è un lotto a sé, da decidere pensando anche ad altri negozi.
+
+**Scelta dell'utente: il preferito col codice (bookmarklet) che apre PileCue.**
+
+1. **Il preferito.** Il dialog di PileCue dà un pulsante da trascinare una
+   volta nella barra dei preferiti. Cliccato sulla pagina di
+   `store.nintendo.com`, chiama `getWishlist` come il sito (stessa origine, i
+   cookie del browser) e apre PileCue nella stessa scheda, con le voci
+   `category: 0` (nsuid e data) e `has_next_page` nel frammento dell'indirizzo
+   (`#`, che non arriva nei log del server). Porta l'id dell'account Nintendo
+   di PileCue a cui va la lista. Se il negozio rifiuta (non sei entrato), lo
+   dice lì, sulla pagina del negozio.
+2. **I cookie non escono mai dal browser.** Il server non riceve né cURL né
+   cookie, e non chiama il negozio: niente Akamai, niente sessioni da gestire.
+3. **API.** `accounts.syncWishlist` prende `nintendo: { items, hasNextPage }`,
+   obbligatorio per Nintendo; `hasNextPage: true` ferma l'import (`too_long`).
+   Il resto è quello della prima versione: le voci col job, il riconoscimento
+   dal catalogo europeo (`titleId`, poi il nome), niente aggiornamento
+   automatico.
+4. **Interfaccia.** Il dialog (dal cuore della scheda Nintendo e dall'«Aggiorna»
+   della lista) spiega i due gesti; una pagina d'arrivo legge il frammento,
+   accoda l'import e porta alla lista. **Prima il wireframe** da approvare. Sul
+   mobile il bottone dice di aggiornare dal computer.
+5. **Test**: il codice del preferito è logica pura di `apps/web/lib`, col banco
+   del web; il resto contro Postgres come prima.
+6. **Verifica**: l'utente trascina il preferito e lo prova sulla sua wishlist.
+   È il suo browser che chiede al negozio, come aprendo la pagina. Da vedere lì
+   se il negozio lascia girare un preferito col codice (CSP). Poi screenshot,
+   chiaro e scuro, desktop e telefono, e `docs/negozi.md`.
 
 ## Corretto nei prezzi console
 

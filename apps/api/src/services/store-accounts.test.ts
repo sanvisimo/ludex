@@ -22,11 +22,6 @@ import {
   resolveSteamId,
   SteamLibraryNotVisibleError,
 } from '../external/steam';
-import {
-  fetchNintendoWishlist,
-  NintendoStoreSessionError,
-  NintendoWishlistTooLongError,
-} from '../external/nintendo-store';
 import { refreshSteamTokens, SteamAuthError } from '../external/steam-auth';
 import {
   decryptCredentials,
@@ -78,10 +73,6 @@ vi.mock('../external/nintendo', async (importOriginal) => ({
   fetchNintendoProfile: vi.fn(),
   refreshNintendoTokens: vi.fn(),
 }));
-vi.mock('../external/nintendo-store', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../external/nintendo-store')>()),
-  fetchNintendoWishlist: vi.fn(),
-}));
 vi.mock('../external/ea', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../external/ea')>()),
   fetchEaIdentity: vi.fn(),
@@ -106,7 +97,6 @@ const mockedEaIdentity = vi.mocked(fetchEaIdentity);
 const mockedEnqueue = vi.mocked(enqueueImport);
 const mockedWishlistRunning = vi.mocked(isWishlistImportRunning);
 const mockedWishlistEnqueue = vi.mocked(enqueueWishlistImport);
-const mockedNintendoWishlist = vi.mocked(fetchNintendoWishlist);
 
 /**
  * Un gioco nel backlog con un possesso, e da quale account viene.
@@ -526,29 +516,21 @@ describe('account di negozio', () => {
       expect(mockedWishlistEnqueue).not.toHaveBeenCalled();
     });
 
-    describe('Nintendo, col cURL incollato', () => {
-      const pasted = `curl 'https://store.nintendo.com/api/wishlist/v2/getWishlist' -X POST -H 'User-Agent: Firefox' -H 'Cookie: usid=u1; sfrft=r1'`;
-
-      beforeEach(() => mockedNintendoWishlist.mockReset());
-
-      it('legge subito coi soli cookie, e il job riceve le voci e non i cookie', async () => {
+    describe('Nintendo, con le voci portate dal browser', () => {
+      it('accoda le voci, una per nsuid, con le date rilette', async () => {
         const nintendo = await linkStoreAccount(userId, 'nintendo');
-        mockedNintendoWishlist.mockResolvedValue([
-          {
-            nsuid: '70010000098072',
-            addedAt: new Date('2026-12-01T10:00:00Z'),
-          },
-          { nsuid: '70010000084767', addedAt: null },
-        ]);
 
         await expect(
-          requestWishlistImport(userId, nintendo.id, pasted),
+          requestWishlistImport(userId, nintendo.id, {
+            hasNextPage: false,
+            items: [
+              { nsuid: '70010000098072', addedAt: '2026-12-01T10:00:00Z' },
+              { nsuid: '70010000098072', addedAt: null },
+              { nsuid: '70010000084767', addedAt: 'non è una data' },
+            ],
+          }),
         ).resolves.toBe('queued');
 
-        expect(mockedNintendoWishlist).toHaveBeenCalledWith({
-          cookie: 'usid=u1; sfrft=r1',
-          userAgent: 'Firefox',
-        });
         expect(mockedWishlistEnqueue).toHaveBeenCalledWith('nintendo', {
           storeAccountId: nintendo.id,
           nintendo: [
@@ -556,62 +538,35 @@ describe('account di negozio', () => {
             { nsuid: '70010000084767', addedAt: null },
           ],
         });
-        expect(JSON.stringify(mockedWishlistEnqueue.mock.calls)).not.toContain(
-          'sfrft',
-        );
       });
 
-      it('senza cURL, con un cURL d’altro o senza cookie non chiede niente al negozio', async () => {
+      it('senza voci, o con una seconda pagina, non accoda niente', async () => {
         const nintendo = await linkStoreAccount(userId, 'nintendo');
 
         await expect(
           requestWishlistImport(userId, nintendo.id),
-        ).resolves.toEqual({ pasteError: 'missing' });
+        ).resolves.toEqual({ browserError: 'missing' });
         await expect(
-          requestWishlistImport(userId, nintendo.id, 'non è un cURL'),
-        ).resolves.toEqual({ pasteError: 'not_curl' });
-        await expect(
-          requestWishlistImport(
-            userId,
-            nintendo.id,
-            pasted.replace('store.nintendo.com', 'example.com'),
-          ),
-        ).resolves.toEqual({ pasteError: 'wrong_host' });
-        await expect(
-          requestWishlistImport(
-            userId,
-            nintendo.id,
-            `curl 'https://store.nintendo.com/api/wishlist/v2/getWishlist'`,
-          ),
-        ).resolves.toEqual({ pasteError: 'no_cookie' });
-
-        expect(mockedNintendoWishlist).not.toHaveBeenCalled();
+          requestWishlistImport(userId, nintendo.id, {
+            hasNextPage: true,
+            items: [{ nsuid: '70010000098072', addedAt: null }],
+          }),
+        ).resolves.toEqual({ browserError: 'too_long' });
         expect(mockedWishlistEnqueue).not.toHaveBeenCalled();
       });
 
-      it('una sessione scaduta o una lista troppo lunga si dicono subito, senza accodare', async () => {
-        const nintendo = await linkStoreAccount(userId, 'nintendo');
-        mockedNintendoWishlist
-          .mockRejectedValueOnce(new NintendoStoreSessionError(403))
-          .mockRejectedValueOnce(new NintendoWishlistTooLongError());
+      it('le voci di Nintendo non valgono per un altro negozio', async () => {
+        const gog = await linkStoreAccount(userId, 'gog');
 
         await expect(
-          requestWishlistImport(userId, nintendo.id, pasted),
-        ).resolves.toEqual({ pasteError: 'session' });
-        await expect(
-          requestWishlistImport(userId, nintendo.id, pasted),
-        ).resolves.toEqual({ pasteError: 'too_long' });
-        expect(mockedWishlistEnqueue).not.toHaveBeenCalled();
-      });
-
-      it('se l’import gira già non legge il negozio', async () => {
-        const nintendo = await linkStoreAccount(userId, 'nintendo');
-        mockedWishlistRunning.mockResolvedValue(true);
-
-        await expect(
-          requestWishlistImport(userId, nintendo.id, pasted),
-        ).resolves.toBe('running');
-        expect(mockedNintendoWishlist).not.toHaveBeenCalled();
+          requestWishlistImport(userId, gog.id, {
+            hasNextPage: false,
+            items: [{ nsuid: '70010000098072', addedAt: null }],
+          }),
+        ).resolves.toBe('queued');
+        expect(mockedWishlistEnqueue).toHaveBeenCalledWith('gog', {
+          storeAccountId: gog.id,
+        });
       });
     });
 

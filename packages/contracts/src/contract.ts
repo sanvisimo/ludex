@@ -468,14 +468,26 @@ export const contract = {
     // richiesta**, mai in automatico. La lista nasce al primo import e lì si
     // aggiorna. `FORBIDDEN` se l'account va ricollegato, `CONFLICT` se
     // l'importazione è già in corso, `BAD_REQUEST` se il negozio non ha una
-    // wishlist che si legga. Nintendo vuole `pasted`, il cURL della richiesta
-    // del negozio: senza, o se non serve, `BAD_REQUEST` con la `reason`
-    // (`pastedWishlistErrorValues`).
+    // wishlist che si legga. Nintendo vuole `nintendo`, le voci che il
+    // preferito ha letto sulla pagina del negozio: senza, o se sono più di una
+    // pagina, `BAD_REQUEST` con la `reason` (`browserWishlistErrorValues`).
     syncWishlist: oc
       .input(
         z.object({
           accountId: z.uuid(),
-          pasted: z.string().max(50_000).optional(),
+          nintendo: z
+            .object({
+              items: z
+                .array(
+                  z.object({
+                    nsuid: z.string().regex(/^70\d{12}$/),
+                    addedAt: z.string().max(40).nullable(),
+                  }),
+                )
+                .max(1000),
+              hasNextPage: z.boolean(),
+            })
+            .optional(),
         }),
       )
       .output(z.void()),

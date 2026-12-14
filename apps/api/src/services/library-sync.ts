@@ -1,7 +1,7 @@
 import {
   AUTO_SYNC_EVERY_DAYS,
   oneShotStoreValues,
-  pastedWishlistStoreValues,
+  browserWishlistStoreValues,
   wishlistStoreValues,
 } from '@repo/contracts/vocabulary';
 import { db, schema } from '@repo/db';
@@ -152,8 +152,8 @@ export async function enqueueImportsOnOpen(userId: string, now = new Date()) {
  *   dei giochi di Steam sono privati) e `reauth` falliscono uguale a ogni giro
  *   finché non interviene lui; `failed` è una rete che cade, e si riprova.
  *
- * Le wishlist che si leggono col cURL incollato (Nintendo) non sono mai dovute:
- * senza l'utente non c'è niente con cui leggerle.
+ * Le wishlist che legge il browser dell'utente (Nintendo) non sono mai dovute:
+ * senza di lui non c'è niente con cui leggerle.
  */
 export function findAccountsDueForWishlist(now = new Date()) {
   const account = schema.storeAccounts;
@@ -179,7 +179,7 @@ export function findAccountsDueForWishlist(now = new Date()) {
       and(
         eq(account.status, 'ok'),
         eq(account.autoSync, true),
-        notInArray(account.store, [...pastedWishlistStoreValues]),
+        notInArray(account.store, [...browserWishlistStoreValues]),
         or(isNull(account.wishlistError), eq(account.wishlistError, 'failed')),
         // Una lista nata prima che esistesse la data non ne ha una: è dovuta.
         or(isNull(account.wishlistSyncedAt), ...stale),
