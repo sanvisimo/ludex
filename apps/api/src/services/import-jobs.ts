@@ -82,10 +82,19 @@ export async function runFileImportJob(
  * `failed` e quello dopo, se riesce, lo azzera: nel frattempo la scheda mostra
  * l'import in corso, che vince.
  */
-export async function runWishlistImportJob(storeAccountId: string) {
+export async function runWishlistImportJob(
+  storeAccountId: string,
+  nintendo?: { nsuid: string; addedAt: string | null }[],
+) {
   const account = await findLinkedAccount(storeAccountId);
   try {
-    const report = await importStoreWishlist(account);
+    const report = await importStoreWishlist(
+      account,
+      nintendo?.map((item) => ({
+        nsuid: item.nsuid,
+        addedAt: item.addedAt ? new Date(item.addedAt) : null,
+      })),
+    );
     console.log(
       `[import] wishlist ${account.store} ${storeAccountName(account)}: ${report.total} voci, ` +
         `${report.inList} in lista (${report.resolvedByName} per nome, ` +

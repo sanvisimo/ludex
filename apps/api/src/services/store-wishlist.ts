@@ -9,6 +9,8 @@ import {
   GogAuthError,
 } from '../external/gog';
 import { findIgdbGamesByExternalIds } from '../external/igdb';
+import { findNintendoByNsuids } from '../external/nintendo-eshop';
+import type { NintendoWishlistItem } from '../external/nintendo-store';
 import { fetchPsnWishlist, PsnAuthError } from '../external/psn';
 import {
   fetchSteamAppDetails,
@@ -46,7 +48,8 @@ import {
  * Steam e GOG si identificano **per id** (e per nome solo ciò che l'id non prende,
  * come la libreria); PSN per il **`titleId`** che l'id di prodotto contiene (vedi
  * `wishlistKey`) e poi per nome, e IGDB non si interroga per id perché non
- * conosce il `titleId`.
+ * conosce il `titleId`. Nintendo come PSN, col `titleId` che dà il catalogo
+ * europeo dall'nsuid.
  *
  * La lista **rispecchia il negozio**: ciò che il negozio non ha più esce, e un gioco
  * che hai già nel backlog resta (regola e ragioni nel piano, `plans/15e`). Una
@@ -72,6 +75,11 @@ export type WishlistEntry = {
   imageUrl: string | null;
   /** Un pezzo di indirizzo, come `unresolved_imports.store_page`. */
   storePage: string | null;
+  /**
+   * La chiave di `external_ids`, quando non si ricava dall'id (`wishlistKey`):
+   * su Nintendo il `titleId`, che dall'nsuid dà solo il catalogo.
+   */
+  key?: string | null;
 };
 
 export type WishlistReport = {
@@ -93,6 +101,7 @@ const STORE_LABEL: Partial<Record<Store, string>> = {
   steam: 'Steam',
   gog: 'GOG',
   psn: 'PlayStation',
+  nintendo: 'Nintendo',
 };
 
 /** Il nome con cui nasce la lista: negozio e account. */
@@ -100,7 +109,7 @@ export const wishlistName = (account: StoreAccountRow) =>
   `${STORE_LABEL[account.store] ?? account.store} · ${storeAccountName(account)}`;
 
 /** IGDB conosce gli id di questo negozio, e i nomi li chiede il negozio? Steam e GOG. */
-const igdbKnowsIds = (store: Store) => store !== 'psn';
+const igdbKnowsIds = (store: Store) => store === 'steam' || store === 'gog';
 
 // --- i nomi, per ciò che l'id non risolve ---
 
@@ -183,14 +192,16 @@ export const lookupNames: NameLookup = async (store, entries) => {
  * ma non si scrive: la tabella è condivisa fra tutti gli utenti e non si sporca con
  * ciò che non si sa chiamare.
  */
-async function linkWithKeys(store: Store, links: ExternalGameLink[]) {
+async function linkWithKeys(
+  store: Store,
+  links: ExternalGameLink[],
+  keyOf: (externalId: string) => string | null,
+) {
   const keyed = links.flatMap((link) => {
-    const key = wishlistKey(store, link.externalId);
+    const key = keyOf(link.externalId);
     return key ? [{ link, key }] : [];
   });
-  const keyless = links.filter(
-    (link) => wishlistKey(store, link.externalId) === null,
-  );
+  const keyless = links.filter((link) => keyOf(link.externalId) === null);
 
   const linked = await linkExternalGames(
     store,
@@ -264,8 +275,16 @@ export async function syncStoreWishlist(
 
   // 1. Quello che Ludex conosce già (per la chiave di `external_ids`, che su PSN
   // è il titleId), e 2. il resto su IGDB per id.
+  const keys = new Map(
+    entries.map((entry) => [
+      entry.externalId,
+      entry.key !== undefined
+        ? entry.key
+        : wishlistKey(store, entry.externalId),
+    ]),
+  );
   const keyOf = (entry: { externalId: string }) =>
-    wishlistKey(store, entry.externalId);
+    keys.get(entry.externalId) ?? null;
   const knownByKey = await findGameIdsByExternalIds(
     store,
     entries.flatMap((entry) => keyOf(entry) ?? []),
@@ -322,10 +341,11 @@ export async function syncStoreWishlist(
       .map((entry) => ({ externalId: entry.externalId, name: entry.name })),
   );
 
-  const { byExternalId, createdGameIds } = await linkWithKeys(store, [
-    ...idLinks,
-    ...nameLinks,
-  ]);
+  const { byExternalId, createdGameIds } = await linkWithKeys(
+    store,
+    [...idLinks, ...nameLinks],
+    (externalId) => keyOf({ externalId }),
+  );
 
   const gameIdByExternalId = new Map([...known, ...byExternalId]);
   const resolved = current.filter((entry) =>
@@ -475,34 +495,30 @@ async function readSteamWishlist(account: StoreAccountRow) {
     throw new SteamWishlistNotVisibleError(steamId);
   }
 
-  return items.map(
-    (item): WishlistEntry => ({
-      externalId: item.externalId,
-      name: item.name,
-      nameKnown: false,
-      isAddon: false,
-      addedAt: item.addedAt,
-      imageUrl: null,
-      // La copertina la compone la UI dall'appid; il link è la pagina dello store.
-      storePage: `app/${item.externalId}`,
-    }),
-  );
+  return items.map((item): WishlistEntry => ({
+    externalId: item.externalId,
+    name: item.name,
+    nameKnown: false,
+    isAddon: false,
+    addedAt: item.addedAt,
+    imageUrl: null,
+    // La copertina la compone la UI dall'appid; il link è la pagina dello store.
+    storePage: `app/${item.externalId}`,
+  }));
 }
 
 async function readGogWishlist(account: StoreAccountRow) {
   const accessToken = await storeAccessToken(account);
   try {
-    return (await fetchGogWishlist(accessToken)).map(
-      (item): WishlistEntry => ({
-        externalId: item.externalId,
-        name: item.name,
-        nameKnown: false,
-        isAddon: false,
-        addedAt: null,
-        imageUrl: null,
-        storePage: null,
-      }),
-    );
+    return (await fetchGogWishlist(accessToken)).map((item): WishlistEntry => ({
+      externalId: item.externalId,
+      name: item.name,
+      nameKnown: false,
+      isAddon: false,
+      addedAt: null,
+      imageUrl: null,
+      storePage: null,
+    }));
   } catch (error) {
     if (error instanceof GogAuthError) return requireReauth(account);
     throw error;
@@ -512,17 +528,15 @@ async function readGogWishlist(account: StoreAccountRow) {
 async function readPsnWishlist(account: StoreAccountRow) {
   const accessToken = await storeAccessToken(account);
   try {
-    return (await fetchPsnWishlist(accessToken)).map(
-      (item): WishlistEntry => ({
-        externalId: item.externalId,
-        name: item.name,
-        nameKnown: true,
-        isAddon: false,
-        addedAt: null,
-        imageUrl: item.imageUrl,
-        storePage: null,
-      }),
-    );
+    return (await fetchPsnWishlist(accessToken)).map((item): WishlistEntry => ({
+      externalId: item.externalId,
+      name: item.name,
+      nameKnown: true,
+      isAddon: false,
+      addedAt: null,
+      imageUrl: item.imageUrl,
+      storePage: null,
+    }));
   } catch (error) {
     if (error instanceof PsnAuthError) return requireReauth(account);
     throw error;
@@ -530,11 +544,36 @@ async function readPsnWishlist(account: StoreAccountRow) {
 }
 
 /**
+ * Le voci Nintendo, già lette dalla richiesta dell'utente: dall'nsuid il
+ * catalogo europeo dà titolo, `titleId` e immagine. Un nsuid che il catalogo
+ * non ha resta col ripiego, e va fra quelle da sistemare.
+ */
+export async function readNintendoWishlist(items: NintendoWishlistItem[]) {
+  const catalog = await findNintendoByNsuids(items.map((item) => item.nsuid));
+  return items.map((item): WishlistEntry => {
+    const hit = catalog.get(item.nsuid);
+    return {
+      externalId: item.nsuid,
+      name: hit?.title ?? `Nintendo ${item.nsuid}`,
+      nameKnown: hit !== undefined,
+      isAddon: hit !== undefined && !hit.isGame,
+      addedAt: item.addedAt,
+      imageUrl: hit?.image ?? null,
+      storePage: item.nsuid,
+      // Il titleId di un DLC è quello del gioco: non si scrive.
+      key: hit?.isGame ? hit.titleId : null,
+    };
+  });
+}
+
+/**
  * Importa la wishlist di un account: legge il negozio e allinea la lista. È ciò che
- * il job esegue (3e).
+ * il job esegue (3e). Nintendo non si legge da qui: le voci arrivano col job,
+ * lette quando l'utente ha incollato il cURL.
  */
 export async function importStoreWishlist(
   account: StoreAccountRow,
+  nintendoItems?: NintendoWishlistItem[],
 ): Promise<WishlistReport> {
   const entries =
     account.store === 'steam'
@@ -543,7 +582,9 @@ export async function importStoreWishlist(
         ? await readGogWishlist(account)
         : account.store === 'psn'
           ? await readPsnWishlist(account)
-          : null;
+          : account.store === 'nintendo' && nintendoItems
+            ? await readNintendoWishlist(nintendoItems)
+            : null;
   if (entries === null) {
     throw new Error(`Nessuna wishlist per il negozio ${account.store}`);
   }

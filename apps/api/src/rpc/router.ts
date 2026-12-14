@@ -667,7 +667,14 @@ export const router = os.router({
         const outcome = await requestWishlistImport(
           context.user.id,
           input.accountId,
+          input.pasted,
         );
+        if (typeof outcome === 'object')
+          throw new ORPCError('BAD_REQUEST', {
+            message: 'Il cURL della wishlist non si legge',
+            // Il dialog dice cosa non va dalla `reason`, non dal testo.
+            data: { reason: outcome.pasteError },
+          });
         if (outcome === 'not_found')
           throw new ORPCError('NOT_FOUND', { message: 'Account inesistente' });
         if (outcome === 'unsupported')

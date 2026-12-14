@@ -54,6 +54,11 @@ export function storePageUrl(
       return storePage
         ? `https://www.xbox.com/games/store/x/${storePage}`
         : null;
+    case 'nintendo':
+      // L'nsuid europeo, dalla wishlist: la libreria della 9d non ne scrive.
+      return storePage && /^70\d{12}$/.test(storePage)
+        ? `https://ec.nintendo.com/IT/it/titles/${storePage}`
+        : null;
     default:
       return null;
   }

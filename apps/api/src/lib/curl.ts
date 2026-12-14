@@ -1,5 +1,5 @@
-// Un cURL «Copia come bash» di Chrome o Firefox, per le probe che rifanno una
-// richiesta del browser.
+// Un cURL «Copia come bash» di Chrome o Firefox: lo incollano le probe che
+// rifanno una richiesta del browser, e l'utente per la wishlist Nintendo.
 
 /**
  * Spezza un comando shell nei suoi argomenti. Gestisce quello che i browser
@@ -88,7 +88,7 @@ export type Parsed = {
   method: string | null;
   headers: Record<string, string>;
   body: string;
-  /** Il valore dei cookie del cURL. Si legge sempre, si manda solo con `--with-cookies`. */
+  /** Il valore dell'header dei cookie, da `-H 'cookie: …'` o da `-b`. */
   cookie: string;
 };
 

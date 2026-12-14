@@ -33,10 +33,34 @@ export const storeValues = [
   'nintendo',
 ] as const;
 
-// I negozi di cui si importa la wishlist (15e): Steam, GOG e PlayStation. Gli
-// altri non ne hanno una che si legga (o non si collegano ancora): per loro
+// I negozi di cui si importa la wishlist (15e): Steam, GOG e PlayStation, e
+// Nintendo dal My Nintendo Store (`plans/nintendo-wishlist.md`). Gli altri non
+// ne hanno una che si legga (o non si collegano ancora): per loro
 // `accounts.syncWishlist` rende `BAD_REQUEST`.
-export const wishlistStoreValues = ['steam', 'gog', 'psn'] as const;
+export const wishlistStoreValues = ['steam', 'gog', 'psn', 'nintendo'] as const;
+
+// Le wishlist che si leggono solo col cURL che l'utente incolla, a ogni
+// aggiornamento: i cookie del negozio non si salvano, quindi niente
+// aggiornamento automatico. Nintendo: il login della 9d non apre il negozio.
+export const pastedWishlistStoreValues = ['nintendo'] as const;
+
+export function needsPastedWishlist(store: string) {
+  return (pastedWishlistStoreValues as readonly string[]).includes(store);
+}
+
+// Perché il cURL incollato per la wishlist non è servito, per dirlo nel
+// dialog: `missing` non c'è, `not_curl` non è un cURL, `wrong_host` non è del
+// negozio, `no_cookie` è senza cookie, `session` il negozio l'ha rifiutato
+// (sessione scaduta), `too_long` la wishlist ha più di una pagina.
+export const pastedWishlistErrorValues = [
+  'missing',
+  'not_curl',
+  'wrong_host',
+  'no_cookie',
+  'session',
+  'too_long',
+] as const;
+export type PastedWishlistError = (typeof pastedWishlistErrorValues)[number];
 
 // Perché l'ultimo import della wishlist di un account non è andato a buon fine,
 // per dirlo sulla scheda. `not_visible`: Steam rende l'elenco vuoto e i «Dettagli

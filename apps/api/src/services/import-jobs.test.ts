@@ -68,6 +68,25 @@ describe('runWishlistImportJob', () => {
 
     expect(mockedImport).toHaveBeenCalledWith(
       expect.objectContaining({ id: account.id, store: 'psn' }),
+      undefined,
+    );
+  });
+
+  it('Nintendo: le voci del job arrivano all’import, con le date tornate Date', async () => {
+    const account = await linkStoreAccount(await createUser(), 'nintendo');
+    mockedImport.mockResolvedValue(report);
+
+    await runWishlistImportJob(account.id, [
+      { nsuid: '70010000098072', addedAt: '2026-12-01T10:00:00.000Z' },
+      { nsuid: '70010000084767', addedAt: null },
+    ]);
+
+    expect(mockedImport).toHaveBeenCalledWith(
+      expect.objectContaining({ id: account.id, store: 'nintendo' }),
+      [
+        { nsuid: '70010000098072', addedAt: new Date('2026-12-01T10:00:00Z') },
+        { nsuid: '70010000084767', addedAt: null },
+      ],
     );
   });
 

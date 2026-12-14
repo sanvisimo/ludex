@@ -3,7 +3,7 @@ import '../env';
 import { createHash, randomBytes } from 'node:crypto';
 import { createInterface } from 'node:readline';
 
-import { parseCurl, type Parsed } from './curl';
+import { parseCurl, type Parsed } from '../lib/curl';
 
 // Misura per il 9d: la pagina «Virtual Game Cards» di Nintendo, cioè l'elenco
 // delle licenze digitali dell'account **anche mai avviate**. È la fonte che usa

@@ -25,7 +25,7 @@ const mockedFindById = vi.mocked(findIgdbGameById);
 /** Una lista di negozio con una voce da sistemare: ciò che lascia un import. */
 async function storeList(
   userId: string,
-  store: 'steam' | 'gog' | 'psn' = 'steam',
+  store: 'steam' | 'gog' | 'psn' | 'nintendo' = 'steam',
   entry: { externalId?: string; addedAt?: Date | null } = {},
 ) {
   const account = await linkStoreAccount(userId, store);
@@ -171,6 +171,18 @@ describe('wishlist unresolved (15e)', () => {
       await resolveWishlistUnresolved(userId, psn.rowId, 113112);
 
       expect(await itemsOf(psn.listId)).toHaveLength(1);
+      expect(await db.select().from(schema.externalIds)).toEqual([]);
+    });
+
+    it('Nintendo entra in lista ma non scrive l’nsuid, che non è un titleId', async () => {
+      await createGame({ igdbId: 113112, name: 'Hades' });
+      const nintendo = await storeList(userId, 'nintendo', {
+        externalId: '70010000000001',
+      });
+
+      await resolveWishlistUnresolved(userId, nintendo.rowId, 113112);
+
+      expect(await itemsOf(nintendo.listId)).toHaveLength(1);
       expect(await db.select().from(schema.externalIds)).toEqual([]);
     });
 

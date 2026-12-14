@@ -1,7 +1,9 @@
 import {
   hasPlaytime,
   type LinkableStore,
+  needsPastedWishlist,
   oneShotStoreValues,
+  type PastedWishlistError,
   PLAYED_DEFAULT_MIN_MINUTES,
   type Store,
   wishlistStoreValues,
@@ -10,6 +12,13 @@ import {
 import { db, schema } from '@repo/db';
 import { and, eq, inArray, ne, notInArray, sql } from '@repo/db/orm';
 
+import {
+  fetchNintendoWishlist,
+  NintendoCurlError,
+  NintendoStoreSessionError,
+  NintendoWishlistTooLongError,
+  parseNintendoStoreCurl,
+} from '../external/nintendo-store';
 import {
   AmazonAuthError,
   amazonLoginUrl,
@@ -337,8 +346,16 @@ export async function syncAllStoreAccounts(userId: string) {
  * Come per la libreria, un credenziale morto non si sblocca riprovando. Il
  * controllo «già in corso» dice la verità invece di far finta di aver accodato,
  * anche se la coda deduplicherebbe comunque.
+ *
+ * Nintendo si legge qui, col cURL incollato (`pasted`), e il job riceve le sole
+ * voci: i cookie del negozio non si salvano e non passano da Redis, e un cURL
+ * scaduto si dice subito a chi l'ha incollato.
  */
-export async function requestWishlistImport(userId: string, accountId: string) {
+export async function requestWishlistImport(
+  userId: string,
+  accountId: string,
+  pasted?: string,
+) {
   const account = await findStoreAccount(userId, accountId);
   if (!account || account.status === 'unlinked') return 'not_found' as const;
   // L'import da CSV (10) non ha un account del negozio da cui leggerla.
@@ -349,8 +366,42 @@ export async function requestWishlistImport(userId: string, accountId: string) {
     return 'unsupported' as const;
   if (account.status === 'needs_reauth') return 'needs_reauth' as const;
   if (await isWishlistImportRunning(account.id)) return 'running' as const;
+
+  if (needsPastedWishlist(account.store)) {
+    const items = await readPastedNintendoWishlist(pasted);
+    if (!Array.isArray(items)) return items;
+    await enqueueWishlistImport(account.store, {
+      storeAccountId: account.id,
+      nintendo: items.map((item) => ({
+        nsuid: item.nsuid,
+        addedAt: item.addedAt?.toISOString() ?? null,
+      })),
+    });
+    return 'queued' as const;
+  }
+
   await enqueueWishlistImport(account.store, { storeAccountId: account.id });
   return 'queued' as const;
+}
+
+/** Le voci della wishlist Nintendo dal cURL incollato, o perché non si leggono. */
+async function readPastedNintendoWishlist(
+  pasted: string | undefined,
+): Promise<
+  | Awaited<ReturnType<typeof fetchNintendoWishlist>>
+  | { pasteError: PastedWishlistError }
+> {
+  if (!pasted?.trim()) return { pasteError: 'missing' };
+  try {
+    return await fetchNintendoWishlist(parseNintendoStoreCurl(pasted));
+  } catch (error) {
+    if (error instanceof NintendoCurlError) return { pasteError: error.reason };
+    if (error instanceof NintendoStoreSessionError)
+      return { pasteError: 'session' };
+    if (error instanceof NintendoWishlistTooLongError)
+      return { pasteError: 'too_long' };
+    throw error;
+  }
 }
 
 /**

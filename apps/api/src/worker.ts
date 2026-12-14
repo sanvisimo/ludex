@@ -250,7 +250,7 @@ const importsWorker = new Worker<ImportsAnyJob>(
     }
 
     if (isImportsWishlist(job.data)) {
-      return runWishlistImportJob(job.data.storeAccountId);
+      return runWishlistImportJob(job.data.storeAccountId, job.data.nintendo);
     }
 
     if (isImportsFile(job.data)) {

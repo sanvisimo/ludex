@@ -18,6 +18,7 @@ import {
   igdbSourceFor,
   searchIgdbGames,
 } from '../external/igdb';
+import { findNintendoByNsuids } from '../external/nintendo-eshop';
 import { fetchPsnWishlist, PsnAuthError } from '../external/psn';
 import {
   fetchSteamAppDetails,
@@ -58,6 +59,9 @@ vi.mock('../external/psn', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../external/psn')>()),
   fetchPsnWishlist: vi.fn(),
 }));
+vi.mock('../external/nintendo-eshop', () => ({
+  findNintendoByNsuids: vi.fn(),
+}));
 vi.mock('../external/igdb', () => ({
   findIgdbGameById: vi.fn(),
   findIgdbGamesByExternalIds: vi.fn(),
@@ -88,6 +92,7 @@ const mockedGogWishlist = vi.mocked(fetchGogWishlist);
 const mockedGogProduct = vi.mocked(fetchGogProduct);
 const mockedPsnWishlist = vi.mocked(fetchPsnWishlist);
 const mockedSteamToken = vi.mocked(steamAccessToken);
+const mockedNsuids = vi.mocked(findNintendoByNsuids);
 const mockedToken = vi.mocked(storeAccessToken);
 
 const entry = (
@@ -152,7 +157,7 @@ async function knownSteamGame(name: string, appId: string) {
 /** L'account, riletto: è la riga che i servizi si passano. */
 async function account(
   userId: string,
-  store: 'steam' | 'gog' | 'psn' = 'steam',
+  store: 'steam' | 'gog' | 'psn' | 'nintendo' = 'steam',
   over: Partial<typeof schema.storeAccounts.$inferInsert> = {},
 ): Promise<StoreAccountRow> {
   const created = await linkStoreAccount(userId, store);
@@ -887,5 +892,149 @@ describe('importStoreWishlist', () => {
 
     await expect(importStoreWishlist(epic)).rejects.toThrow(/Nessuna wishlist/);
     expect(await listOf(acct.id)).toBeUndefined();
+  });
+});
+
+type CatalogHit =
+  Awaited<ReturnType<typeof findNintendoByNsuids>> extends Map<string, infer V>
+    ? V
+    : never;
+
+describe('importStoreWishlist, Nintendo', () => {
+  let userId: string;
+  let nintendo: StoreAccountRow;
+
+  /** Una voce del catalogo europeo, come la rende `findNintendoByNsuids`. */
+  const catalogo = (
+    nsuid: string,
+    title: string,
+    titleId: string | null,
+    isGame = true,
+  ): [string, CatalogHit] => [
+    nsuid,
+    {
+      nsuid,
+      title,
+      titleId,
+      systems: ['Nintendo Switch'],
+      releaseYear: 2025,
+      image: `https://img/${nsuid}.jpg`,
+      isGame,
+    },
+  ];
+
+  beforeEach(async () => {
+    userId = await createUser();
+    nintendo = await account(userId, 'nintendo', { displayName: 'Simone' });
+    mockedNsuids.mockResolvedValue(new Map());
+  });
+
+  it('un gioco che hai già dalla libreria si riconosce dal titleId, con la data del negozio', async () => {
+    const game = await createGame({ igdbId: 288292, name: 'Metroid Prime 4' });
+    await db.insert(schema.externalIds).values({
+      gameId: game.id,
+      source: 'nintendo',
+      externalId: '010012101468c000',
+    });
+    mockedNsuids.mockResolvedValue(
+      new Map([
+        catalogo(
+          '70010000098072',
+          'Metroid Prime 4: Beyond',
+          '010012101468c000',
+        ),
+      ]),
+    );
+    const addedAt = new Date('2026-12-01T10:00:00Z');
+
+    const report = await importStoreWishlist(nintendo, [
+      { nsuid: '70010000098072', addedAt },
+    ]);
+
+    expect(report).toMatchObject({ inList: 1, resolvedByName: 0 });
+    expect(mockedSearch).not.toHaveBeenCalled();
+    expect(mockedById).not.toHaveBeenCalled();
+    expect(await gamesIn(report.listId)).toEqual([
+      { name: 'Metroid Prime 4', addedAt },
+    ]);
+    expect((await listOf(nintendo.id))!.name).toBe('Nintendo · Simone');
+  });
+
+  it('per nome la prima volta, e scrive il titleId — non l’nsuid — in external_ids', async () => {
+    mockedNsuids.mockResolvedValue(
+      new Map([
+        catalogo(
+          '70010000103947',
+          'Hyrule Warriors: L’era dell’esilio',
+          '04003f40232de000',
+        ),
+      ]),
+    );
+    mockedSearch.mockResolvedValue([
+      hit(400001, 'Hyrule Warriors: L’era dell’esilio'),
+    ]);
+
+    const report = await importStoreWishlist(nintendo, [
+      { nsuid: '70010000103947', addedAt: null },
+    ]);
+
+    expect(report).toMatchObject({ inList: 1, resolvedByName: 1 });
+    expect(
+      (await db.select().from(schema.externalIds)).map((r) => [
+        r.source,
+        r.externalId,
+      ]),
+    ).toEqual([['nintendo', '04003f40232de000']]);
+  });
+
+  it('un nsuid che il catalogo non ha resta da sistemare, col link al negozio e senza cercarlo per nome', async () => {
+    const report = await importStoreWishlist(nintendo, [
+      { nsuid: '70010000000001', addedAt: null },
+    ]);
+
+    expect(report).toMatchObject({ inList: 0, unresolved: 1 });
+    expect(mockedSearch).not.toHaveBeenCalled();
+    expect(await unresolvedOf(nintendo.id)).toMatchObject([
+      {
+        store: 'nintendo',
+        externalId: '70010000000001',
+        name: 'Nintendo 70010000000001',
+        storePage: '70010000000001',
+      },
+    ]);
+  });
+
+  it('un DLC non si cerca per nome e il suo titleId non si scrive: è quello del gioco base', async () => {
+    mockedNsuids.mockResolvedValue(
+      new Map([
+        catalogo(
+          '70050000000001',
+          'Un pass di espansione',
+          '010012101468c000',
+          false,
+        ),
+      ]),
+    );
+
+    const report = await importStoreWishlist(nintendo, [
+      { nsuid: '70050000000001', addedAt: null },
+    ]);
+
+    expect(report).toMatchObject({ inList: 0, unresolved: 1 });
+    expect(mockedSearch).not.toHaveBeenCalled();
+    expect(await db.select().from(schema.externalIds)).toEqual([]);
+    expect(await unresolvedOf(nintendo.id)).toMatchObject([
+      {
+        name: 'Un pass di espansione',
+        imageUrl: 'https://img/70050000000001.jpg',
+      },
+    ]);
+  });
+
+  it('senza le voci del job non legge niente: Nintendo non si legge dal worker', async () => {
+    await expect(importStoreWishlist(nintendo)).rejects.toThrow(
+      'Nessuna wishlist',
+    );
+    expect(mockedNsuids).not.toHaveBeenCalled();
   });
 });
