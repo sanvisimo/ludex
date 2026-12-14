@@ -557,6 +557,10 @@
     "durationAndCritics": "Length and reviews",
     "details": "Details",
     "links": "Links",
+    "prices": "Prices",
+    "pricePcVia": "PC, via {name}",
+    "priceSaleEnds": "Sale ends {date}",
+    "priceRegular": "Regular price: {price}",
     "itadFree": "Free",
     "itadLowShort": "Low",
     "itadOffer": "{price} on {shop}",
@@ -1589,7 +1593,9 @@
       },
       "consolePrices": {
         "title": "Prices for console games",
-        "text": "The lowest price for console games too, not just PC ones."
+        "p1": "The «Prices» card on the game page shows, next to the lowest PC deal, the current price on PlayStation Store, Xbox and Nintendo eShop, with the discount and, where the store gives it, when it ends.",
+        "p2": "In store wishlists each card shows that store's price; in your own lists the lowest one, with its store's icon.",
+        "p3": "Italian market prices, from the stores' public catalogs: no account needs to be linked."
       },
       "gameOwners": {
         "title": "In how many piles",
@@ -1780,7 +1786,8 @@
       "igdb": "IGDB",
       "hltb": "HowLongToBeat",
       "opencritic": "OpenCritic",
-      "metacritic": "Metacritic"
+      "metacritic": "Metacritic",
+      "nintendo_eshop": "Nintendo eShop"
     },
     "bucket": {
       "pending": "Queued",
@@ -2130,7 +2137,10 @@
         "wikidata": "Wikidata",
         "itad": "IsThereAnyDeal",
         "steam_api": "Steam Web API",
-        "steam_store": "Steam Store"
+        "steam_store": "Steam Store",
+        "xbox_catalog": "Xbox catalog",
+        "psn_store": "PlayStation Store",
+        "nintendo_eshop": "Nintendo eShop"
       },
       "limits": {
         "igdb": "4 per second",
@@ -2140,7 +2150,10 @@
         "wikidata": "none fixed · ours: in bulk, rarely",
         "itad": "1000 per 5 minutes",
         "steam_api": "100,000 per day",
-        "steam_store": "none published"
+        "steam_store": "none published",
+        "xbox_catalog": "none published · us: 100 products per request",
+        "psn_store": "none published · us: at most 30 per call",
+        "nintendo_eshop": "none published · us: 50 prices per request"
       },
       "accountsToReconnect": "Accounts to reconnect",
       "overview": "Overview",

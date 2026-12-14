@@ -362,4 +362,21 @@ describe('reopenSourcesForNewExternalIds', () => {
     expect(riaperte).toEqual([]);
     expect(await rowOf(game.id, 'hltb')).toMatchObject({ status: 'not_found' });
   });
+
+  it('un titleId Nintendo riapre il not_found di nintendo_eshop', async () => {
+    const game = await createGame();
+    await setSource({
+      gameId: game.id,
+      source: 'nintendo_eshop',
+      status: 'not_found',
+      reason: 'no_results',
+      attemptedAt: ago.days(2),
+    });
+
+    const riaperte = await reopenSourcesForNewExternalIds([
+      { gameId: game.id, source: 'nintendo' },
+    ]);
+
+    expect(riaperte).toEqual([{ gameId: game.id, source: 'nintendo_eshop' }]);
+  });
 });

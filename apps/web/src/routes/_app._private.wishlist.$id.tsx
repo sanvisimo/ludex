@@ -101,7 +101,7 @@ function WishlistPage() {
   const games = data?.games ?? [];
   const total = data?.total ?? 0;
   const pageCount = Math.ceil(total / size);
-  const priceOf = useCardPrices(games);
+  const priceOf = useCardPrices(games, data?.store);
 
   const paging = (patch: Partial<WishlistSearch>) =>
     validateWishlistSearch({ ...search, ...patch });

@@ -557,6 +557,10 @@
     "durationAndCritics": "Durata e critica",
     "details": "Dettagli",
     "links": "Link",
+    "prices": "Prezzi",
+    "pricePcVia": "PC, via {name}",
+    "priceSaleEnds": "Sconto fino al {date}",
+    "priceRegular": "Prezzo pieno: {price}",
     "itadFree": "Gratis",
     "itadLowShort": "Minimo",
     "itadOffer": "{price} su {shop}",
@@ -1588,7 +1592,9 @@
       },
       "consolePrices": {
         "title": "I prezzi dei giochi console",
-        "text": "Il prezzo più basso anche per i giochi delle console, non solo per quelli PC."
+        "p1": "Nella pagina del gioco la card «Prezzi» mostra, accanto all'offerta più bassa per PC, il prezzo di adesso su PlayStation Store, Xbox e Nintendo eShop, con lo sconto e, dove il negozio la dice, la sua scadenza.",
+        "p2": "Nelle wishlist dei negozi ogni card ha il prezzo di quel negozio; nelle tue liste il più basso, con l'icona del suo negozio.",
+        "p3": "Prezzi del mercato italiano, dai cataloghi pubblici dei negozi: non serve collegare nessun account."
       },
       "gameOwners": {
         "title": "In quante pile",
@@ -1779,7 +1785,8 @@
       "igdb": "IGDB",
       "hltb": "HowLongToBeat",
       "opencritic": "OpenCritic",
-      "metacritic": "Metacritic"
+      "metacritic": "Metacritic",
+      "nintendo_eshop": "Nintendo eShop"
     },
     "bucket": {
       "pending": "In coda",
@@ -2129,7 +2136,10 @@
         "wikidata": "Wikidata",
         "itad": "IsThereAnyDeal",
         "steam_api": "Steam Web API",
-        "steam_store": "Steam Store"
+        "steam_store": "Steam Store",
+        "xbox_catalog": "Catalogo Xbox",
+        "psn_store": "PlayStation Store",
+        "nintendo_eshop": "Nintendo eShop"
       },
       "limits": {
         "igdb": "4 al secondo",
@@ -2139,7 +2149,10 @@
         "wikidata": "nessuno fisso · noi: in blocco, di rado",
         "itad": "1000 ogni 5 minuti",
         "steam_api": "100.000 al giorno",
-        "steam_store": "nessuno pubblicato"
+        "steam_store": "nessuno pubblicato",
+        "xbox_catalog": "nessuno pubblicato · noi: 100 prodotti a richiesta",
+        "psn_store": "nessuno pubblicato · noi: al più 30 a chiamata",
+        "nintendo_eshop": "nessuno pubblicato · noi: 50 prezzi a richiesta"
       },
       "accountsToReconnect": "Account da ricollegare",
       "overview": "Panoramica",

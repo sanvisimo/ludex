@@ -33,6 +33,9 @@ export type { EnrichmentSource };
 /** Il `tx` che Drizzle passa dentro `db.transaction`, senza doverlo nominare. */
 type Transaction = Parameters<Parameters<Db['transaction']>[0]>[0];
 
+/** Switch e Switch 2 su IGDB: i giochi per cui si cerca l'nsuid. */
+export const SWITCH_PLATFORM_IGDB_IDS = [130, 508];
+
 export const ENRICHMENT_SOURCES = {
   igdb: {
     // Voti, copertine e sommari si muovono, ma piano: sotto il mese si
@@ -76,6 +79,14 @@ export const ENRICHMENT_SOURCES = {
     // fra i due "Resident Evil 4" è un lancio di moneta. Costo accettato: un
     // gioco che IGDB non conosce non avrà mai una durata.
     requires: 'igdbOk',
+  },
+  nintendo_eshop: {
+    // Un nsuid non cambia, e il ripasso di un gioco agganciato non chiede
+    // niente a Nintendo: la soglia conta solo per i `failed`.
+    staleAfterDays: 365,
+    retryAfterHours: 24,
+    // Solo i giochi Switch: le piattaforme le scrive IGDB.
+    requires: 'switch',
   },
 } as const satisfies Record<
   EnrichmentSource,
@@ -182,8 +193,13 @@ export async function findSourceExternalId(
  * fonte corrente: quando la fonte corrente *è* IGDB le due si sovrapporrebbero,
  * e servirebbe un alias per una condizione che qui si legge in una riga.
  */
-function requirement(requires: 'igdbId' | 'igdbOk') {
+function requirement(requires: 'igdbId' | 'igdbOk' | 'switch') {
   if (requires === 'igdbId') return isNotNull(schema.games.igdbId);
+  if (requires === 'switch')
+    return sql`${schema.games.platformIgdbIds} && array[${sql.join(
+      SWITCH_PLATFORM_IGDB_IDS.map((id) => sql`${id}::int`),
+      sql`, `,
+    )}]`;
   return sql`exists (
     select 1 from game_sources igdb
     where igdb.game_id = ${schema.games.id} and igdb.source = 'igdb' and igdb.status = 'ok'
@@ -195,14 +211,15 @@ function requirement(requires: 'igdbId' | 'igdbOk') {
  *
  * Un `not_found` è definitivo rispetto a ciò che sapevamo quando l'abbiamo
  * scritto, e la spazzata giustamente non lo ripesca: a riaprirlo dev'essere
- * l'arrivo di un id nuovo in `external_ids`. Qui c'è solo l'appid Steam, perché
- * è l'unico id su cui una fonte verifica l'identità: HLTB lo trova dichiarato
- * nella sua pagina, Metacritic nel link della scheda Steam. OpenCritic no — lui
- * l'appid non lo guarda, e riaprirlo spenderebbe una ricerca per la stessa
- * risposta.
+ * l'arrivo di un id nuovo in `external_ids`. Ci sono solo gli id su cui una
+ * fonte verifica l'identità: l'appid Steam, che HLTB trova dichiarato nella
+ * sua pagina e Metacritic nel link della scheda Steam, e il `titleId` Nintendo,
+ * che aggancia l'nsuid senza passare dal nome. OpenCritic no — lui l'appid non
+ * lo guarda, e riaprirlo spenderebbe una ricerca per la stessa risposta.
  */
 const REOPENED_BY: Partial<Record<Store, EnrichmentSource[]>> = {
   steam: ['hltb', 'metacritic'],
+  nintendo: ['nintendo_eshop'],
 };
 
 /**

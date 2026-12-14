@@ -286,12 +286,14 @@ export const hiddenKindValues = [
 export const scoreSourceValues = ['igdb', 'opencritic', 'metacritic'] as const;
 
 // Le fonti che l'enrichment interroga, una riga di `game_sources` ciascuna.
-// SteamGridDB è fra le fonti di dati ma non ha un enrichment.
+// SteamGridDB è fra le fonti di dati ma non ha un enrichment. `nintendo_eshop`
+// non porta dati: aggancia l'nsuid, che serve al prezzo (prezzi console).
 export const enrichmentSourceValues = [
   'igdb',
   'hltb',
   'opencritic',
   'metacritic',
+  'nintendo_eshop',
 ] as const;
 
 // Le fonti esterne di cui contiamo le chiamate, al giorno (sezione Uso
@@ -299,6 +301,8 @@ export const enrichmentSourceValues = [
 // la Web API (`api.steampowered.com`) ne dichiara uno per chiave, lo store
 // (`store.steampowered.com`) nessuno ma risponde 429. I negozi collegati per
 // utente (GOG, PSN, Xbox…) non ci sono: poche chiamate, e nessun limite noto.
+// Ci sono invece i loro cataloghi pubblici, da cui vengono i prezzi console
+// (plans/prezzi-console.md): li chiede l'apertura delle pagine.
 export const apiCallSourceValues = [
   'igdb',
   'hltb',
@@ -308,6 +312,9 @@ export const apiCallSourceValues = [
   'itad',
   'steam_api',
   'steam_store',
+  'xbox_catalog',
+  'psn_store',
+  'nintendo_eshop',
 ] as const;
 
 // Perché una fonte è `not_found` (11a): il significato di ciascuno è sul tipo
@@ -325,7 +332,12 @@ export const sourceReasonValues = [
 
 // Le fonti dove l'admin scrive l'id a mano (11a). IGDB no: lì l'id sta su
 // `games`, e si cambia collegando il gioco.
-export const manualSourceValues = ['hltb', 'opencritic', 'metacritic'] as const;
+export const manualSourceValues = [
+  'hltb',
+  'opencritic',
+  'metacritic',
+  'nintendo_eshop',
+] as const;
 
 // Le colonne della tabellina «Dati mancanti» dell'admin (11a). Il significato
 // di ciascuna è in `apps/api/src/services/admin-sources.ts`.

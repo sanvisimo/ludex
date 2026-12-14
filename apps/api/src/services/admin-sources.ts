@@ -25,6 +25,7 @@ import {
 
 import { searchHltbGames } from '../external/hltb';
 import { searchMetacriticGames } from '../external/metacritic';
+import { searchNintendoGames } from '../external/nintendo-eshop';
 import {
   openCriticEnabled,
   openCriticQuota,
@@ -109,7 +110,9 @@ export async function missingSummary() {
     })
     .from(gs)
     .innerJoin(schema.games, eq(schema.games.id, gs.gameId))
-    .where(sql`${gs.source} in ('igdb', 'hltb', 'opencritic', 'metacritic')`)
+    .where(
+      sql`${gs.source} in ('igdb', 'hltb', 'opencritic', 'metacritic', 'nintendo_eshop')`,
+    )
     .groupBy(gs.source);
 
   const [withoutIgdb] = await db
@@ -283,12 +286,17 @@ export async function acceptEmptySource(
  * - OpenCritic: `opencritic.com/game/1548/hollow-knight` → `1548`
  * - Metacritic: `metacritic.com/game/hollow-knight/` → `hollow-knight`, che
  *   per Metacritic è l'id: è quello che il client usa per la scheda.
+ * - Nintendo: `ec.nintendo.com/IT/it/titles/70010000033132` → l'nsuid.
  */
 export function parseSourceId(
   source: ManualSource,
   input: string,
 ): string | null {
   const value = input.trim();
+  if (source === 'nintendo_eshop') {
+    const nsuid = value.match(/\/titles\/(\d+)/)?.[1] ?? value;
+    return /^70\d{12}$/.test(nsuid) ? nsuid : null;
+  }
   if (source === 'metacritic') {
     const fromUrl = value.match(/metacritic\.com\/game\/([a-z0-9-]+)/i)?.[1];
     const slug = (fromUrl ?? value).toLowerCase();
@@ -387,6 +395,20 @@ export async function searchSource(source: ManualSource, query: string) {
         name: hit.name,
         releaseYear: hit.releaseYear,
         image: hit.image ?? null,
+      })),
+      searchesLeft: null,
+    };
+  }
+
+  if (source === 'nintendo_eshop') {
+    const hits = await searchNintendoGames(query, 10);
+    return {
+      status: 'ok' as const,
+      hits: hits.map((hit) => ({
+        id: hit.nsuid,
+        name: `${hit.title} · ${hit.systems.join(', ')}`,
+        releaseYear: hit.releaseYear,
+        image: hit.image,
       })),
       searchesLeft: null,
     };

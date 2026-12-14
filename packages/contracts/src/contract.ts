@@ -25,7 +25,7 @@ import {
   EnrichmentSourceSchema,
   GameAdminDetailSchema,
   GameDetailSchema,
-  GamePriceSchema,
+  GamePricesSchema,
   GameSchema,
   GlobalHiddenImportSchema,
   GlobalHiddenKindSchema,
@@ -119,19 +119,20 @@ export const contract = {
       }),
     ),
 
-    // Il prezzo più basso di adesso, per la riga di IsThereAnyDeal. Pubblica come
-    // la scheda, e a parte perché la pagina non aspetti ITAD per mostrarsi. `null`
-    // se la riga non c'è. Non fallisce se ITAD è giù.
-    price: oc
-      .input(z.object({ gameId: z.uuid() }))
-      .output(GamePriceSchema.nullable()),
+    // I prezzi di adesso: la riga di IsThereAnyDeal e una per negozio console.
+    // Pubblica come la scheda, e a parte perché la pagina non aspetti i negozi
+    // per mostrarsi. `itad` è `null` se la riga non c'è. Non fallisce se un
+    // negozio è giù: la sua riga manca.
+    price: oc.input(z.object({ gameId: z.uuid() })).output(GamePricesSchema),
 
-    // Gli stessi prezzi per le card delle liste, in una chiamata sola: ITAD li
-    // chiede in blocco, e una richiesta per card consumerebbe il suo limite. Per
-    // gioco, `null` dove la riga non c'è. 200 come la pagina più grande.
+    // Gli stessi prezzi per le card delle liste, in una chiamata sola: ITAD,
+    // Xbox e Nintendo li chiedono in blocco, e una richiesta per card
+    // consumerebbe i loro limiti. PSN no, e chiede al più 30 giochi non in
+    // cache per chiamata: gli altri restano senza la riga PSN fino alla
+    // prossima. 200 come la pagina più grande.
     prices: oc
       .input(z.object({ gameIds: z.array(z.uuid()).max(200) }))
-      .output(z.record(z.uuid(), GamePriceSchema.nullable())),
+      .output(z.record(z.uuid(), GamePricesSchema)),
 
     // Il dado (15c): un gioco a caso. Pubblica: da loggati pesca dal backlog
     // dentro `filter`, da anonimi dal catalogo (i tipi giocabili della home) e

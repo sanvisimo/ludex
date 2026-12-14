@@ -4,7 +4,11 @@ import {
   storeGameUrl,
   type AdminUnlinkedSort,
 } from '@repo/contracts';
-import type { Medium, Store } from '@repo/contracts/vocabulary';
+import type {
+  EnrichmentSource,
+  Medium,
+  Store,
+} from '@repo/contracts/vocabulary';
 import { db, schema } from '@repo/db';
 import {
   and,
@@ -19,6 +23,7 @@ import {
 } from '@repo/db/orm';
 
 import { findIgdbGameById } from '../external/igdb';
+import { nintendoStoreUrl } from '../external/nintendo-eshop';
 import { enqueueEnrichment } from '../queue/enrichment';
 import { isEmpty } from './admin-sources';
 import { adminOrderBy } from './admin-sort';
@@ -240,9 +245,12 @@ export async function gameAdminDetail(slug: string) {
       ),
     })),
     sources: sources.map((row) => {
-      const source = row.source as
-        'igdb' | 'hltb' | 'opencritic' | 'metacritic';
-      return { ...row, source, url: sourceUrl[source] };
+      const source = row.source as EnrichmentSource;
+      const url =
+        source === 'nintendo_eshop'
+          ? row.externalId && nintendoStoreUrl(row.externalId)
+          : sourceUrl[source];
+      return { ...row, source, url: url ?? null };
     }),
     reports,
   };

@@ -4,6 +4,8 @@ import {
   fetchPsnWishlist,
   parseNpsso,
   parsePlayDuration,
+  parsePsnPrice,
+  psnOffer,
   PsnAuthError,
 } from './psn';
 import {
@@ -250,5 +252,62 @@ describe('fetchPsnWishlist', () => {
     expect(error).not.toBeInstanceOf(PsnAuthError);
     expect(error.message).toContain('500');
     expect(error.message).toContain('giù');
+  });
+});
+
+describe('parsePsnPrice', () => {
+  it('legge i prezzi come li scrive il negozio italiano', () => {
+    expect(parsePsnPrice('€9,99')).toBe(9.99);
+    expect(parsePsnPrice('€129,99')).toBe(129.99);
+    expect(parsePsnPrice('€1.299,99')).toBe(1299.99);
+    expect(parsePsnPrice('Gratis')).toBe(0);
+  });
+
+  it('non inventa un prezzo da un testo che non lo è', () => {
+    expect(parsePsnPrice('Inclusi')).toBeNull();
+    expect(parsePsnPrice('$19.99')).toBeNull();
+    expect(parsePsnPrice(undefined)).toBeNull();
+  });
+});
+
+describe('psnOffer', () => {
+  it("prende la riga dell'acquisto e non quella del Plus", () => {
+    expect(
+      psnOffer([
+        {
+          price: {
+            basePrice: '€69,99',
+            discountedPrice: 'Inclusi',
+            serviceBranding: ['PS_PLUS'],
+          },
+        },
+        {
+          price: {
+            basePrice: '€129,99',
+            discountedPrice: '€38,99',
+            serviceBranding: ['NONE'],
+          },
+        },
+      ]),
+    ).toEqual({
+      amount: 38.99,
+      regular: 129.99,
+      currency: 'EUR',
+      endsAt: null,
+    });
+  });
+
+  it('non dà un prezzo se il gioco si ha solo col Plus', () => {
+    expect(
+      psnOffer([
+        {
+          price: {
+            basePrice: '€69,99',
+            discountedPrice: 'Inclusi',
+            serviceBranding: ['PS_PLUS'],
+          },
+        },
+      ]),
+    ).toBeNull();
   });
 });

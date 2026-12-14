@@ -9,6 +9,7 @@ import {
   fetchXboxTitleHistory,
   findXboxBackcompatOwned,
   openXboxSession,
+  xboxOffer,
   pollXboxDeviceCode,
   productPlatforms,
   refreshXboxTokens,
@@ -476,5 +477,66 @@ describe('Xbox 360 retrocompatibili', () => {
     expect(await findXboxBackcompatOwned(session, storico, new Set())).toEqual(
       new Map([['BXX7GBSDF2KN', 'Catherine']]),
     );
+  });
+});
+
+describe('xboxOffer', () => {
+  const availability = (
+    listPrice: number,
+    msrp: number,
+    extra: Record<string, unknown> = {},
+  ) => ({
+    Actions: ['Details', 'Purchase'],
+    Conditions: { EndDate: '2026-12-17T09:59:59.0000000Z' },
+    OrderManagementData: {
+      Price: { CurrencyCode: 'EUR', ListPrice: listPrice, MSRP: msrp },
+    },
+    ...extra,
+  });
+
+  it("prende l'acquisto più economico, con la fine dello sconto", () => {
+    expect(
+      xboxOffer({
+        DisplaySkuAvailabilities: [
+          {
+            Availabilities: [
+              availability(69.99, 69.99),
+              availability(27.99, 69.99),
+              { Actions: ['Details', 'License'] },
+            ],
+          },
+        ],
+      }),
+    ).toEqual({
+      amount: 27.99,
+      regular: 69.99,
+      currency: 'EUR',
+      endsAt: '2026-12-17T09:59:59.0000000Z',
+    });
+  });
+
+  it('non scambia il Game Pass a 0 per un prezzo', () => {
+    expect(
+      xboxOffer({
+        DisplaySkuAvailabilities: [
+          {
+            Availabilities: [
+              availability(0, 0, { RemediationRequired: true }),
+              availability(19.99, 19.99),
+            ],
+          },
+        ],
+      }),
+    ).toEqual({ amount: 19.99, regular: 19.99, currency: 'EUR', endsAt: null });
+  });
+
+  it("senza un'offerta in vendita non c'è prezzo", () => {
+    expect(
+      xboxOffer({
+        DisplaySkuAvailabilities: [
+          { Availabilities: [{ Actions: ['Details', 'License'] }] },
+        ],
+      }),
+    ).toBeNull();
   });
 });

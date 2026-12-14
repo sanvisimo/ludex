@@ -40,6 +40,7 @@ import { backfillGamePlatforms } from './services/game-platforms';
 import { enrichGameFromHltb } from './services/hltb-enrichment';
 import { enrichGameFromIgdb } from './services/igdb-enrichment';
 import { enrichGameFromMetacritic } from './services/metacritic-enrichment';
+import { enrichGameFromNintendoEshop } from './services/nintendo-eshop-enrichment';
 import { enrichGameFromOpenCritic } from './services/opencritic-enrichment';
 import { resolveOpenCriticIds } from './services/opencritic-resolve';
 import { importAmazonLibrary } from './services/amazon-import';
@@ -78,6 +79,7 @@ const enrichers = {
   hltb: enrichGameFromHltb,
   opencritic: enrichGameFromOpenCritic,
   metacritic: enrichGameFromMetacritic,
+  nintendo_eshop: enrichGameFromNintendoEshop,
 };
 
 /**

@@ -88,7 +88,11 @@ function relatedRows(gameId: string, related: IgdbRelated[]) {
  * accodarlo qui vorrebbe dire lasciarle spendere all'ordine in cui arrivano gli
  * import. Lo governano la spazzata e `catchup`, che conoscono il budget.
  */
-const FOLLOW_IGDB: EnrichmentSource[] = ['hltb', 'metacritic'];
+const FOLLOW_IGDB: EnrichmentSource[] = [
+  'hltb',
+  'metacritic',
+  'nintendo_eshop',
+];
 
 export type EnrichmentOutcome =
   | { status: 'ok'; name: string; attributes: number }
