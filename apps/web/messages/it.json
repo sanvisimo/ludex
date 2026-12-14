@@ -1592,7 +1592,9 @@
       },
       "consolePrices": {
         "title": "I prezzi dei giochi console",
-        "text": "Il prezzo più basso anche per i giochi delle console, non solo per quelli PC."
+        "p1": "Nella pagina del gioco la card «Prezzi» mostra, accanto all'offerta più bassa per PC, il prezzo di adesso su PlayStation Store, Xbox e Nintendo eShop, con lo sconto e, dove il negozio la dice, la sua scadenza.",
+        "p2": "Nelle wishlist dei negozi ogni card ha il prezzo di quel negozio; nelle tue liste il più basso, con l'icona del suo negozio.",
+        "p3": "Prezzi del mercato italiano, dai cataloghi pubblici dei negozi: non serve collegare nessun account."
       },
       "gameOwners": {
         "title": "In quante pile",

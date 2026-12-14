@@ -1,9 +1,11 @@
 # Il prezzo delle console, dai negozi
 
-**Stato: in corso.** Piano approvato il 14/12/2026. Fatti: i prezzi Xbox e PSN
-nel servizio e nel contratto; l'interfaccia, col wireframe approvato il
-14/12/2026; Nintendo (aggancio dell'nsuid e prezzo, vedi «Nintendo, fatto»).
-Da fare: guardare le card della wishlist nell'app vera.
+**Stato: fatto il 14/12/2026**, quando l'utente ha detto che il lotto è
+pronto; in roadmap «fatto» dallo stesso giorno. Piano approvato il 14/12/2026.
+Dentro: i prezzi Xbox, PSN e Nintendo (aggancio dell'nsuid, vedi «Nintendo,
+fatto») nel servizio e nel contratto, e l'interfaccia col wireframe approvato
+lo stesso giorno. **Non guardate nell'app vera le card della wishlist**:
+l'utente ha scelto di chiudere senza; la pagina del gioco sì.
 
 ## La richiesta
 
