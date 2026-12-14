@@ -1277,7 +1277,7 @@ gli id. Per le voci che IGDB non riconosce, il nome viene da due endpoint **pubb
 "is_free", "header_image", …}}}` (200, `application/json`, `cache-control:
 public,max-age=3600`). Per l'appid di prova rese `type: "game"` e il nome giusto.
   Per un appid che lo store non conosce rende 200 con `{"<appid>": {"success":
-  false}}` (misurato con `999999999`), e vale il ripiego «App <appid>». Con
+false}}` (misurato con `999999999`), e vale il ripiego «App <appid>». Con
   `filters=basic` una sola app per richiesta. **Limite: non raggiunto.**
   `steam:appdetails-probe` (13/10/2026, anonimo, un appid diverso a richiesta)
   fece 220 richieste in 377 s, tutte 200, nessun 429: il ritmo vero è di circa
@@ -1492,3 +1492,24 @@ il `productId` e mai il `conceptId`; i giocati portano il `concept.id` e mai il
 `productId`. Su 49 giocati, **nessuno** ha lo stesso `titleId` di un acquisto
 nella prima pagina, quindi non c'è una copia che li abbia tutti e due: il link
 di una copia viene da ciò da cui la copia è nata, `/product/` o `/concept/`.
+
+## I prezzi console
+
+Il prezzo di adesso, accanto alla riga di IsThereAnyDeal nella pagina del gioco
+e nelle card della wishlist. Misure e scelte in
+[plans/prezzi-console.md](../plans/prezzi-console.md), il codice in
+`apps/api/src/services/store-prices.ts`. Tutto anonimo, mercato IT.
+
+- **Xbox**: il `productId` di `external_ids` (12 caratteri; non gli
+  `xbox360…`), `displaycatalog` con 100 id a richiesta. Vale la disponibilità
+  con `Purchase` e senza `RemediationRequired` (quella è il Game Pass a 0), e
+  se il gioco ha più prodotti il più economico. La fine dello sconto c'è.
+- **PSN**: il **concept**, da `external_ids` o dal link IGDB `/concept/{id}`;
+  il `titleId` della libreria non serve. La query
+  `queryRetrieveTelemetryDataPDPConcept`, una per concept, risponde senza token
+  se l'hash è nella lista di Sony. La riga dell'acquisto è quella di `webctas`
+  con `serviceBranding: ["NONE"]`; il prezzo è testo («€9,99», «Gratis»). **La
+  valuta la decide il locale**, non il prodotto: un prodotto americano costa in
+  euro con `it-IT`. La fine dello sconto non c'è.
+- **Nintendo**: non ancora. Serve l'`nsuid`, che nessuna libreria e nessun link
+  IGDB ci danno: si aggancerà con l'enrichment (punto 1 del piano).

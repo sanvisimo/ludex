@@ -1,3 +1,5 @@
+import { countedFetch } from '../lib/api-calls';
+
 // Client PlayStation Network. Come gli altri sta fuori da `services/`: è
 // l'accesso a un servizio esterno, non logica di dominio.
 //
@@ -492,6 +494,109 @@ async function graphql<T>(
  * risposta è un errore GraphQL che lo dice — `fetchPsnWishlist` lo alza, **non
  * lo scambia per una lista vuota**.
  */
+// --- Il prezzo ---
+
+/**
+ * La query della pagina di un concept sul PS Store. Il gateway accetta **solo**
+ * le query della sua lista (una nostra rende «Query not whitelisted»), e l'hash
+ * non si ricostruisce dal codice del sito: è copiato dal browser il 14/12/2026.
+ * Risponde senza token. Se Sony cambia il sito e l'hash smette di valere, è
+ * questa la riga. Misure in `plans/prezzi-console.md`.
+ */
+const PRICE_QUERY = 'queryRetrieveTelemetryDataPDPConcept';
+const PRICE_QUERY_HASH =
+  '906eef4a71644e7c6c9c7b300b68754e385f01149240c1767bbca493c5d92485';
+const PRICE_TIMEOUT_MS = 5000;
+
+/** Il prezzo di adesso sul negozio italiano. PSN non dice quando finisce lo sconto. */
+export type PsnOffer = {
+  amount: number;
+  regular: number;
+  currency: string;
+  endsAt: null;
+};
+
+type PsnCta = {
+  price?: {
+    basePrice?: string;
+    discountedPrice?: string;
+    serviceBranding?: string[];
+  } | null;
+};
+
+/**
+ * Un prezzo come il negozio italiano lo scrive: «€9,99», «€1.299,99»,
+ * «Gratis». `null` se non è un prezzo in euro: «Inclusi» del Plus, o un testo
+ * nuovo che non conosciamo.
+ */
+export function parsePsnPrice(text: string | undefined): number | null {
+  if (!text) return null;
+  if (/^(gratis|free)$/i.test(text.trim())) return 0;
+  const match = /^€\s?(\d{1,3}(?:\.\d{3})*|\d+),(\d{2})$/.exec(text.trim());
+  if (!match) return null;
+  return Number(`${match[1]!.replaceAll('.', '')}.${match[2]}`);
+}
+
+/**
+ * Fra le righe di `webctas`, l'acquisto: quella con `serviceBranding` `NONE`.
+ * Quella `PS_PLUS` dice «Inclusi» per i giochi del catalogo, e non è un prezzo.
+ */
+export function psnOffer(ctas: PsnCta[]): PsnOffer | null {
+  for (const cta of ctas) {
+    const price = cta.price;
+    if (!price?.serviceBranding?.includes('NONE')) continue;
+    const regular = parsePsnPrice(price.basePrice);
+    const amount = parsePsnPrice(price.discountedPrice);
+    if (regular === null || amount === null) continue;
+    return {
+      amount,
+      regular: Math.max(regular, amount),
+      currency: 'EUR',
+      endsAt: null,
+    };
+  }
+  return null;
+}
+
+/**
+ * Il prezzo del prodotto predefinito di un concept, `null` se il concept non
+ * c'è, non ha un prodotto o non si compra. Una richiesta per concept: la query
+ * non ne accetta di più. Il locale è fisso, e decide la valuta: lo stesso
+ * prodotto americano costa in euro con `it-IT` e in dollari con `en-US`.
+ */
+export async function fetchPsnConceptPrice(
+  conceptId: string,
+): Promise<PsnOffer | null> {
+  const url = new URL(GRAPHQL_URL);
+  url.searchParams.set('operationName', PRICE_QUERY);
+  url.searchParams.set('variables', JSON.stringify({ conceptId }));
+  url.searchParams.set(
+    'extensions',
+    JSON.stringify({
+      persistedQuery: { version: 1, sha256Hash: PRICE_QUERY_HASH },
+    }),
+  );
+  const response = await countedFetch('psn_store', url, {
+    headers: {
+      Accept: 'application/json',
+      ...GRAPHQL_HEADERS,
+      'X-PSN-Store-Locale-Override': 'it-IT',
+      'Accept-Language': 'it-IT',
+      'x-apollo-operation-name': PRICE_QUERY,
+    },
+    signal: AbortSignal.timeout(PRICE_TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`PSN prezzo: ${response.status}`);
+  const body = (await response.json()) as {
+    data?: {
+      conceptRetrieve?: {
+        defaultProduct?: { webctas?: PsnCta[] | null } | null;
+      } | null;
+    };
+  };
+  return psnOffer(body.data?.conceptRetrieve?.defaultProduct?.webctas ?? []);
+}
+
 const WISHLIST_URL = 'https://m.np.playstation.com/api/graphql/v1/op';
 const WISHLIST_QUERY_HASH =
   '571149e8aa4d76af7dd33b92e1d6f8f828ebc5fa8f0f6bf51a8324a0e6d71324';
@@ -759,7 +864,7 @@ export async function fetchPsnPlayedTitlesRaw(
 ): Promise<Record<string, unknown>[]> {
   const titles: Record<string, unknown>[] = [];
 
-  for (let offset = 0; ; ) {
+  for (let offset = 0; ;) {
     const url = new URL(GAMELIST_URL.replace('{accountId}', accountId));
     url.searchParams.set('limit', '200');
     url.searchParams.set('offset', String(offset));

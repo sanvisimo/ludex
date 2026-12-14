@@ -62,7 +62,7 @@ import { mergeGames, previewMerge } from '../services/admin-merge';
 import { findUserForRoleChange, listUsers } from '../services/admin-users';
 import { adminUsage } from '../services/admin-usage';
 import { listHomeBands } from '../services/home';
-import { findGamePrice, findGamePrices } from '../services/itad';
+import { findPrice, findPrices } from '../services/store-prices';
 import {
   createPlaylist,
   deletePlaylist,
@@ -267,12 +267,12 @@ export const router = os.router({
         return { game, entry };
       }),
 
-    price: os.games.price.handler(({ input }) => findGamePrice(input.gameId)),
+    price: os.games.price.handler(({ input }) => findPrice(input.gameId)),
 
     prices: os.games.prices
       .use(authed)
       .handler(async ({ input }) =>
-        Object.fromEntries(await findGamePrices(input.gameIds)),
+        Object.fromEntries(await findPrices(input.gameIds)),
       ),
 
     random: os.games.random

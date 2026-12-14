@@ -1,6 +1,7 @@
 # Il prezzo delle console, dai negozi
 
-**Stato: piano**, da approvare. Deciso il 14/12/2026.
+**Stato: in corso.** Piano approvato il 14/12/2026. Fatti: i prezzi Xbox e PSN
+nel servizio e nel contratto. Da fare: l'interfaccia (wireframe), poi Nintendo.
 
 ## La richiesta
 

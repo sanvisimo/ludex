@@ -217,6 +217,29 @@ export const GamePriceSchema = z.object({
 });
 export type GamePrice = z.infer<typeof GamePriceSchema>;
 
+/**
+ * Il prezzo di adesso su un negozio console, nel mercato italiano
+ * (`plans/prezzi-console.md`). `regular` è il prezzo pieno: più alto di
+ * `amount` se c'è uno sconto. `endsAt` è la fine dello sconto, nulla dove il
+ * negozio non la dice (PSN).
+ */
+export const StorePriceSchema = z.object({
+  store: z.enum(['psn', 'xbox', 'nintendo']),
+  url: z.string(),
+  amount: z.number(),
+  regular: z.number(),
+  currency: z.string(),
+  endsAt: z.string().nullable(),
+});
+export type StorePrice = z.infer<typeof StorePriceSchema>;
+
+/** Le righe dei prezzi di un gioco: IsThereAnyDeal per il PC, e le console. */
+export const GamePricesSchema = z.object({
+  itad: GamePriceSchema.nullable(),
+  stores: z.array(StorePriceSchema),
+});
+export type GamePrices = z.infer<typeof GamePricesSchema>;
+
 export const GameDetailSchema = GameSchema.extend({
   summary: z.string().nullable(),
   coverWidth: z.number().int().nullable(),

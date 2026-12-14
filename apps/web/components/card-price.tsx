@@ -15,7 +15,7 @@ export function useCardPrices(games: HomeGame[]) {
     enabled: gameIds.length > 0,
   });
   return (game: HomeGame) => (
-    <CardPrice price={game.status ? null : (data?.[game.id] ?? null)} />
+    <CardPrice price={game.status ? null : (data?.[game.id]?.itad ?? null)} />
   );
 }
 

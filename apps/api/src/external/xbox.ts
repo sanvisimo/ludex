@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import { countedFetch } from '../lib/api-calls';
+
 // Client Xbox (9e). Come gli altri sta fuori da `services/`: è l'accesso a un
 // servizio esterno, non logica di dominio.
 //
@@ -679,6 +681,103 @@ export async function fetchXboxCatalog(
       if (product.ProductId) {
         out.set(product.ProductId.toUpperCase(), productPlatforms(product));
       }
+    }
+  }
+  return out;
+}
+
+// --- I prezzi ---
+
+/** Un prezzo di adesso, nel mercato `XBOX_MARKET`. */
+export type XboxOffer = {
+  amount: number;
+  regular: number;
+  currency: string;
+  endsAt: string | null;
+};
+
+type PricedProduct = {
+  ProductId?: string;
+  DisplaySkuAvailabilities?: {
+    Availabilities?: {
+      Actions?: string[];
+      RemediationRequired?: boolean;
+      Conditions?: { EndDate?: string };
+      OrderManagementData?: {
+        Price?: { CurrencyCode?: string; ListPrice?: number; MSRP?: number };
+      };
+    }[];
+  }[];
+};
+
+// Il catalogo accetta 100 id a richiesta (misurato con
+// `console-prices:probe`), e il timeout è stretto perché la chiamata arriva
+// dall'apertura di una pagina.
+const PRICE_BATCH = 100;
+const PRICE_TIMEOUT_MS = 5000;
+
+/**
+ * Il prezzo di un prodotto del catalogo, `null` se non si compra. Le
+ * disponibilità sono tante, e solo una è l'acquisto: quella con `Purchase`
+ * senza `RemediationRequired`, che è il Game Pass a 0, nella valuta del
+ * mercato. Se ce n'è più d'una vale la più economica.
+ */
+export function xboxOffer(product: PricedProduct): XboxOffer | null {
+  let best: XboxOffer | null = null;
+  for (const availability of product.DisplaySkuAvailabilities?.[0]
+    ?.Availabilities ?? []) {
+    const price = availability.OrderManagementData?.Price;
+    if (
+      !availability.Actions?.includes('Purchase') ||
+      availability.RemediationRequired ||
+      price?.ListPrice === undefined ||
+      !price.CurrencyCode
+    ) {
+      continue;
+    }
+    const amount = price.ListPrice;
+    const regular = Math.max(price.MSRP ?? amount, amount);
+    // La fine di un'offerta senza scadenza è il 9998.
+    const end = availability.Conditions?.EndDate;
+    const endsAt =
+      amount < regular && end && !end.startsWith('99') ? end : null;
+    if (!best || amount < best.amount) {
+      best = { amount, regular, currency: price.CurrencyCode, endsAt };
+    }
+  }
+  return best;
+}
+
+/**
+ * I prezzi di adesso, in blocchi da 100. Pubblico, senza l'account. Un
+ * prodotto che non si compra, o che il catalogo non conosce, ha `null`.
+ */
+export async function fetchXboxPrices(
+  productIds: string[],
+): Promise<Map<string, XboxOffer | null>> {
+  const out = new Map<string, XboxOffer | null>();
+  for (let i = 0; i < productIds.length; i += PRICE_BATCH) {
+    const page = productIds.slice(i, i + PRICE_BATCH);
+    const response = await countedFetch(
+      'xbox_catalog',
+      `${CATALOG_URL}?${new URLSearchParams({
+        bigIds: page.join(','),
+        market: XBOX_MARKET,
+        languages: 'it-IT',
+      })}`,
+      {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(PRICE_TIMEOUT_MS),
+      },
+    );
+    if (!response.ok) throw new Error(`Xbox prezzi: ${response.status}`);
+    const body = (await response.json()) as { Products?: PricedProduct[] };
+    const found = new Map(
+      (body.Products ?? []).map((p) => [p.ProductId?.toUpperCase(), p]),
+    );
+    for (const id of page) {
+      const product = found.get(id.toUpperCase());
+      out.set(id, product ? xboxOffer(product) : null);
     }
   }
   return out;

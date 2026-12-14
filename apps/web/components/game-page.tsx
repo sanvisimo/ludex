@@ -463,9 +463,10 @@ export function DurationAndCritics({
 export function GamePriceCard({ game }: { game: GameDetail }) {
   const t = useTranslations('game');
   const format = useFormatter();
-  const { data: price } = useQuery(
+  const { data } = useQuery(
     api.games.price.queryOptions({ input: { gameId: game.id } }),
   );
+  const price = data?.itad;
   if (!price) return null;
 
   const { current } = price;

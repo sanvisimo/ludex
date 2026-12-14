@@ -98,6 +98,15 @@ fonte con un limite va contato lì, con la sua voce in `apiCallSourceValues`.
   i dati non si alterano, compresi i tag affiliati degli `itad.link`; vietato far
   credere di essere affiliati a ITAD o fare un'app concorrente.
 
+- **Prezzi console** — PSN e Xbox dai cataloghi pubblici dei negozi, senza
+  account, mercato IT, accanto alla riga di ITAD (`services/store-prices.ts`,
+  `plans/prezzi-console.md`). Come ITAD il prezzo sta in Redis tre ore, anche
+  «non si compra». Xbox chiede 100 prodotti a richiesta; PSN uno solo, con la
+  query persistente della pagina del concept, il cui hash è copiato dal
+  browser: se Sony cambia il sito e smette di valere, le righe PSN spariscono e
+  l'hash va ripreso. Sulle card della wishlist PSN chiede al più 30 concept
+  non in cache per chiamata. Contate come `xbox_catalog` e `psn_store`.
+
 - **Wikidata** — non è una fonte di dati, è un'**anagrafe di identificativi**:
   tiene sullo stesso item lo slug IGDB (P5794) e l'id OpenCritic (P2864). Una
   query SPARQL aggancia centinaia di giochi senza spendere una ricerca: sulla

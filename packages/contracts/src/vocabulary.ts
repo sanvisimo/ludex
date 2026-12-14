@@ -299,6 +299,8 @@ export const enrichmentSourceValues = [
 // la Web API (`api.steampowered.com`) ne dichiara uno per chiave, lo store
 // (`store.steampowered.com`) nessuno ma risponde 429. I negozi collegati per
 // utente (GOG, PSN, Xbox…) non ci sono: poche chiamate, e nessun limite noto.
+// Ci sono invece i loro cataloghi pubblici, da cui vengono i prezzi console
+// (plans/prezzi-console.md): li chiede l'apertura delle pagine.
 export const apiCallSourceValues = [
   'igdb',
   'hltb',
@@ -308,6 +310,8 @@ export const apiCallSourceValues = [
   'itad',
   'steam_api',
   'steam_store',
+  'xbox_catalog',
+  'psn_store',
 ] as const;
 
 // Perché una fonte è `not_found` (11a): il significato di ciascuno è sul tipo

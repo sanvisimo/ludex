@@ -2129,7 +2129,9 @@
         "wikidata": "Wikidata",
         "itad": "IsThereAnyDeal",
         "steam_api": "Steam Web API",
-        "steam_store": "Steam Store"
+        "steam_store": "Steam Store",
+        "xbox_catalog": "Catalogo Xbox",
+        "psn_store": "PlayStation Store"
       },
       "limits": {
         "igdb": "4 al secondo",
@@ -2139,7 +2141,9 @@
         "wikidata": "nessuno fisso · noi: in blocco, di rado",
         "itad": "1000 ogni 5 minuti",
         "steam_api": "100.000 al giorno",
-        "steam_store": "nessuno pubblicato"
+        "steam_store": "nessuno pubblicato",
+        "xbox_catalog": "nessuno pubblicato · noi: 100 prodotti a richiesta",
+        "psn_store": "nessuno pubblicato · noi: al più 30 a chiamata"
       },
       "accountsToReconnect": "Account da ricollegare",
       "overview": "Panoramica",
