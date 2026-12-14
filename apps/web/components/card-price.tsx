@@ -1,54 +1,108 @@
-import type { GamePrice, HomeGame } from '@repo/contracts';
-import { BrandIcon, brandTitle, Tooltip } from '@repo/ui';
+import type { HomeGame, Store } from '@repo/contracts';
+import { BrandIcon, brandTitle, Tooltip, type Brand } from '@repo/ui';
 import { ArrowUpRight } from '@repo/ui/icons';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'use-intl';
 
+import {
+  type CardOffer,
+  discountPercent,
+  pickCardPrice,
+} from '@/lib/card-price';
+import { useStoreLabels } from '@/lib/labels';
 import { api } from '@/lib/orpc';
+import { STORE_BRAND } from '@/lib/store-brand';
 
 import './card-price.css';
 
-export function useCardPrices(games: HomeGame[]) {
+/** `store` è il negozio della fascia: lì la card mostra il suo prezzo. */
+export function useCardPrices(games: HomeGame[], store?: Store) {
   const gameIds = games.filter((game) => !game.status).map((game) => game.id);
   const { data } = useQuery({
     ...api.games.prices.queryOptions({ input: { gameIds } }),
     enabled: gameIds.length > 0,
   });
   return (game: HomeGame) => (
-    <CardPrice price={game.status ? null : (data?.[game.id]?.itad ?? null)} />
+    <CardPrice
+      offer={game.status ? null : pickCardPrice(data?.[game.id], store)}
+    />
   );
 }
 
-function CardPrice({ price }: { price: GamePrice | null }) {
+type CardView = {
+  url: string;
+  amount: number | null;
+  currency: string;
+  shop: string;
+  brand: Brand;
+  brandName: string;
+  badge: { full: string; short: string } | null;
+};
+
+function useCardView(offer: CardOffer | null): CardView | null {
   const t = useTranslations('game');
   const format = useFormatter();
-  if (!price) return <div className="wishlist-price-slot" aria-hidden="true" />;
+  const storeLabels = useStoreLabels();
+  if (!offer) return null;
 
-  const { current } = price;
-  const priceText = current
-    ? current.amount === 0
+  if (offer.source === 'itad') {
+    const { url, current } = offer.price;
+    return {
+      url,
+      amount: current?.amount ?? null,
+      currency: current?.currency ?? 'EUR',
+      shop: current?.shop ?? 'ITAD',
+      brand: 'itad',
+      brandName: brandTitle('itad'),
+      badge: current?.historicalLow
+        ? { full: t('itadHistoricalLow'), short: t('itadLowShort') }
+        : null,
+    };
+  }
+
+  const price = offer.price;
+  const cut = discountPercent(price);
+  const cutText = format.number(-cut / 100, { style: 'percent' });
+  return {
+    url: price.url,
+    amount: price.amount,
+    currency: price.currency,
+    shop: storeLabels[price.store],
+    brand: STORE_BRAND[price.store] ?? 'itad',
+    brandName: storeLabels[price.store],
+    badge: cut > 0 ? { full: cutText, short: cutText } : null,
+  };
+}
+
+function CardPrice({ offer }: { offer: CardOffer | null }) {
+  const t = useTranslations('game');
+  const format = useFormatter();
+  const view = useCardView(offer);
+  if (!view) return <div className="wishlist-price-slot" aria-hidden="true" />;
+
+  const priced = view.amount !== null;
+  const priceText = !priced
+    ? t('itadPriceUnavailable')
+    : view.amount === 0
       ? t('itadFree')
-      : format.number(current.amount, {
+      : format.number(view.amount!, {
           style: 'currency',
-          currency: current.currency,
-        })
-    : t('itadPriceUnavailable');
+          currency: view.currency,
+        });
   const hint = [
-    current
-      ? t('itadOffer', { price: priceText, shop: current.shop })
-      : priceText,
-    current?.historicalLow ? t('itadHistoricalLow') : null,
+    priced ? t('itadOffer', { price: priceText, shop: view.shop }) : priceText,
+    view.badge?.full,
   ]
     .filter(Boolean)
     .join(' · ');
-  const label = `${hint} — ${t('openOn', { name: brandTitle('itad') })}`;
+  const label = `${hint} — ${t('openOn', { name: view.brandName })}`;
 
   return (
     <div className="wishlist-price-slot">
       <Tooltip content={label}>
         <a
           className="wishlist-price"
-          href={price.url}
+          href={view.url}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={label}
@@ -56,27 +110,25 @@ function CardPrice({ price }: { price: GamePrice | null }) {
           <span className="wishlist-price-line">
             <span
               className={
-                current ? 'wishlist-price-amount' : 'wishlist-price-shop'
+                priced ? 'wishlist-price-amount' : 'wishlist-price-shop'
               }
             >
               {priceText}
             </span>
-            {current?.historicalLow && (
+            {view.badge && (
               <span className="wishlist-price-minimum">
                 <span className="wishlist-price-minimum-full">
-                  {t('itadHistoricalLow')}
+                  {view.badge.full}
                 </span>
                 <span className="wishlist-price-minimum-short">
-                  {t('itadLowShort')}
+                  {view.badge.short}
                 </span>
               </span>
             )}
           </span>
           <span className="wishlist-price-line wishlist-price-shop">
-            <BrandIcon brand="itad" size={12} />
-            <span className="wishlist-price-store">
-              {current?.shop ?? 'ITAD'}
-            </span>
+            <BrandIcon brand={view.brand} size={12} />
+            <span className="wishlist-price-store">{view.shop}</span>
             <ArrowUpRight size={13} aria-hidden />
           </span>
         </a>

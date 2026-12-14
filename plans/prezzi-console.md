@@ -1,7 +1,9 @@
 # Il prezzo delle console, dai negozi
 
 **Stato: in corso.** Piano approvato il 14/12/2026. Fatti: i prezzi Xbox e PSN
-nel servizio e nel contratto. Da fare: l'interfaccia (wireframe), poi Nintendo.
+nel servizio e nel contratto; l'interfaccia, col wireframe approvato il
+14/12/2026. Da fare: guardare le card della wishlist nell'app vera, poi
+Nintendo.
 
 ## La richiesta
 
@@ -29,6 +31,10 @@ dalle ricerche, non dalla documentazione letta.
    della regione dell'account): come ITAD, un paese fisso finché non arriva un
    utente fuori dall'Italia. Niente colonna `country` e niente probe sugli
    account.
+4. **Nella fascia di un negozio, il prezzo di quel negozio** (deciso il
+   14/12/2026, sul wireframe): nella wishlist PlayStation una chiave PC non è
+   l'offerta che si cerca. Una fascia console senza il suo prezzo resta vuota,
+   quelle di Steam e GOG mostrano ITAD, le liste a mano il più basso.
 
 ## Cosa c'è già
 
@@ -97,8 +103,14 @@ Riscritta il 14/12/2026 sulle misure qui sotto (la probe è fatta:
 6. **L'interfaccia**, prima in un wireframe Excalidraw da approvare:
    - pagina del gioco: una riga per negozio console, sotto quella di ITAD, con
      il link al negozio;
-   - card della wishlist: lo spazio è per un prezzo solo, quindi il più basso
-     fra ITAD e le console, con l'icona del suo negozio.
+   - card della wishlist: lo spazio è per un prezzo solo, con l'icona del suo
+     negozio: quello della fascia (decisione 4), altrimenti il più basso.
+
+   Fatto: la card «IsThereAnyDeal» della pagina del gioco è diventata
+   «Prezzi», una riga per negozio (`GamePriceCard`); la scelta della card sta
+   in `apps/web/lib/card-price.ts`, coi suoi test. Lo sconto è il prezzo pieno
+   barrato e la percentuale; la fine dello sconto solo dove il negozio la dà
+   (Xbox).
 
    Poi si guardano nell'app vera, tema chiaro e scuro, desktop e telefono.
 

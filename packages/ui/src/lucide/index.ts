@@ -90,6 +90,7 @@ export { Star } from './Star';
 export { SunMoon } from './SunMoon';
 export { Sword } from './Sword';
 export { Swords } from './Swords';
+export { Tag } from './Tag';
 export { Target } from './Target';
 export { ThumbsDown } from './ThumbsDown';
 export { Trash2 } from './Trash2';

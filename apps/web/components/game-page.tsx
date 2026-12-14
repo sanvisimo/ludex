@@ -29,6 +29,7 @@ import {
   Theme,
   XStack,
   YStack,
+  type Brand,
   type GalleryItem,
 } from '@repo/ui';
 import {
@@ -42,6 +43,7 @@ import {
   Library,
   Link2,
   Monitor,
+  Tag,
   Users,
   type IconProps,
 } from '@repo/ui/icons';
@@ -68,6 +70,7 @@ import { SectionTitle } from '@/components/section-title';
 import { useDuration } from '@/lib/duration';
 import { platformIcon, type PlatformIcon } from '@/lib/platform-family';
 import { igdbImageUrl } from '@/lib/igdb-image';
+import { discountPercent } from '@/lib/card-price';
 import { STORE_BRAND } from '@/lib/store-brand';
 import { useStatusLabels, useStoreLabels } from '@/lib/labels';
 import { api } from '@/lib/orpc';
@@ -463,42 +466,152 @@ export function DurationAndCritics({
 export function GamePriceCard({ game }: { game: GameDetail }) {
   const t = useTranslations('game');
   const format = useFormatter();
+  const storeLabels = useStoreLabels();
   const { data } = useQuery(
     api.games.price.queryOptions({ input: { gameId: game.id } }),
   );
-  const price = data?.itad;
-  if (!price) return null;
+  if (!data || (!data.itad && data.stores.length === 0)) return null;
 
-  const { current } = price;
-  const name = brandTitle('itad');
+  const money = (amount: number, currency: string) =>
+    amount === 0
+      ? t('itadFree')
+      : format.number(amount, { style: 'currency', currency });
+  const itad = data.itad;
+  const itadName = brandTitle('itad');
 
   return (
-    <DetailPanel>
-      <LinkRow href={price.url} title={t('openOn', { name })}>
-        <YStack flex={1} gap={8}>
-          <XStack items="center" gap={10}>
-            <BrandIcon brand="itad" size={20} />
-            <DetailPanelTitle>{name}</DetailPanelTitle>
-          </XStack>
-          {current && (
-            <XStack items="center" gap={6}>
-              <Strong fontSize={16}>
-                {current.amount === 0
-                  ? t('itadFree')
-                  : format.number(current.amount, {
-                      style: 'currency',
-                      currency: current.currency,
-                    })}
-              </Strong>
-              <Muted flex={1}>· {current.shop}</Muted>
-              {current.historicalLow && (
+    <DetailPanel label={t('prices')}>
+      <SectionTitle icon={Tag}>{t('prices')}</SectionTitle>
+      <YStack gap={8}>
+        {itad && (
+          <PriceRow
+            href={itad.url}
+            title={t('openOn', { name: itadName })}
+            brand="itad"
+            name={itad.current?.shop ?? itadName}
+            note={t('pricePcVia', { name: itadName })}
+            price={
+              itad.current
+                ? money(itad.current.amount, itad.current.currency)
+                : null
+            }
+            extra={
+              itad.current?.historicalLow ? (
                 <Badge variant="success">{t('itadHistoricalLow')}</Badge>
-              )}
-            </XStack>
-          )}
-        </YStack>
-      </LinkRow>
+              ) : null
+            }
+          />
+        )}
+        {data.stores.map((row) => {
+          const cut = discountPercent(row);
+          const name = storeLabels[row.store];
+          return (
+            <PriceRow
+              key={row.store}
+              href={row.url}
+              title={t('openOn', { name })}
+              brand={STORE_BRAND[row.store] ?? 'itad'}
+              name={name}
+              note={
+                cut > 0 && row.endsAt
+                  ? t('priceSaleEnds', {
+                      date: format.dateTime(new Date(row.endsAt), {
+                        day: 'numeric',
+                        month: 'numeric',
+                      }),
+                    })
+                  : null
+              }
+              price={money(row.amount, row.currency)}
+              extra={
+                cut > 0 ? (
+                  <XStack items="center" gap={6}>
+                    <span className="sr-only">
+                      {t('priceRegular', {
+                        price: money(row.regular, row.currency),
+                      })}
+                    </span>
+                    <Text
+                      render="s"
+                      aria-hidden
+                      fontSize={12}
+                      lineHeight="16px"
+                      color="color11"
+                    >
+                      {money(row.regular, row.currency)}
+                    </Text>
+                    <Badge variant="success">
+                      {format.number(-cut / 100, { style: 'percent' })}
+                    </Badge>
+                  </XStack>
+                ) : null
+              }
+            />
+          );
+        })}
+      </YStack>
     </DetailPanel>
+  );
+}
+
+function PriceRow({
+  href,
+  title,
+  brand,
+  name,
+  note,
+  price,
+  extra,
+}: {
+  href: string;
+  title: string;
+  brand: Brand;
+  name: string;
+  note: string | null;
+  price: string | null;
+  extra: ReactNode;
+}) {
+  const t = useTranslations('game');
+  return (
+    <LinkRow href={href} title={title} tile>
+      <XStack shrink={0}>
+        <BrandIcon brand={brand} size={20} />
+      </XStack>
+      <YStack grow={1} shrink={1} minW={0} gap={2}>
+        <Text
+          fontSize={13}
+          lineHeight="18px"
+          fontWeight="500"
+          color="color12"
+          numberOfLines={1}
+        >
+          {name}
+        </Text>
+        {note && (
+          <Text fontSize={12} lineHeight="16px" color="color11">
+            {note}
+          </Text>
+        )}
+      </YStack>
+      <YStack shrink={0} items="flex-end" gap={4}>
+        {price ? (
+          <Text
+            fontSize={15}
+            lineHeight="20px"
+            fontWeight="600"
+            color="color12"
+            style={{ fontVariantNumeric: 'tabular-nums' }}
+          >
+            {price}
+          </Text>
+        ) : (
+          <Text fontSize={13} lineHeight="18px" color="color11">
+            {t('itadPriceUnavailable')}
+          </Text>
+        )}
+        {extra}
+      </YStack>
+    </LinkRow>
   );
 }
 

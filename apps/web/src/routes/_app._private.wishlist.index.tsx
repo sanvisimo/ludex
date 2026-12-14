@@ -160,7 +160,7 @@ function WishlistBand({
     }),
   );
   const games = band.data?.games ?? [];
-  const priceOf = useCardPrices(games);
+  const priceOf = useCardPrices(games, list.store);
 
   return (
     <ScrollRow
