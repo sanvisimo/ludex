@@ -516,6 +516,60 @@ describe('account di negozio', () => {
       expect(mockedWishlistEnqueue).not.toHaveBeenCalled();
     });
 
+    describe('Nintendo, con le voci portate dal browser', () => {
+      it('accoda le voci, una per nsuid, con le date rilette', async () => {
+        const nintendo = await linkStoreAccount(userId, 'nintendo');
+
+        await expect(
+          requestWishlistImport(userId, nintendo.id, {
+            hasNextPage: false,
+            items: [
+              { nsuid: '70010000098072', addedAt: '2026-12-01T10:00:00Z' },
+              { nsuid: '70010000098072', addedAt: null },
+              { nsuid: '70010000084767', addedAt: 'non è una data' },
+            ],
+          }),
+        ).resolves.toBe('queued');
+
+        expect(mockedWishlistEnqueue).toHaveBeenCalledWith('nintendo', {
+          storeAccountId: nintendo.id,
+          nintendo: [
+            { nsuid: '70010000098072', addedAt: '2026-12-01T10:00:00.000Z' },
+            { nsuid: '70010000084767', addedAt: null },
+          ],
+        });
+      });
+
+      it('senza voci, o con una seconda pagina, non accoda niente', async () => {
+        const nintendo = await linkStoreAccount(userId, 'nintendo');
+
+        await expect(
+          requestWishlistImport(userId, nintendo.id),
+        ).resolves.toEqual({ browserError: 'missing' });
+        await expect(
+          requestWishlistImport(userId, nintendo.id, {
+            hasNextPage: true,
+            items: [{ nsuid: '70010000098072', addedAt: null }],
+          }),
+        ).resolves.toEqual({ browserError: 'too_long' });
+        expect(mockedWishlistEnqueue).not.toHaveBeenCalled();
+      });
+
+      it('le voci di Nintendo non valgono per un altro negozio', async () => {
+        const gog = await linkStoreAccount(userId, 'gog');
+
+        await expect(
+          requestWishlistImport(userId, gog.id, {
+            hasNextPage: false,
+            items: [{ nsuid: '70010000098072', addedAt: null }],
+          }),
+        ).resolves.toBe('queued');
+        expect(mockedWishlistEnqueue).toHaveBeenCalledWith('gog', {
+          storeAccountId: gog.id,
+        });
+      });
+    });
+
     it('un account di un altro utente o scollegato non esiste', async () => {
       const altro = await linkStoreAccount(await createUser(), 'gog');
       const scollegato = await linkStoreAccount(userId, 'gog');

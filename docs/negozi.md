@@ -1308,9 +1308,14 @@ momento in cui l'import l'ha visto la prima volta.
 il punto di partenza indicato è il repository
 [microsoft/xbox-live-api](https://github.com/microsoft/xbox-live-api), che però è l'SDK
 Xbox Live per chi sviluppa giochi, e una ricerca nel codice per «wishlist» non
-trova niente: **non è verificato** che offra la wishlist di un utente. **Nintendo** ha
-una wish list sull'eShop e sul sito, ma nessuna API pubblica per leggerla;
-**Epic** non ne mostra una nelle librerie non ufficiali che abbiamo guardato.
+trova niente: **non è verificato** che offra la wishlist di un utente. **Nintendo** non
+ha un'API pubblica, ma dal 14/12/2026 la wishlist del negozio europeo entra con
+un **preferito del browser** ([piano](../plans/nintendo-wishlist.md)): girando su
+`store.nintendo.com` chiama `POST /api/wishlist/v2/getWishlist` coi cookie del
+negozio, che non lasciano il browser, e torna su PileCue con gli nsuid nel
+frammento dell'indirizzo. Il server riconosce i giochi dal catalogo europeo
+(`titleId`, poi il nome). Niente aggiornamento automatico: senza il browser
+dell'utente non c'è sessione. **Epic** non ne mostra una nelle librerie non ufficiali che abbiamo guardato.
 
 **Com'è fatto** (decisioni del 12/10/2026, aggiornate il 13/10 dopo averlo visto in
 uso; il modello dei dati è in [modello-dati](modello-dati.md)):

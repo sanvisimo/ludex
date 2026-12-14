@@ -50,8 +50,16 @@ export type ImportsSweepJob = { type: 'sweep' };
  * spazzata. Anche qui l'account e nient'altro, e per lo stesso motivo un tipo a
  * parte: i job `{ storeAccountId }` già in Redis sono di libreria e devono
  * restarlo.
+ *
+ * Nintendo porta le voci, già lette quando l'utente ha incollato il cURL: i
+ * cookie del negozio non arrivano mai qui, e gli nsuid non sono un credenziale.
+ * Le date sono stringhe perché passano da JSON.
  */
-export type ImportsWishlistJob = { type: 'wishlist'; storeAccountId: string };
+export type ImportsWishlistJob = {
+  type: 'wishlist';
+  storeAccountId: string;
+  nintendo?: { nsuid: string; addedAt: string | null }[];
+};
 
 /**
  * L'import da CSV (10), per l'account interno di un negozio: le voci del file,
@@ -72,10 +80,7 @@ export type FileJobEntry = Omit<LibraryEntry, 'lastPlayedAt' | 'acquiredAt'> & {
 };
 
 export type ImportsAnyJob =
-  | ImportJob
-  | ImportsSweepJob
-  | ImportsWishlistJob
-  | ImportsFileJob;
+  ImportJob | ImportsSweepJob | ImportsWishlistJob | ImportsFileJob;
 
 export const importsQueue = new Queue<ImportsAnyJob>(IMPORTS_QUEUE, {
   connection: redisConnection,
@@ -188,11 +193,11 @@ const wishlistDedupKey = (storeAccountId: string) =>
  */
 export async function enqueueWishlistImport(
   store: Store,
-  job: { storeAccountId: string },
+  job: Omit<ImportsWishlistJob, 'type'>,
 ) {
   return importsQueue.add(
     `${store}:wishlist`,
-    { type: 'wishlist', storeAccountId: job.storeAccountId },
+    { type: 'wishlist', ...job },
     { deduplication: { id: wishlistDedupKey(job.storeAccountId) } },
   );
 }

@@ -33,10 +33,27 @@ export const storeValues = [
   'nintendo',
 ] as const;
 
-// I negozi di cui si importa la wishlist (15e): Steam, GOG e PlayStation. Gli
-// altri non ne hanno una che si legga (o non si collegano ancora): per loro
+// I negozi di cui si importa la wishlist (15e): Steam, GOG e PlayStation, e
+// Nintendo dal My Nintendo Store (`plans/nintendo-wishlist.md`). Gli altri non
+// ne hanno una che si legga (o non si collegano ancora): per loro
 // `accounts.syncWishlist` rende `BAD_REQUEST`.
-export const wishlistStoreValues = ['steam', 'gog', 'psn'] as const;
+export const wishlistStoreValues = ['steam', 'gog', 'psn', 'nintendo'] as const;
+
+// Le wishlist che legge il browser dell'utente, sulla pagina del negozio, e
+// porta a PileCue: il server non ha niente con cui leggerle, quindi niente
+// aggiornamento automatico. Nintendo: il login della 9d non apre il negozio, e
+// la lista la legge un preferito col codice (`plans/nintendo-wishlist.md`).
+export const browserWishlistStoreValues = ['nintendo'] as const;
+
+export function needsBrowserWishlist(store: string) {
+  return (browserWishlistStoreValues as readonly string[]).includes(store);
+}
+
+// Perché le voci portate dal browser non bastano: `missing` non ci sono,
+// `too_long` la wishlist ha più di una pagina, e allinearla a metà toglierebbe
+// le voci mancanti.
+export const browserWishlistErrorValues = ['missing', 'too_long'] as const;
+export type BrowserWishlistError = (typeof browserWishlistErrorValues)[number];
 
 // Perché l'ultimo import della wishlist di un account non è andato a buon fine,
 // per dirlo sulla scheda. `not_visible`: Steam rende l'elenco vuoto e i «Dettagli

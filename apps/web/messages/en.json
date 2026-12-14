@@ -404,7 +404,25 @@
       "finished": "{name} wishlist updated",
       "finishedFailed": "{name} wishlist not updated: {reason}",
       "importingNotice": "Importing the {name} wishlist…",
-      "openLibraries": "Go to libraries"
+      "openLibraries": "Go to libraries",
+      "nintendo": {
+        "title": "Nintendo wishlist",
+        "description": "Nintendo only shows your wishlist in its own store: a browser bookmark brings it here with one click.",
+        "stepOnce": "The first time: drag this button to your bookmarks bar.",
+        "bookmark": "Nintendo wishlist → PileCue",
+        "dragHint": "Drag it, don't click it. Can't see the bookmarks bar? Ctrl+Shift+B (⌘+Shift+B on Mac).",
+        "dragOnly": "Drag it to your bookmarks bar: it does nothing from here.",
+        "stepEach": "Every time: open your wishlist in the store, signed in to your Nintendo account, and click the bookmark. You come back here and the import starts on its own.",
+        "open": "Open the Nintendo wishlist",
+        "note": "The bookmark only reads your wishlist: your sign-in stays in your browser. It only refreshes by hand, from a computer.",
+        "close": "Close",
+        "wrongPage": "This bookmark works on your store.nintendo.com wishlist: open it and click the bookmark there.",
+        "notLoggedIn": "The Nintendo store doesn't recognise you: sign in with your Nintendo account and try again.",
+        "failed": "I couldn't read your Nintendo wishlist. Try again in a moment.",
+        "tooLong": "Your Nintendo wishlist is longer than one page: I can't read all of it yet, and I won't import half of it.",
+        "notFound": "This bookmark belongs to a Nintendo account that is no longer linked: open it again from the heart on the Nintendo card and drag it again.",
+        "mobileOnly": "The Nintendo wishlist refreshes from a computer, with the browser bookmark."
+      }
     }
   },
   "hidden": {
@@ -1600,6 +1618,12 @@
       "gameOwners": {
         "title": "In how many piles",
         "p1": "On the game page, how many backlogs it is in."
+      },
+      "nintendoWishlist": {
+        "title": "The Nintendo wishlist",
+        "p1": "Store wishlists now include the My Nintendo Store one, next to Steam, GOG and PlayStation, with games matched from the European catalogue.",
+        "p2": "A browser bookmark, dragged once, brings it to PileCue with one click from the wishlist page in the store: the import starts on its own.",
+        "p3": "Your Nintendo sign-in stays in your browser: PileCue never receives it. That is why the list is refreshed by hand, from a computer."
       },
       "mobile": {
         "title": "The phone app",

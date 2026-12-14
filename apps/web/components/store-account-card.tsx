@@ -8,6 +8,7 @@ import {
   hasPlaytime,
   isOneShotStore,
   linkableStoreValues,
+  needsBrowserWishlist,
   storeAccountName,
   wishlistStoreValues,
 } from '@repo/contracts';
@@ -52,6 +53,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type ReactNode } from 'react';
 import { useFormatter, useNow, useTranslations } from 'use-intl';
 
+import { NintendoWishlistDialog } from '@/components/nintendo-wishlist-dialog';
 import { RemoveSteamLoginDialog } from '@/components/remove-steam-login-dialog';
 import { SteamLink } from '@/components/steam-link';
 import { StoreWishlistRow } from '@/components/store-wishlist-row';
@@ -207,6 +209,9 @@ export function StoreAccountCard({
     account.store,
   );
   const syncWishlist = useSyncWishlist(account.id);
+  // Nintendo la porta il preferito del browser: il cuore spiega come.
+  const browserWishlist = needsBrowserWishlist(account.store);
+  const [explainingWishlist, setExplainingWishlist] = useState(false);
 
   const sync = useMutation({
     mutationFn: () => client.accounts.sync({ accountId: account.id }),
@@ -562,7 +567,11 @@ export function StoreAccountCard({
                 aria-label={
                   wishlist ? tWishlist('refresh') : tWishlist('import')
                 }
-                onClick={() => syncWishlist.mutate()}
+                onClick={() =>
+                  browserWishlist
+                    ? setExplainingWishlist(true)
+                    : syncWishlist.mutate(undefined)
+                }
                 disabled={account.wishlistSyncing || syncWishlist.isPending}
               >
                 <Spinner spinning={account.wishlistSyncing}>
@@ -686,6 +695,14 @@ export function StoreAccountCard({
         <PlayedThresholdDialog
           account={changingPlayed ? account : null}
           onOpenChange={setChangingPlayed}
+        />
+      )}
+
+      {browserWishlist && (
+        <NintendoWishlistDialog
+          accountId={account.id}
+          open={explainingWishlist}
+          onOpenChange={setExplainingWishlist}
         />
       )}
 

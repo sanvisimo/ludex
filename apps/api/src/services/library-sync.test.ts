@@ -43,7 +43,7 @@ const minutesAgo = (minutes: number) =>
 
 async function account(
   userId: string,
-  store: 'steam' | 'gog' | 'psn' | 'amazon' | 'ea',
+  store: 'steam' | 'gog' | 'psn' | 'amazon' | 'ea' | 'nintendo',
   over: Partial<typeof schema.storeAccounts.$inferInsert> = {},
 ) {
   const row = await linkStoreAccount(userId, store);
@@ -230,7 +230,7 @@ describe('enqueueImportsOnOpen', () => {
 /** Un account con la sua lista di negozio, come la lascia il primo import. */
 async function withList(
   userId: string,
-  store: 'steam' | 'gog' | 'psn' | 'amazon',
+  store: 'steam' | 'gog' | 'psn' | 'amazon' | 'nintendo',
   over: Partial<typeof schema.storeAccounts.$inferInsert> = {},
 ) {
   const id = await account(userId, store, over);
@@ -321,6 +321,12 @@ describe('findAccountsDueForWishlist', () => {
     await withList(userId, 'steam', { ...old, autoSync: false });
     const acceso = await withList(userId, 'gog', old);
     expect(await dueWishlist()).toEqual([acceso]);
+  });
+
+  it('Nintendo non è mai dovuta: si legge solo col cURL che incolla l’utente', async () => {
+    await withList(userId, 'nintendo', { wishlistSyncedAt: daysAgo(30) });
+    await withList(userId, 'nintendo');
+    expect(await dueWishlist()).toEqual([]);
   });
 
   it('un negozio senza wishlist non c’è, anche se avesse una lista', async () => {

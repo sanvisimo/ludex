@@ -1,5 +1,5 @@
 import type { HomeGame, WishlistSort } from '@repo/contracts';
-import { wishlistSortValues } from '@repo/contracts';
+import { needsBrowserWishlist, wishlistSortValues } from '@repo/contracts';
 import {
   Button,
   ClearableInput,
@@ -137,7 +137,11 @@ export default function WishlistPage() {
               {
                 key: 'sync',
                 label: t('sync'),
-                onPress: () => sync.mutate(first.storeAccountId!),
+                // Nintendo la porta il preferito del browser, dal computer.
+                onPress: () =>
+                  first.store && needsBrowserWishlist(first.store)
+                    ? Alert.alert(t('sync'), t('syncFromComputer'))
+                    : sync.mutate(first.storeAccountId!),
               },
             ]
           : []),

@@ -3,7 +3,7 @@ import { Button, EmptyState, Skeleton, YStack, toast } from '@repo/ui';
 import { Library } from '@repo/ui/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { AccountSectionHeader } from '@/components/account-section';
@@ -13,7 +13,12 @@ import { CsvImportPanel } from '@/components/csv-import';
 import { RenameAccountDialog } from '@/components/rename-account-dialog';
 import { StoreAccountCard } from '@/components/store-account-card';
 import { UnlinkAccountDialog } from '@/components/unlink-account-dialog';
+import { useSyncWishlist } from '@/components/use-sync-wishlist';
 import { useApiErrorMessage } from '@/lib/api-error';
+import {
+  type NintendoWishlistFromBrowser,
+  readNintendoWishlistHash,
+} from '@/lib/nintendo-bookmarklet';
 import { api, client } from '@/lib/orpc';
 
 export const Route = createFileRoute('/_app/account/libraries')({
@@ -63,6 +68,7 @@ function LibrariesSection() {
 
   return (
     <>
+      <NintendoWishlistReturn />
       <AccountSectionHeader
         title={t('libraries.title')}
         description={tReview('librariesDescription')}
@@ -140,4 +146,41 @@ function LibrariesSection() {
       />
     </>
   );
+}
+
+/**
+ * Il ritorno dal preferito Nintendo: le voci stanno nel frammento
+ * dell'indirizzo, che si toglie subito (ricaricare la pagina non deve
+ * rimportare), e l'import si accoda una volta. Il resto lo dicono il toast e
+ * il cuore della scheda, come per gli altri negozi.
+ */
+function NintendoWishlistReturn() {
+  const [found, setFound] = useState<NintendoWishlistFromBrowser | null>(null);
+
+  useEffect(() => {
+    const parsed = readNintendoWishlistHash(window.location.hash);
+    if (!parsed) return;
+    window.history.replaceState(
+      window.history.state,
+      '',
+      window.location.pathname + window.location.search,
+    );
+    setFound(parsed);
+  }, []);
+
+  return found ? <SyncNintendoOnce found={found} /> : null;
+}
+
+function SyncNintendoOnce({ found }: { found: NintendoWishlistFromBrowser }) {
+  const sync = useSyncWishlist(found.accountId);
+  // In sviluppo React rifà gli effetti due volte: l'import parte una.
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    sync.mutate(found.nintendo);
+  }, [found, sync]);
+
+  return null;
 }

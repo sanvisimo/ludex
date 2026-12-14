@@ -16,6 +16,9 @@ import { titleIdFromEntitlement } from '../external/psn';
  * Maiuscolo: è come lo scrive la libreria.
  */
 export function wishlistKey(store: Store, externalId: string): string | null {
+  // L'nsuid non è il titleId che la 9d scrive in `external_ids`, e non lo
+  // contiene: il titleId lo dà il catalogo, e lo porta la voce (`key`).
+  if (store === 'nintendo') return null;
   if (store !== 'psn') return externalId;
   return titleIdFromEntitlement(externalId)?.toUpperCase() ?? null;
 }

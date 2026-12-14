@@ -1,5 +1,5 @@
 import type { HomeGame, Store, WishlistSort } from '@repo/contracts';
-import { wishlistSortValues } from '@repo/contracts';
+import { needsBrowserWishlist, wishlistSortValues } from '@repo/contracts';
 import {
   Button,
   BrandIcon,
@@ -28,6 +28,7 @@ import { CARD_WIDTH, HomeCard } from '@/components/home-band';
 import { SearchInput, SortSelect } from '@/components/list-controls';
 import { ListPagination } from '@/components/list-pagination';
 import { StoreListStatus } from '@/components/store-list-status';
+import { NintendoWishlistDialog } from '@/components/nintendo-wishlist-dialog';
 import { useSyncWishlist } from '@/components/use-sync-wishlist';
 import { WishlistUnresolvedDialog } from '@/components/wishlist-unresolved-dialog';
 import { WishlistMenu } from '@/components/wishlist-menu';
@@ -388,17 +389,33 @@ function RefreshStoreList({ accountId }: { accountId: string }) {
   const accounts = useQuery(api.accounts.list.queryOptions());
   const account = accounts.data?.find((row) => row.id === accountId);
   const syncing = account?.wishlistSyncing ?? false;
+  // Nintendo la porta il preferito del browser: il bottone spiega come.
+  const browserWishlist = account ? needsBrowserWishlist(account.store) : false;
+  const [explaining, setExplaining] = useState(false);
 
   return (
-    <Button
-      variant="outline"
-      size="sm"
-      disabled={syncing || sync.isPending || account?.status === 'needs_reauth'}
-      onClick={() => sync.mutate()}
-    >
-      <RefreshCw size={14} color="color12" />
-      {syncing ? t('syncing') : t('refresh')}
-    </Button>
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={
+          syncing || sync.isPending || account?.status === 'needs_reauth'
+        }
+        onClick={() =>
+          browserWishlist ? setExplaining(true) : sync.mutate(undefined)
+        }
+      >
+        <RefreshCw size={14} color="color12" />
+        {syncing ? t('syncing') : t('refresh')}
+      </Button>
+      {browserWishlist && (
+        <NintendoWishlistDialog
+          accountId={accountId}
+          open={explaining}
+          onOpenChange={setExplaining}
+        />
+      )}
+    </>
   );
 }
 

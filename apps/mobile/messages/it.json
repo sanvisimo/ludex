@@ -375,6 +375,7 @@
     "sync": "Aggiorna wishlist",
     "syncStarted": "Aggiornamento avviato",
     "syncStartedText": "La lista si aggiorna da sola quando il negozio risponde.",
+    "syncFromComputer": "La wishlist Nintendo si aggiorna dal computer, con il preferito del browser: apri la lista Nintendo su PileCue e segui i passi.",
     "fixOnWeb": "Sistema le {count} voci sul sito",
     "countOne": "1 gioco",
     "countOther": "{count} giochi",

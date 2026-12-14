@@ -31,6 +31,7 @@ type SearchDoc = {
   system_names_txt?: string[];
   dates_released_dts?: string[];
   image_url_sq_s?: string;
+  type?: string;
 };
 
 const FIELDS =
@@ -50,12 +51,10 @@ function toHit(doc: SearchDoc): NintendoHit | null {
   };
 }
 
-// La ricerca rende anche DLC e pacchetti con lo stesso `titleId` del gioco:
-// `type:GAME` li toglie.
-async function search(q: string, fq: string, rows: number) {
+async function query(q: string, fq: string, rows: number, fl = FIELDS) {
   const response = await countedFetch(
     'nintendo_eshop',
-    `${SEARCH_URL}?${new URLSearchParams({ q, fq, rows: String(rows), fl: FIELDS, wt: 'json' })}`,
+    `${SEARCH_URL}?${new URLSearchParams({ q, fq, rows: String(rows), fl, wt: 'json' })}`,
     {
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
@@ -65,9 +64,40 @@ async function search(q: string, fq: string, rows: number) {
   const body = (await response.json()) as {
     response?: { docs?: SearchDoc[] };
   };
-  return (body.response?.docs ?? [])
+  return body.response?.docs ?? [];
+}
+
+// La ricerca rende anche DLC e pacchetti con lo stesso `titleId` del gioco:
+// `type:GAME` li toglie.
+async function search(q: string, fq: string, rows: number) {
+  return (await query(q, fq, rows))
     .map(toHit)
     .filter((hit): hit is NintendoHit => hit !== null);
+}
+
+/**
+ * Le voci del catalogo europeo con questi nsuid, per nsuid. Senza `type:GAME`:
+ * un DLC in wishlist va riconosciuto come tale, non cercato per nome, dove
+ * troverebbe il gioco base.
+ */
+export async function findNintendoByNsuids(nsuids: string[]) {
+  const ids = [...new Set(nsuids)].filter((id) => /^\d+$/.test(id));
+  const found = new Map<string, NintendoHit & { isGame: boolean }>();
+  if (!ids.length) return found;
+  const docs = await query(
+    '*',
+    `nsuid_txt:(${ids.join(' OR ')})`,
+    ids.length * 2,
+    `${FIELDS},type`,
+  );
+  for (const doc of docs) {
+    const hit = toHit(doc);
+    if (!hit) continue;
+    for (const nsuid of doc.nsuid_txt ?? [])
+      if (ids.includes(nsuid) && !found.has(nsuid))
+        found.set(nsuid, { ...hit, nsuid, isGame: doc.type === 'GAME' });
+  }
+  return found;
 }
 
 /** I giochi del catalogo europeo con questi `titleId`. */
