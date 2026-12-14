@@ -33,7 +33,13 @@ export type RoadmapEntry = {
  */
 export const roadmap: RoadmapEntry[] = [
   { id: 'mobile', status: 'doing', areas: ['mobile'] },
-  { id: 'nintendoWishlist', status: 'doing', areas: ['playlists'] },
+  {
+    id: 'nintendoWishlist',
+    status: 'done',
+    areas: ['playlists'],
+    month: '2026-12',
+    points: 3,
+  },
   { id: 'ai', status: 'next', areas: ['ai'] },
   { id: 'publicPlaylists', status: 'next', areas: ['playlists'] },
   { id: 'categoryPages', status: 'next', areas: ['game', 'library'] },

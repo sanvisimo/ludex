@@ -1,7 +1,8 @@
 # La wishlist Nintendo
 
-**Stato: in corso dal 14/12/2026**, davanti al mobile su decisione
-dell'utente. È un pezzo della [15e](15e-wishlist-negozi.md), che aveva lasciato
+**Stato: fatto il 14/12/2026**, quando l'utente ha detto che il lotto è
+pronto; in roadmap «fatto» dallo stesso giorno. Anticipato davanti al mobile su
+decisione dell'utente. È un pezzo della [15e](15e-wishlist-negozi.md), che aveva lasciato
 fuori Nintendo perché «nessuna API pubblica» ([docs/negozi.md](../docs/negozi.md)).
 La probe è `pnpm --filter api nintendo:wishlist-probe <file> [--dry]`
 ([apps/api/CLAUDE.md](../apps/api/CLAUDE.md)).

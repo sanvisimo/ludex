@@ -1620,7 +1620,9 @@
       },
       "nintendoWishlist": {
         "title": "La wishlist Nintendo",
-        "text": "La wishlist del My Nintendo Store, accanto a quelle di Steam, GOG e PlayStation: la aggiorni quando vuoi, con un clic da un preferito del browser."
+        "p1": "Nelle wishlist dei negozi c'è anche quella del My Nintendo Store, accanto a Steam, GOG e PlayStation, coi giochi riconosciuti dal catalogo europeo.",
+        "p2": "Un preferito del browser, trascinato una volta, la porta in PileCue con un clic dalla pagina della wishlist sul negozio: l'importazione parte da sola.",
+        "p3": "I dati di accesso a Nintendo restano nel tuo browser: PileCue non li riceve. Per questo la lista si aggiorna a mano, dal computer."
       },
       "mobile": {
         "title": "L'app per il telefono",

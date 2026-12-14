@@ -1621,7 +1621,9 @@
       },
       "nintendoWishlist": {
         "title": "The Nintendo wishlist",
-        "text": "Your My Nintendo Store wishlist, next to the Steam, GOG and PlayStation ones: refresh it whenever you like with one click on a browser bookmark."
+        "p1": "Store wishlists now include the My Nintendo Store one, next to Steam, GOG and PlayStation, with games matched from the European catalogue.",
+        "p2": "A browser bookmark, dragged once, brings it to PileCue with one click from the wishlist page in the store: the import starts on its own.",
+        "p3": "Your Nintendo sign-in stays in your browser: PileCue never receives it. That is why the list is refreshed by hand, from a computer."
       },
       "mobile": {
         "title": "The phone app",
