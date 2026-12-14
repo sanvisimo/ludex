@@ -69,8 +69,8 @@ Tre strade, da scegliere misurando:
   forma e non i valori di `total` e `has_next_page`.
 - **`category: 4`** e le altre categorie, se ce ne sono.
 
-## Da correggere nei prezzi console
+## Corretto nei prezzi console
 
-I `titleId` di Switch 2 cominciano con `0400` (`04003f40232de000`), e l'aggancio
-per `titleId` di `nintendo_eshop` accetta solo `0100`. Nel catalogo di sviluppo
-è uno su 35: passa per nome, ma va corretto sul branch dei prezzi.
+I `titleId` di Switch 2 cominciano con `0400` (`04003f40232de000`), e
+l'aggancio per `titleId` di `nintendo_eshop` accettava solo `0100`: corretto
+sul branch dei prezzi il 14/12/2026.
