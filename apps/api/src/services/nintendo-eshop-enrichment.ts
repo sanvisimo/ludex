@@ -1,5 +1,5 @@
 import { db, schema } from '@repo/db';
-import { and, eq } from '@repo/db/orm';
+import { and, eq, inArray, sql } from '@repo/db/orm';
 
 import {
   findNintendoByTitleIds,
@@ -100,6 +100,41 @@ function saveNsuid(gameId: string, nsuid: string) {
     error: null,
     externalId: nsuid,
   });
+}
+
+/**
+ * L'nsuid che porta la wishlist del negozio è l'aggancio, senza ricerca: vale
+ * anche per i giochi che per nome non si trovano. Non tocca un aggancio già
+ * riuscito né uno scritto da un admin, e salta un nsuid che ha già un altro
+ * gioco.
+ */
+export async function saveWishlistNsuids(
+  pairs: { gameId: string; nsuid: string }[],
+) {
+  const byGame = new Map<string, string>();
+  for (const { gameId, nsuid } of pairs)
+    if (!byGame.has(gameId)) byGame.set(gameId, nsuid);
+  if (!byGame.size) return;
+
+  const settled = await db
+    .select({ gameId: schema.gameSources.gameId })
+    .from(schema.gameSources)
+    .where(
+      and(
+        inArray(schema.gameSources.gameId, [...byGame.keys()]),
+        eq(schema.gameSources.source, 'nintendo_eshop'),
+        sql`(${schema.gameSources.status} = 'ok' or ${schema.gameSources.manual})`,
+      ),
+    );
+  for (const { gameId } of settled) byGame.delete(gameId);
+
+  for (const [gameId, nsuid] of byGame) {
+    try {
+      await saveNsuid(gameId, nsuid);
+    } catch (error) {
+      if (!isUniqueViolation(error)) throw error;
+    }
+  }
 }
 
 async function resolve(game: {

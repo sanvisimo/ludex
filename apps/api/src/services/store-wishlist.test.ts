@@ -1037,4 +1037,167 @@ describe('importStoreWishlist, Nintendo', () => {
     );
     expect(mockedNsuids).not.toHaveBeenCalled();
   });
+
+  it('un gioco che IGDB dà solo su Switch 2 entra per nome: la voce porta la piattaforma, non vale come PC', async () => {
+    mockedNsuids.mockResolvedValue(
+      new Map([
+        [
+          '70010000130793',
+          {
+            ...catalogo(
+              '70010000130793',
+              'The Legend of Zelda: Ocarina of Time',
+              '0400486024dec000',
+            )[1],
+            systems: ['Nintendo Switch 2'],
+          },
+        ],
+      ]),
+    );
+    mockedSearch.mockResolvedValue([
+      {
+        ...hit(405460, 'The Legend of Zelda: Ocarina of Time'),
+        platformIds: [508],
+      },
+    ]);
+
+    const report = await importStoreWishlist(nintendo, [
+      { nsuid: '70010000130793', addedAt: null },
+    ]);
+
+    expect(report).toMatchObject({
+      inList: 1,
+      resolvedByName: 1,
+      unresolved: 0,
+    });
+  });
+
+  describe("l'nsuid della wishlist come aggancio all'eShop", () => {
+    const aggancio = async (gameId: string) =>
+      (
+        await db
+          .select({
+            status: schema.gameSources.status,
+            externalId: schema.gameSources.externalId,
+          })
+          .from(schema.gameSources)
+          .where(
+            and(
+              eq(schema.gameSources.gameId, gameId),
+              eq(schema.gameSources.source, 'nintendo_eshop'),
+            ),
+          )
+      )[0];
+
+    const giocoNoto = async (titleId: string, nsuid: string, name: string) => {
+      const game = await createGame({ name });
+      await db.insert(schema.externalIds).values({
+        gameId: game.id,
+        source: 'nintendo',
+        externalId: titleId,
+      });
+      return { game, voce: catalogo(nsuid, name, titleId) };
+    };
+
+    it('si scrive su un gioco senza aggancio o rimasto non trovato', async () => {
+      const a = await giocoNoto('0100aaaa00000000', '70010000000011', 'Uno');
+      const b = await giocoNoto('0100bbbb00000000', '70010000000012', 'Due');
+      await db.insert(schema.gameSources).values({
+        gameId: b.game.id,
+        source: 'nintendo_eshop',
+        status: 'not_found',
+        reason: 'no_results',
+      });
+      mockedNsuids.mockResolvedValue(new Map([a.voce, b.voce]));
+
+      await importStoreWishlist(nintendo, [
+        { nsuid: '70010000000011', addedAt: null },
+        { nsuid: '70010000000012', addedAt: null },
+      ]);
+
+      expect(await aggancio(a.game.id)).toEqual({
+        status: 'ok',
+        externalId: '70010000000011',
+      });
+      expect(await aggancio(b.game.id)).toEqual({
+        status: 'ok',
+        externalId: '70010000000012',
+      });
+    });
+
+    it('non tocca un aggancio riuscito né uno scritto a mano, e salta un nsuid che ha un altro gioco', async () => {
+      const ok = await giocoNoto('0100cccc00000000', '70010000000021', 'Tre');
+      const manuale = await giocoNoto(
+        '0100dddd00000000',
+        '70010000000022',
+        'Quattro',
+      );
+      const conteso = await giocoNoto(
+        '0100eeee00000000',
+        '70010000000023',
+        'Cinque',
+      );
+      const altro = await createGame({ name: 'Altro' });
+      await db.insert(schema.gameSources).values([
+        {
+          gameId: ok.game.id,
+          source: 'nintendo_eshop',
+          status: 'ok',
+          externalId: '70010000000099',
+        },
+        {
+          gameId: manuale.game.id,
+          source: 'nintendo_eshop',
+          status: 'not_found',
+          reason: 'no_results',
+          manual: true,
+        },
+        {
+          gameId: altro.id,
+          source: 'nintendo_eshop',
+          status: 'ok',
+          externalId: '70010000000023',
+        },
+      ]);
+      mockedNsuids.mockResolvedValue(
+        new Map([ok.voce, manuale.voce, conteso.voce]),
+      );
+
+      const report = await importStoreWishlist(nintendo, [
+        { nsuid: '70010000000021', addedAt: null },
+        { nsuid: '70010000000022', addedAt: null },
+        { nsuid: '70010000000023', addedAt: null },
+      ]);
+
+      expect(report).toMatchObject({ inList: 3 });
+      expect(await aggancio(ok.game.id)).toEqual({
+        status: 'ok',
+        externalId: '70010000000099',
+      });
+      expect(await aggancio(manuale.game.id)).toEqual({
+        status: 'not_found',
+        externalId: null,
+      });
+      expect(await aggancio(conteso.game.id)).toBeUndefined();
+    });
+
+    it('un DLC non scrive niente', async () => {
+      mockedNsuids.mockResolvedValue(
+        new Map([
+          catalogo(
+            '70050000000031',
+            'Il gioco: Pass di espansione',
+            null,
+            false,
+          ),
+        ]),
+      );
+
+      await importStoreWishlist(nintendo, [
+        { nsuid: '70050000000031', addedAt: null },
+      ]);
+
+      expect(await db.select().from(schema.gameSources)).toEqual([]);
+    });
+  });
 });
