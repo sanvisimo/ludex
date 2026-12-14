@@ -27,8 +27,8 @@ volta** dalla probe:
   provati sono nel catalogo di Nintendo Europa (Metroid Prime 4: Beyond, Switch;
   Hyrule Warriors: L'era dell'esilio, Switch 2). È la wishlist dell'eShop
   europeo, non quella del negozio americano.
-- **`category: 4`** ha un id d'altra forma (`ee3q9j7d5s1mkyvl`): probabilmente
-  un prodotto fisico del negozio. Non verificato.
+- **`category: 4`** ha un id d'altra forma (`ee3q9j7d5s1mkyvl`): è lo stesso
+  gioco come prodotto del negozio, vedi sotto.
 - **La sessione è del negozio, non dell'account Nintendo.** Nessuno dei 23
   cookie è un JWT; i nomi (`usid`, `customerId`, `euid`, `sfrft`) sono quelli di
   Salesforce Commerce, su cui il negozio è costruito.
@@ -47,7 +47,7 @@ valori, le voci per categoria e gli attributi dei cookie rimandati.
   negozio.
 - **Una richiesta con quei cookie: HTTP 200.** `total: 12`,
   `has_next_page: false`, 12 voci: 6 di `category: 0` (nsuid, `7001…`) e 6 di
-  `category: 4` (`ee0q9j7dwjzwk762`, `ee3q9j7d5s1mkyvl`, …).
+  `category: 4` (`ee0q9j7dwjzwk762`, `ee3q9j7d5s1mkyvl`, …), per 6 giochi.
 - **I cookie rimandati, corretto rispetto al primo giro**: `sfrft`,
   `customerId`, `euid` e `usid` tornano con `Max-Age=7689600` (89 giorni,
   scorrevole a ogni visita); `accessToken`, `refreshToken`, `idpToken` ed
@@ -87,9 +87,18 @@ noi; (3) il login Nintendo della 9d scambiato per una sessione del negozio.
 - **La seconda pagina**: con 12 voci `has_next_page` è `false`, e la richiesta
   non ha corpo né parametri. Come si chiede la seconda non si misura su questo
   account; si può leggere nel JavaScript pubblico del negozio, senza account.
-- **`category: 4`**: 6 voci su 12, con un id che non è un nsuid. Probabilmente
-  prodotti fisici del negozio; da confermare con l'utente su quello che vede
-  nella sua wishlist.
+
+## `category: 4`: lo stesso gioco, come prodotto del negozio
+
+L'utente ha in wishlist **6 giochi**, e prima ne aveva 5: le voci erano 10, ora 12. Ogni gioco compare due volte, come nsuid (`category: 0`) e come prodotto
+del negozio Salesforce (`category: 4`, `ee…`). Quindi:
+
+- **si importano le sole voci `category: 0`**, e le `category: 4` si saltano;
+- **`total` conta le voci, non i giochi**: non va mostrato come il numero della
+  lista;
+- un prodotto che il negozio vende solo fisico avrebbe forse la sola
+  `category: 4`, e andrebbe perso. Non c'è sull'account provato, e non è
+  verificato; nemmeno che le coppie abbiano lo stesso `created_at`.
 
 ## Corretto nei prezzi console
 
