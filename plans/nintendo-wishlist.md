@@ -142,6 +142,21 @@ store: è un lotto a sé, da decidere pensando anche ad altri negozi.
    se il negozio lascia girare un preferito col codice (CSP). Poi screenshot,
    chiaro e scuro, desktop e telefono, e `docs/negozi.md`.
 
+## Provato il 14/12/2026
+
+- **Il dialog, primo screenshot** (scuro, desktop): le righe dei passi erano
+  alte 20 volte il carattere, perché in Tamagui un `lineHeight` numerico è un
+  moltiplicatore. Ora è in pixel.
+- **Zen (Firefox) non trascinava il pulsante**: il `Button` reso come link
+  intercetta la pressione. Ora è un `<a>` del browser col disegno del bottone, e
+  si trascina. Giudizio dell'utente: «macchinoso, ma funziona».
+- **Prova vera** sulla wishlist dell'utente, dal suo browser: il negozio lascia
+  girare il preferito (nessun blocco CSP), il ritorno su Librerie accoda
+  l'import, e la lista ha **6 giochi su 6, nessuno da sistemare**, senza errori.
+- Al ritorno si resta su Librerie, con l'avviso e il cuore che gira, invece di
+  andare alla lista come diceva il punto 4.
+- Da fare: gli screenshot del dialog a tema chiaro e a larghezza di telefono.
+
 ## Corretto nei prezzi console
 
 I `titleId` di Switch 2 cominciano con `0400` (`04003f40232de000`), e
