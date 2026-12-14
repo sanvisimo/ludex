@@ -10,10 +10,10 @@ Nintendo**.
 
 ## Scartati
 
-| Servizio      | Copertura        | Perché no                                                                    |
-| ------------- | ---------------- | ---------------------------------------------------------------------------- |
-| PSprices B2B  | tutte le console | circa 100 $ al mese; il minimo storico non risulta                           |
-| PlatPrices v2 | solo PlayStation | la chiave gratuita è solo per uso non commerciale; Xbox e Nintendo scoperti  |
+| Servizio      | Copertura        | Perché no                                                                   |
+| ------------- | ---------------- | --------------------------------------------------------------------------- |
+| PSprices B2B  | tutte le console | circa 100 $ al mese; il minimo storico non risulta                          |
+| PlatPrices v2 | solo PlayStation | la chiave gratuita è solo per uso non commerciale; Xbox e Nintendo scoperti |
 
 I due siti non erano raggiungibili dall'ambiente di sviluppo: i dati vengono
 dalle ricerche, non dalla documentazione letta.
@@ -24,7 +24,10 @@ dalle ricerche, non dalla documentazione letta.
    negozio lo espone, e registrarlo noi vorrebbe un job e una tabella.
 2. **Si vede dove si vede ITAD**: nella pagina del gioco e nelle card della
    wishlist.
-3. **La regione è quella dell'account dell'utente** su quel negozio.
+3. **Niente regione, mercato IT per tutti** (deciso il 14/12/2026, al posto
+   della regione dell'account): come ITAD, un paese fisso finché non arriva un
+   utente fuori dall'Italia. Niente colonna `country` e niente probe sugli
+   account.
 
 ## Cosa c'è già
 
@@ -49,26 +52,176 @@ dalle ricerche, non dalla documentazione letta.
      o prodotto PS, `productId` Xbox, `nsuid` Nintendo);
    - quali campi di prezzo arrivano davvero: pieno, scontato, prezzo Plus/Game
      Pass, fine dello sconto, gratuito;
-   - come si legge la regione di un account PSN e Xbox, e se la claim Nintendo
-     c'è;
    - le richieste in blocco e i limiti.
 
    Il resto del piano si aggiusta su quello che la probe trova.
-2. **La regione**: una colonna `country` su `store_accounts`, riempita quando si
-   collega l'account e a ogni sincronizzazione. Da anonimi, o senza un account
-   su quel negozio, si usa l'Italia, come ITAD.
-3. **Il prezzo sta in Redis**, come ITAD: niente tabella. La chiave è negozio,
-   id e paese, e la durata 3 ore.
+
+2. ~~La regione~~: tolta, vedi la decisione 3.
+3. **Il prezzo sta in Redis**, come ITAD: niente tabella. La chiave è negozio e
+   id, e la durata 3 ore.
 4. **Il contratto**: `games.price` e `games.prices` restituiscono anche una riga
    per ogni negozio console in cui il gioco ha un id. Come cambia
    `GamePriceSchema` si decide dopo la probe.
 5. **L'interfaccia**: le righe accanto a quella di ITAD, con il link alla pagina
    del negozio. Si guardano nell'app vera, con tema chiaro e scuro, su desktop e
    su telefono.
-6. **La roadmap**: la voce entra «in corso» quando comincia il codice.
+6. **La roadmap**: `consolePrices` è già «in corso» dal 22/11/2026.
+
+## Misure a mano, 14/12/2026
+
+Prima dello script: il catalogo di sviluppo letto in SQL, e una manciata di
+richieste **anonime** ai cataloghi pubblici, mercato IT. Nessun account.
+
+**Gli id che abbiamo**, sul catalogo di sviluppo:
+
+| Negozio  | In `external_ids`                                           | Altrove                                                                               |
+| -------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Xbox     | 1516 `productId` di 12 caratteri, 121 `xbox360…` + uuid     | 1276 link IGDB `xbox.com/…/games/store/…/{productId}`                                 |
+| PSN      | 866 concept numerici, 337 `titleId` (inutili per il prezzo) | 1364 link IGDB `…/concept/{id}`; 334 copie con `store_page` `product/…` o `concept/…` |
+| Nintendo | 35, tutti `titleId` (`0100…`), **nessun `nsuid`**           | 1119 link IGDB a `nintendo.com` USA, per slug: **nessun `nsuid`** dentro              |
+
+**Xbox: facile.** `displaycatalog.mp.microsoft.com/v7.0/products?bigIds=…&market=IT`,
+lo stesso che `xbox.ts` già usa, risponde senza account. Per ogni disponibilità
+`OrderManagementData.Price` con `ListPrice` (adesso) e `MSRP` (pieno), e
+`Conditions.EndDate` (fine dello sconto). Forza Horizon 5: 27,99 su 69,99 €.
+Le disponibilità sono tante (licenze, Game Pass a 0, USD): vale quella con
+`Purchase` fra le `Actions`, in EUR e senza `RemediationRequired`. Da misurare
+quanti `bigIds` per richiesta.
+
+**Nintendo: il dato è facile, l'identità no.** La ricerca pubblica di Nintendo
+Europa (`searching.nintendo-europe.com/it/select`, Solr, anonima) dà per ogni
+gioco `nsuid_txt`, `price_regular_f`, `price_lowest_f`,
+`price_discount_percentage_f`, e **`application_id_s`, che è il `titleId`**. I
+35 giochi con un `titleId` si agganciano in blocco; gli altri, quasi tutti,
+solo per nome. Il prezzo vivo per `nsuid` (`api.ec.nintendo.com/v1/price`) non
+è ancora provato: la ricerca potrebbe bastare.
+
+**PSN: il più scomodo.**
+
+- Il GraphQL del negozio è la strada del sito, ma accetta **solo le query
+  della sua lista**: una query scritta da noi rende `400 Query not whitelisted`.
+  Quelle del sito usano le persisted query automatiche (l'hash è lo sha256 del
+  testo, `conceptRetrieveForCtasWithPrice` e `productRetrieveForCtasWithPrice`
+  nei bundle), quindi riprodurle vuol dire ricostruire il testo esatto.
+- La pagina del concept (`store.playstation.com/it-it/concept/{id}`) ha i
+  prezzi nello stato di Apollo, anche il «più basso degli ultimi 30 giorni»,
+  ma pesa **870 KB** e contiene ogni edizione e bundle: va bene per una pagina
+  del gioco, non per 200 card della wishlist.
+- La vecchia API `chihiro` (`store/api/chihiro/00_09_000/container/IT/it/999/{productId}`)
+  risponde ancora, anonima, 60 KB: `default_sku.display_price` 69,99 € per
+  Dying Light 2, coerente con la pagina. **Non verificato** che riporti gli
+  sconti: quel giorno il prodotto non era scontato.
+
+## La probe, 14/12/2026
+
+`pnpm --filter api console-prices:probe`, 51 richieste anonime, nessun 429.
+
+**Xbox: confermato facile.** `bigIds` regge 100 id per richiesta (provati 20,
+50, 100: tutti 200 e tutti i prodotti). Su 100 giochi a caso: 82 a prezzo
+pieno, 4 scontati con la data di fine (Neon Abyss 5,99 su 19,99 fino al
+17/12), 1 gratuito, **13 senza una disponibilità in vendita** (tolti dal
+negozio, o venduti solo nel Game Pass). I 1516 giochi del catalogo sono 16
+richieste.
+
+**Nintendo: l'aggancio per nome regge meglio del previsto.**
+
+- Per `titleId`: **28 su 34**, in una richiesta sola. Nel catalogo il
+  `titleId` è minuscolo (`01002ff008c24000`). La ricerca rende anche i DLC con
+  lo stesso `titleId`: va filtrata su `type:GAME`.
+- Per nome, su 25 giochi Switch senza id Nintendo: **20 con un titolo uguale e
+  uno solo**, 2 con più titoli uguali, 3 senza (Baldur's Gate esce come
+  raccolta, Naheulbeuk come «Chicken Edition», Outlast come Outlast 2). Da lì
+  l'`nsuid` si salva in `external_ids`, come per gli altri negozi.
+- `api.ec.nintendo.com/v1/price?country=IT&ids=…`: 50 `nsuid` in una
+  richiesta, 46 `onsale`, 4 `not_found`. È il prezzo vivo (`regular_price`,
+  `discount_price` con `end_datetime`); la ricerca ha anche lei il prezzo, ma è
+  un indice e può essere indietro.
+
+**PSN: `chihiro` è da scartare.**
+
+- **Non riporta gli sconti**: il bundle «Dying Light: Human & Beast» che la
+  pagina dà a 38,99 € su 129,99 per `chihiro` costa 129,99, con `rewards`
+  vuoto. È il prezzo di listino, non quello di adesso.
+- Comunque coprirebbe poco: chiede un **prodotto**, e un prodotto ce l'hanno
+  solo **236 giochi**, quelli presi da una copia comprata. **1112 hanno solo il
+  concept** (da IGDB o dall'elenco dei giocati). Dei 20 prodotti provati, 4
+  rendono `204` (tolti dal negozio, europei e americani).
+- Restano due strade, tutte e due più care: la pagina del concept (870 KB, ma
+  ha anche il minimo dei 30 giorni), oppure rifare le query persistenti del
+  sito con il loro testo esatto, che si rompono quando il sito cambia, come
+  quelle della libreria e della wishlist.
+
+**PSN: la query persistente del sito funziona anonima** (14/12/2026, hash
+copiato dal browser dall'utente). `queryRetrieveTelemetryDataPDPProduct`
+(`71375f8f…4452d`), GET su `web.np.playstation.com/api/graphql/v1/op` con gli
+header di `GRAPHQL_HEADERS` e il locale `it-IT`, **senza token**: 200, 836
+byte. `webctas[0].price` ha `basePrice` e `discountedPrice` come testo
+(«€129,99», «€38,99»: lo sconto del bundle di Dying Light che `chihiro` non
+vedeva), `serviceBranding` per il Plus; `skus[].price` il listino in
+centesimi. **Manca la fine dello sconto.** Vuole un prodotto: per i 1112
+giochi con il solo concept serve la sorella `queryRetrieveTelemetryDataPDPConcept`
+(nel bundle, stesso frammento, `conceptRetrieve` → `defaultProduct`), il cui
+hash va copiato allo stesso modo da una pagina `/concept/…`. Calcolarlo dal
+testo del bundle (`print` di graphql-js, con e senza `__typename`) non
+riproduce nemmeno l'hash noto: non si ricostruisce, si copia.
+
+**PSN: per concept, ed è la strada.** L'hash di
+`queryRetrieveTelemetryDataPDPConcept` (`906eef4a…92485`), copiato dal
+browser lo stesso giorno, funziona anonimo. Con
+`console-prices:probe psn`, su 20 dei 1336 concept noti (da `external_ids` e
+dai link IGDB), **1,1 KB l'uno**:
+
+- 17 con un prezzo d'acquisto: 9 pieni, 3 pieni e anche nel Plus, **5
+  scontati** (Cook, Serve, Delicious! 2!!: 3,99 su 15,99 €);
+- 2 senza prodotto (American Truck Simulator, che su PlayStation non c'è: il
+  link IGDB è sbagliato), 1 concept sconosciuto.
+
+`webctas` ha **più righe**: quella con `serviceBranding: ["NONE"]` è
+l'acquisto, quella `PS_PLUS` dice «Inclusi» se il gioco è nel catalogo.
+**Non serve salvare
+il prodotto**: il concept ce l'abbiamo già, e la richiesta è una per gioco,
+senza blocchi.
+
+## Il secondo giro, 14/12/2026
+
+`console-prices:probe nintendo psn`, 86 richieste anonime.
+
+**PSN, su 40 concept** (1,2 KB l'uno): 26 pieni, 8 scontati, 4 pieni e anche
+nel Plus, 1 senza prodotto (NBA 2K21, tolto dal negozio), 1 concept
+sconosciuto. In un giro dell'utente su altri 20 è uscito anche un «senza
+prezzo» con un prodotto: qui non si è ripetuto, resta da vedere che cos'è.
+
+- **La valuta segue il locale, non il prodotto.** Il prodotto predefinito non
+  è sempre europeo (36 `EP`, 1 `UP`, 1 `JP`), ma lo stesso concept con un
+  prodotto `UP` rende «€19,99» con `it-IT` e «$19.99» con `en-US`. Col locale
+  fisso a `it-IT` i prezzi sono tutti in euro.
+- **I testi**: oltre a «€N,NN» solo «Gratis» e «Inclusi». Nessun prezzo sopra
+  i mille euro nel campione; il parser lo regge lo stesso (il punto delle
+  migliaia).
+- **Nessuna query in blocco.** Le 15 query dei bundle della pagina del gioco
+  chiedono un id solo. Le card della wishlist fanno quindi una richiesta per
+  ogni gioco con un concept che non è già in cache (la cache è per concept,
+  non per utente); il limite di Sony non lo conosciamo.
+
+**Nintendo, per nome su 40 giochi Switch:**
+
+- **L'anno non è uguale, ed è giusto**: `first_release_date` di IGDB è la
+  prima uscita su qualunque piattaforma, il porting su Switch arriva dopo. 19
+  stesso anno, 17 da uno a undici anni dopo (Max: The Curse of Brotherhood
+  2013 → 2017, Bloons TD 6 2018 → 2026), **nessuno prima**. Il controllo che
+  serve è quindi «non prima dell'anno IGDB», non «lo stesso anno».
+- **La piattaforma disambigua**: l'unico caso con due titoli uguali,
+  Darksiders Warmastered Edition, è uno su Wii U e uno su Switch
+  (`system_names_txt`). Si tiene solo Switch.
+- 3 senza un titolo uguale, e va bene che restino senza: Car Mechanic
+  Simulator 2018 → _Car Mechanic Simulator_, Monster Train → _Monster Train 2_,
+  XCOM 2 → _XCOM 2 Collection_.
+- **Il link non va salvato**: `ec.nintendo.com/IT/it/titles/{nsuid}` porta
+  alla pagina italiana del gioco (provato su Strange Horticulture). Basta
+  l'`nsuid`.
 
 ## Aperto
 
-- Due account dello stesso negozio con regioni diverse: quale regione vale.
 - I prezzi Plus e Game Pass: se mostrarli, e come.
-- Le valute diverse dall'euro nelle card: formattazione e ordinamento.
+- Il «senza prezzo» PSN visto una volta: preordine, gioco gratuito con un'altra
+  forma, o altro.
