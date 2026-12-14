@@ -31,12 +31,30 @@ volta** dalla probe:
   un prodotto fisico del negozio. Non verificato.
 - **La sessione è del negozio, non dell'account Nintendo.** Nessuno dei 23
   cookie è un JWT; i nomi (`usid`, `customerId`, `euid`, `sfrft`) sono quelli di
-  Salesforce Commerce, su cui il negozio è costruito. La risposta rimanda
-  `accessToken`, `refreshToken`, `idpToken` ed `encUserId`: il server ha
-  rinnovato la sessione da `sfrft`. Se il rinnovo vale una volta sola, la
-  sessione del browser da cui viene il cURL può decadere.
+  Salesforce Commerce, su cui il negozio è costruito.
 - **Akamai** (`_abck`, `bm_sz`) e una coda Queue-it proteggono il sito. Una
   richiesta dal server è passata; ripetute nel tempo non è detto.
+
+## Misurato il 14/12/2026, secondo giro
+
+La probe ora ha `--dry` (analizza il cURL e non manda niente) e stampa i
+valori, le voci per categoria e gli attributi dei cookie rimandati.
+
+- **A secco, il cURL della pagina dell'account** (l'utente vede la wishlist
+  anche lì): la pagina è `store.nintendo.com/it-it/account`, non
+  `accounts.nintendo.com`, e la richiesta è identica a quella della wishlist:
+  POST senza corpo, **nessun `authorization`**, gli stessi 23 cookie del
+  negozio.
+- **Una richiesta con quei cookie: HTTP 200.** `total: 12`,
+  `has_next_page: false`, 12 voci: 6 di `category: 0` (nsuid, `7001…`) e 6 di
+  `category: 4` (`ee0q9j7dwjzwk762`, `ee3q9j7d5s1mkyvl`, …).
+- **I cookie rimandati, corretto rispetto al primo giro**: `sfrft`,
+  `customerId`, `euid` e `usid` tornano con `Max-Age=7689600` (89 giorni,
+  scorrevole a ogni visita); `accessToken`, `refreshToken`, `idpToken` ed
+  `encUserId` tornano **vuoti con `Max-Age=-1`, cioè cancellati**. Il primo
+  giro ne stampava solo i nomi, e li aveva letti come un rinnovo. Se il valore
+  di `sfrft` cambi a ogni richiesta (rotazione) non è misurato: la probe ne
+  stampa la lunghezza, non il confronto.
 
 ## Cosa c'è già
 
@@ -47,27 +65,31 @@ La strada sarebbe quella del PSN nella 15e: nsuid in `game_sources`, poi
 `titleId` in `external_ids`, poi il nome; ciò che non si riconosce in
 `wishlist_unresolved`.
 
-## Il punto aperto: la sessione
+## La sessione: si incolla il cURL (decisione del 14/12/2026)
 
-Tre strade, da scegliere misurando:
+Le tre strade erano: (1) come EA, l'utente incolla il cURL e la lista si
+sincronizza quando lo vuole lui; (2) i cookie salvati cifrati e rinnovati da
+noi; (3) il login Nintendo della 9d scambiato per una sessione del negozio.
 
-1. **Come EA**: l'utente incolla il cURL a ogni import, e l'import è uno solo
-   («Importa di nuovo»). Funziona oggi; è scomodo, e i cookie sono l'intera
-   sessione del negozio, pagamenti compresi.
-2. **La sessione salvata e rinnovata da noi**: i cookie cifrati in
-   `store_accounts`, e a ogni import quelli che il server rimanda. Da misurare
-   quanto regge (giorni? il rinnovo è a uso singolo?) e se Akamai lo lascia
-   passare.
-3. **Il login Nintendo che abbiamo già** (9d) scambiato per una sessione del
-   negozio: il cookie `idpToken` fa pensare che il negozio tenga il token
-   dell'account. Da misurare come entra il negozio, e se accetta il nostro.
+- **La 3 non va.** Il negozio legge la wishlist solo coi suoi cookie, da
+  qualunque pagina. Per averne una sessione servirebbe il suo login OAuth su
+  `accounts.nintendo.com`, col suo `client_id` e i cookie del browser lì: il
+  session token della 9d è del client dell'app e non lo fa.
+- **La 2 non si fa**: terrebbe l'intera sessione del negozio, pagamenti
+  compresi, e Akamai (`_abck`, legato all'impronta del browser) non è detto che
+  la lasci passare nel tempo.
+- **Scelta dell'utente: la 1.** Si incolla il cURL della wishlist e si
+  sincronizza a richiesta, come EA (`oneShotStoreValues`: niente spazzata). I
+  cookie servono al solo job e si cancellano appena finisce.
 
-## Altro da misurare
+## Ancora aperto
 
-- **Le pagine**: `has_next_page` c'è, ma la richiesta non ha corpo né
-  parametri, quindi non si sa come si chiede la seconda. La probe stampa la
-  forma e non i valori di `total` e `has_next_page`.
-- **`category: 4`** e le altre categorie, se ce ne sono.
+- **La seconda pagina**: con 12 voci `has_next_page` è `false`, e la richiesta
+  non ha corpo né parametri. Come si chiede la seconda non si misura su questo
+  account; si può leggere nel JavaScript pubblico del negozio, senza account.
+- **`category: 4`**: 6 voci su 12, con un id che non è un nsuid. Probabilmente
+  prodotti fisici del negozio; da confermare con l'utente su quello che vede
+  nella sua wishlist.
 
 ## Corretto nei prezzi console
 
