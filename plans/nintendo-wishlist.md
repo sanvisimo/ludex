@@ -155,7 +155,8 @@ store: è un lotto a sé, da decidere pensando anche ad altri negozi.
   l'import, e la lista ha **6 giochi su 6, nessuno da sistemare**, senza errori.
 - Al ritorno si resta su Librerie, con l'avviso e il cuore che gira, invece di
   andare alla lista come diceva il punto 4.
-- Da fare: gli screenshot del dialog a tema chiaro e a larghezza di telefono.
+- **Screenshot**, fatti dall'utente: chiaro e scuro, desktop e telefono. Il
+  dialog sta in una schermata e a finestra stretta va a capo pulito.
 
 ## Corretto nei prezzi console
 
