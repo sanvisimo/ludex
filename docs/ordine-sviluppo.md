@@ -7,7 +7,7 @@ Parte della documentazione in `docs/`, spostata dal CLAUDE.md della radice. Gli 
 I numeri degli step sono nomi, non una sequenza: compaiono nei piani, nei
 commenti e nei messaggi dei commit, e non si rinumerano. Quello che resta si fa
 in quest'ordine (deciso il 09/10/2026, aggiornato il 16/10, il 18/10, il 19/10,
-il 21/10, il 22/10, il 16/11 e l'11/12), e l'ordine è anche quello della
+il 21/10, il 22/10, il 16/11, l'11/12 e il 14/12), e l'ordine è anche quello della
 [roadmap](../apps/web/lib/roadmap.ts) pubblica:
 
 1. **Rilascio — fatto l'08/11/2026**: un server stabile al posto del mini PC
@@ -20,6 +20,9 @@ il 21/10, il 22/10, il 16/11 e l'11/12), e l'ordine è anche quello della
    degli stati, e il riepilogo dell'anno che lo legge (`plans/wrapped.md`).
    Guarda indietro come le statistiche da tracker qui sotto, ed entra lo
    stesso: lo storico delle ore serve anche al 13.
+   **Wishlist Nintendo — in corso dal 14/12/2026**, davanti al mobile su
+   decisione dell'utente: un pezzo della 15e, la wishlist del My Nintendo Store
+   col cURL incollato e aggiornata a mano (`plans/nintendo-wishlist.md`).
    **Mobile — in corso dal 16/11/2026**: un'app nuova, con le sue schermate
    (`plans/mobile.md`), riprende dopo.
 3. **13a e 13b — AI**: la base (provider, embedding, profilo, serie IGDB) e

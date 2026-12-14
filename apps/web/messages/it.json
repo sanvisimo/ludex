@@ -1600,6 +1600,10 @@
         "title": "In quante pile",
         "p1": "Nella pagina del gioco, in quanti backlog sta."
       },
+      "nintendoWishlist": {
+        "title": "La wishlist Nintendo",
+        "text": "La wishlist del My Nintendo Store, accanto a quelle di Steam, GOG e PlayStation: la aggiorni quando vuoi, copiando una richiesta dal browser."
+      },
       "mobile": {
         "title": "L'app per il telefono",
         "text": "Il backlog sempre in tasca, con la stessa libreria e le stesse playlist del web."

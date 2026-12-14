@@ -1,10 +1,9 @@
 # La wishlist Nintendo
 
-**Stato: misura.** Non è un lotto approvato e non è nell'ordine di sviluppo:
-davanti ci sono Wrapped e mobile. Sarebbe un pezzo della
-[15e](15e-wishlist-negozi.md), che aveva lasciato fuori Nintendo perché
-«nessuna API pubblica» ([docs/negozi.md](../docs/negozi.md)). La probe è
-`pnpm --filter api nintendo:wishlist-probe <file>`
+**Stato: in corso dal 14/12/2026**, davanti al mobile su decisione
+dell'utente. È un pezzo della [15e](15e-wishlist-negozi.md), che aveva lasciato
+fuori Nintendo perché «nessuna API pubblica» ([docs/negozi.md](../docs/negozi.md)).
+La probe è `pnpm --filter api nintendo:wishlist-probe <file> [--dry]`
 ([apps/api/CLAUDE.md](../apps/api/CLAUDE.md)).
 
 ## La richiesta
@@ -104,6 +103,35 @@ del negozio Salesforce (`category: 4`, `ee…`). Quindi:
 - un prodotto che il negozio vende solo fisico avrebbe forse la sola
   `category: 4`, e andrebbe perso. Non c'è sull'account provato, e non è
   verificato; nemmeno che le coppie abbiano lo stesso `created_at`.
+
+## Il piano (approvato il 14/12/2026)
+
+1. **I cookie si leggono subito, nella richiesta dell'utente.** Dal cURL
+   incollato il server prende **solo l'header `cookie`**, fa la POST a
+   `store.nintendo.com/api/wishlist/v2/getWishlist` e accoda il job con le sole
+   voci (nsuid e data di aggiunta). I cookie non si salvano, né nel DB né in
+   Redis, e una sessione scaduta si dice subito nel dialog. Scartato: salvarli
+   cifrati come EA, in una colonna nuova, perché le `credentials` dell'account
+   tengono il session token della 9d.
+2. **API.** `nintendo` entra in `wishlistStoreValues`; `accounts.syncWishlist`
+   prende un `pasted` facoltativo, obbligatorio per Nintendo. Solo le voci
+   `category: 0`; `has_next_page: true` ferma l'import con un errore; un
+   401/403 o un redirect dicono «sessione del negozio scaduta», senza mandare
+   l'account 9d in `needs_reauth`. **Niente aggiornamento automatico** della
+   wishlist Nintendo, né dalla spazzata né da «aggiorna tutti».
+3. **Riconoscimento.** nsuid → catalogo europeo (una ricerca per tutte le
+   voci) → `titleId` in `external_ids` (fonte `nintendo`, minuscolo, come la
+   9d) → nome. La data di aggiunta da `created_at`, il link
+   `ec.nintendo.com/…/titles/<nsuid>`. Un nsuid fuori catalogo va in
+   `wishlist_unresolved`.
+4. **Interfaccia.** Sul web il cuore della scheda Nintendo apre un dialog con
+   le istruzioni e il campo del cURL: **prima il wireframe** da approvare. Sul
+   mobile il bottone dice di aggiornare dal web.
+5. **Test** contro Postgres, come la 15e; il client stubbato al confine.
+6. **Verifica**: l'utente importa la sua wishlist dall'interfaccia vera (una
+   richiesta, annunciata), che misura anche se Akamai lascia passare la
+   richiesta coi soli cookie; screenshot chiaro e scuro, desktop e telefono.
+   Poi `docs/negozi.md`.
 
 ## Corretto nei prezzi console
 
