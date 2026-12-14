@@ -2,7 +2,8 @@ import { db, schema } from '@repo/db';
 import { eq } from '@repo/db/orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createGame } from '../../test/factories';
+import { createGame, setSource } from '../../test/factories';
+import { fetchNintendoPrices } from '../external/nintendo-eshop';
 import { fetchPsnConceptPrice } from '../external/psn';
 import { fetchXboxPrices } from '../external/xbox';
 import { findGamePrices } from './itad';
@@ -20,6 +21,10 @@ vi.mock('../lib/redis', () => ({
 
 vi.mock('../external/xbox', () => ({ fetchXboxPrices: vi.fn() }));
 vi.mock('../external/psn', () => ({ fetchPsnConceptPrice: vi.fn() }));
+vi.mock('../external/nintendo-eshop', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../external/nintendo-eshop')>()),
+  fetchNintendoPrices: vi.fn(),
+}));
 vi.mock('./itad', () => ({ findGamePrices: vi.fn() }));
 
 const offer = (amount: number, regular = amount) => ({
@@ -39,9 +44,62 @@ beforeEach(() => {
     async (ids) => new Map(ids.map((id) => [id, null])),
   );
   vi.mocked(fetchPsnConceptPrice).mockResolvedValue(null);
+  vi.mocked(fetchNintendoPrices).mockImplementation(
+    async (ids) => new Map(ids.map((id) => [id, null])),
+  );
 });
 
 describe('findStorePrices', () => {
+  it("dà la riga Nintendo dall'nsuid agganciato, dopo PSN e Xbox", async () => {
+    const game = await createGame();
+    await link(game.id, 'xbox', '9NKX70BBCDRN');
+    await setSource({
+      gameId: game.id,
+      source: 'nintendo_eshop',
+      status: 'ok',
+      externalId: '70010000033132',
+    });
+    vi.mocked(fetchXboxPrices).mockResolvedValue(
+      new Map([['9NKX70BBCDRN', offer(19.99)]]),
+    );
+    vi.mocked(fetchNintendoPrices).mockResolvedValue(
+      new Map([
+        [
+          '70010000033132',
+          { ...offer(12.49, 24.99), endsAt: '2026-12-20T22:59:59Z' },
+        ],
+      ]),
+    );
+
+    const rows = (await findStorePrices([game.id])).get(game.id)!;
+
+    expect(rows.map((row) => row.store)).toEqual(['xbox', 'nintendo']);
+    expect(rows[1]).toEqual({
+      store: 'nintendo',
+      url: 'https://ec.nintendo.com/IT/it/titles/70010000033132',
+      amount: 12.49,
+      regular: 24.99,
+      currency: 'EUR',
+      endsAt: '2026-12-20T22:59:59Z',
+    });
+
+    // Dalla cache la seconda volta, anche per Nintendo.
+    await findStorePrices([game.id]);
+    expect(fetchNintendoPrices).toHaveBeenCalledTimes(1);
+  });
+
+  it('un nsuid non in vendita non dà la riga', async () => {
+    const game = await createGame();
+    await setSource({
+      gameId: game.id,
+      source: 'nintendo_eshop',
+      status: 'ok',
+      externalId: '70010000000001',
+    });
+
+    expect((await findStorePrices([game.id])).get(game.id)).toEqual([]);
+  });
+
   it('dà la riga Xbox dal productId, e il titleId PSN non lo usa', async () => {
     const game = await createGame();
     await link(game.id, 'xbox', '9NKX70BBCDRN');

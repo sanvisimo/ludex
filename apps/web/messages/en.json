@@ -1784,7 +1784,8 @@
       "igdb": "IGDB",
       "hltb": "HowLongToBeat",
       "opencritic": "OpenCritic",
-      "metacritic": "Metacritic"
+      "metacritic": "Metacritic",
+      "nintendo_eshop": "Nintendo eShop"
     },
     "bucket": {
       "pending": "Queued",
@@ -2136,7 +2137,8 @@
         "steam_api": "Steam Web API",
         "steam_store": "Steam Store",
         "xbox_catalog": "Xbox catalog",
-        "psn_store": "PlayStation Store"
+        "psn_store": "PlayStation Store",
+        "nintendo_eshop": "Nintendo eShop"
       },
       "limits": {
         "igdb": "4 per second",
@@ -2148,7 +2150,8 @@
         "steam_api": "100,000 per day",
         "steam_store": "none published",
         "xbox_catalog": "none published · us: 100 products per request",
-        "psn_store": "none published · us: at most 30 per call"
+        "psn_store": "none published · us: at most 30 per call",
+        "nintendo_eshop": "none published · us: 50 prices per request"
       },
       "accountsToReconnect": "Accounts to reconnect",
       "overview": "Overview",

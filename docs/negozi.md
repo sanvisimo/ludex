@@ -1511,5 +1511,16 @@ e nelle card della wishlist. Misure e scelte in
   con `serviceBranding: ["NONE"]`; il prezzo è testo («€9,99», «Gratis»). **La
   valuta la decide il locale**, non il prodotto: un prodotto americano costa in
   euro con `it-IT`. La fine dello sconto non c'è.
-- **Nintendo**: non ancora. Serve l'`nsuid`, che nessuna libreria e nessun link
-  IGDB ci danno: si aggancerà con l'enrichment (punto 1 del piano).
+- **Nintendo**: l'`nsuid`, che nessuna libreria e nessun link IGDB ci danno.
+  Lo aggancia l'enrichment, fonte `nintendo_eshop`, e sta in
+  `game_sources.external_id` come l'id di HLTB: solo per i giochi Switch
+  (`platform_igdb_ids` con 130 o 508), sulla ricerca di Nintendo Europa
+  (`searching.nintendo-europe.com/it/select`, `type:GAME`). Prima per
+  `titleId` (gli `external_ids` nintendo, minuscoli nel catalogo), poi per nome:
+  vale **un solo** gioco con titolo normalizzato uguale, su Switch o Switch 2,
+  uscito non prima dell'anno IGDB (che è la prima uscita su qualunque
+  piattaforma: il porting arriva dopo). Altrimenti `not_found`, che «Inserisci
+  id» dell'admin corregge con l'nsuid o l'indirizzo `ec.nintendo.com/…/titles/{nsuid}`.
+  Un `titleId` nuovo riapre il `not_found`. Il prezzo viene da
+  `api.ec.nintendo.com/v1/price`, 50 nsuid a richiesta, solo `onsale`; la fine
+  dello sconto c'è. Il link si compone dall'nsuid, non si salva.

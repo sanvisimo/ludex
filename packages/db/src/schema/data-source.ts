@@ -16,6 +16,7 @@ export const dataSource = pgEnum('data_source', [
   'hltb',
   'steamgriddb',
   'metacritic',
+  'nintendo_eshop',
 ]);
 
 /**

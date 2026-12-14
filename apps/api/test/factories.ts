@@ -6,6 +6,7 @@ import type { MetacriticGame } from '../src/external/metacritic';
 import type { OpenCriticGame } from '../src/external/opencritic';
 import type { SteamLibraryEntry } from '../src/external/steam';
 import type {
+  EnrichmentSource,
   GameType,
   ScoreSource,
   SourceReason,
@@ -127,7 +128,7 @@ export async function createGame(
  */
 export function setSource(values: {
   gameId: string;
-  source?: 'igdb' | 'hltb' | 'opencritic' | 'metacritic';
+  source?: EnrichmentSource;
   status: 'pending' | 'ok' | 'failed' | 'not_found';
   syncedAt?: Date | null;
   attemptedAt?: Date | null;

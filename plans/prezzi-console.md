@@ -2,8 +2,8 @@
 
 **Stato: in corso.** Piano approvato il 14/12/2026. Fatti: i prezzi Xbox e PSN
 nel servizio e nel contratto; l'interfaccia, col wireframe approvato il
-14/12/2026. Da fare: guardare le card della wishlist nell'app vera, poi
-Nintendo.
+14/12/2026; Nintendo (aggancio dell'nsuid e prezzo, vedi «Nintendo, fatto»).
+Da fare: guardare le card della wishlist nell'app vera.
 
 ## La richiesta
 
@@ -277,6 +277,29 @@ prezzo» con un prodotto: qui non si è ripetuto, resta da vedere che cos'è.
 - **Il link non va salvato**: `ec.nintendo.com/IT/it/titles/{nsuid}` porta
   alla pagina italiana del gioco (provato su Strange Horticulture). Basta
   l'`nsuid`.
+
+## Nintendo, fatto il 14/12/2026
+
+Come nel punto 1, con tre scelte prese scrivendo il codice:
+
+- **Il ripasso non chiede niente.** Un nsuid non cambia: un gioco agganciato
+  torna `ok` senza richieste, e la soglia (365 giorni) conta per i `failed`.
+  Un nsuid tolto dal negozio lo dice il prezzo (`not_found`): la riga manca.
+- **Un anno che manca non esclude.** La regola «non prima dell'anno IGDB» vale
+  quando i due anni ci sono; titolo uguale, Switch e unicità restano.
+- **Solo `onsale`** fa una riga: un preordine o un gioco non in vendita no.
+
+Si accoda dopo IGDB (come HLTB e Metacritic) e dalla spazzata; un `titleId`
+nuovo da un import Nintendo riapre il `not_found`. L'admin ha la fonte in
+«Dati mancanti» (senza la colonna dei vuoti) e «Inserisci id», con la ricerca
+di Nintendo Europa; «Segnala un errore» no, chi segnala non vede l'nsuid.
+Contata come `nintendo_eshop`.
+
+**La prova vera**, col worker di sviluppo su quattro giochi Switch del
+backlog: Bayonetta 2 per `titleId`, 10 Second Ninja X, 112 Operator e 20XX per
+nome, tutti agganciati al gioco giusto (controllato l'nsuid sulla ricerca).
+La card «Prezzi» mostra la riga Nintendo sotto PSN e Xbox: 112 Operator a
+0,99 € su 19,99 fino all'08/01, Bayonetta 2 a 49,99 € da sola.
 
 ## Aperto
 

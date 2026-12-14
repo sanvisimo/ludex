@@ -34,7 +34,12 @@ import { useDuration } from '@/lib/duration';
 import { useStoreLabels } from '@/lib/labels';
 import { api, client } from '@/lib/orpc';
 
-const SOURCES: ManualSource[] = ['hltb', 'opencritic', 'metacritic'];
+// Nintendo no: l'nsuid porta solo il prezzo, e chi segnala non lo vede.
+const SOURCES = [
+  'hltb',
+  'opencritic',
+  'metacritic',
+] as const satisfies readonly ManualSource[];
 
 const keyOf = (target: ReportTarget) =>
   'store' in target ? `store:${target.store}` : `source:${target.source}`;
@@ -198,11 +203,7 @@ function ReportDialog({
 
   return (
     <Dialog open onOpenChange={(value) => !value && onClose()}>
-      <DialogContent
-        size="wide"
-        maxW="lg:960px"
-        closeLabel={tMatch('close')}
-      >
+      <DialogContent size="wide" maxW="lg:960px" closeLabel={tMatch('close')}>
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>
         </DialogHeader>

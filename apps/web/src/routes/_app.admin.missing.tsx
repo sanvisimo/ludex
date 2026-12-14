@@ -104,9 +104,13 @@ export const Route = createFileRoute('/_app/admin/missing')({
   component: MissingSection,
 });
 
+// IGDB e Nintendo non hanno un «trovato ma vuoto»: l'aggancio è il dato.
+const hasEmpty = (source: EnrichmentSource) =>
+  source !== 'igdb' && source !== 'nintendo_eshop';
+
 const bucketsOf = (source: EnrichmentSource) =>
   missingBucketValues.filter(
-    (bucket) => !(source === 'igdb' && bucket === 'empty'),
+    (bucket) => hasEmpty(source) || bucket !== 'empty',
   );
 
 const missingViewSearch =
@@ -203,7 +207,7 @@ function SummaryTable({ summary }: { summary: MissingSummary }) {
     .filter((row): row is Row => row !== undefined);
 
   const cell = (row: Row, bucket: MissingBucket) => {
-    if (bucket === 'empty' && row.source === 'igdb')
+    if (bucket === 'empty' && !hasEmpty(row.source))
       return <CellText muted>—</CellText>;
     const n = countOf(summary, row.source, bucket);
     if (n === 0) return <CellText muted>0</CellText>;

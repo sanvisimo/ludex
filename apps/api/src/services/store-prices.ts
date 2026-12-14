@@ -4,8 +4,12 @@ import {
   type StorePrice,
 } from '@repo/contracts';
 import { db, schema } from '@repo/db';
-import { and, inArray } from '@repo/db/orm';
+import { and, eq, inArray, isNotNull } from '@repo/db/orm';
 
+import {
+  fetchNintendoPrices,
+  nintendoStoreUrl,
+} from '../external/nintendo-eshop';
 import { fetchPsnConceptPrice } from '../external/psn';
 import { fetchXboxPrices } from '../external/xbox';
 import { cacheGet, cacheSet } from '../lib/redis';
@@ -30,7 +34,7 @@ const XBOX_PRODUCT_ID = /^[0-9A-Z]{12}$/;
 const PSN_CONCEPT_ID = /^\d+$/;
 const PSN_CONCEPT_URL = /\/concept\/(\d+)/;
 
-type ConsoleStore = 'xbox' | 'psn';
+type ConsoleStore = StorePrice['store'];
 
 type Offer = {
   amount: number;
@@ -39,17 +43,18 @@ type Offer = {
   endsAt: string | null;
 };
 
-type ConsoleIds = { xbox: string[]; psn: string[] };
+type ConsoleIds = { xbox: string[]; psn: string[]; nintendo: string | null };
 
 /**
  * Gli id che servono al prezzo, per gioco. Xbox: il `productId`, che arriva
  * dall'import o da IGDB. PSN: il concept, da `external_ids` (IGDB o l'elenco
  * dei giocati) e se no dal link al PS Store che IGDB dà fra i siti del gioco;
  * il `titleId` della libreria non serve, nessuna pagina del negozio lo usa.
+ * Nintendo: l'nsuid agganciato dall'enrichment (`nintendo_eshop`).
  */
 async function consoleIds(gameIds: string[]) {
   const ids = new Map<string, ConsoleIds>(
-    gameIds.map((gameId) => [gameId, { xbox: [], psn: [] }]),
+    gameIds.map((gameId) => [gameId, { xbox: [], psn: [], nintendo: null }]),
   );
   if (!gameIds.length) return ids;
 
@@ -88,6 +93,21 @@ async function consoleIds(gameIds: string[]) {
       if (concept) entry.psn.push(concept);
     }
   }
+
+  const nsuids = await db
+    .select({
+      gameId: schema.gameSources.gameId,
+      nsuid: schema.gameSources.externalId,
+    })
+    .from(schema.gameSources)
+    .where(
+      and(
+        inArray(schema.gameSources.gameId, gameIds),
+        eq(schema.gameSources.source, 'nintendo_eshop'),
+        isNotNull(schema.gameSources.externalId),
+      ),
+    );
+  for (const row of nsuids) ids.get(row.gameId)!.nintendo = row.nsuid;
 
   for (const entry of ids.values()) {
     entry.xbox = [...new Set(entry.xbox)].sort();
@@ -172,7 +192,7 @@ export async function findStorePrices(
   const ids = await consoleIds(gameIds);
   const all = [...ids.values()];
 
-  const [xbox, psn] = await Promise.all([
+  const [xbox, psn, nintendo] = await Promise.all([
     cachedOffers(
       'xbox',
       all.flatMap((entry) => entry.xbox),
@@ -182,6 +202,11 @@ export async function findStorePrices(
       'psn',
       all.flatMap((entry) => entry.psn.slice(0, 1)),
       (missing) => fetchPsnPrices(missing, psnLimit),
+    ),
+    cachedOffers(
+      'nintendo',
+      all.flatMap((entry) => (entry.nintendo ? [entry.nintendo] : [])),
+      fetchNintendoPrices,
     ),
   ]);
 
@@ -214,6 +239,15 @@ export async function findStorePrices(
         cheapest.offer,
       );
       if (row) rows.push(row);
+    }
+
+    const nintendoOffer = entry.nintendo ? nintendo.get(entry.nintendo) : null;
+    if (entry.nintendo && nintendoOffer) {
+      rows.push({
+        store: 'nintendo',
+        url: nintendoStoreUrl(entry.nintendo),
+        ...nintendoOffer,
+      });
     }
 
     prices.set(gameId, rows);
