@@ -82,11 +82,16 @@ noi; (3) il login Nintendo della 9d scambiato per una sessione del negozio.
   sincronizza a richiesta, come EA (`oneShotStoreValues`: niente spazzata). I
   cookie servono al solo job e si cancellano appena finisce.
 
-## Ancora aperto
+## Le pagine: una sola chiamata
 
-- **La seconda pagina**: con 12 voci `has_next_page` è `false`, e la richiesta
-  non ha corpo né parametri. Come si chiede la seconda non si misura su questo
-  account; si può leggere nel JavaScript pubblico del negozio, senza account.
+- **Il sito non chiede mai la seconda pagina.** Nel suo JavaScript (letto
+  dall'utente nel browser: in anonimo il negozio rimanda alla coda Queue-it)
+  la chiamata è una `fetch` POST a `/api/wishlist/v2/getWishlist` con il solo
+  `Content-Type: application/json`, senza corpo né parametri.
+- **Con 43 articoli in wishlist** il browser ha fatto una chiamata sola.
+- **Quindi l'import fa una richiesta.** Se `has_next_page` arrivasse `true`,
+  l'import si ferma con un errore invece di allineare la lista a metà, che
+  toglierebbe le voci mancanti.
 
 ## `category: 4`: lo stesso gioco, come prodotto del negozio
 
