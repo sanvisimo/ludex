@@ -104,7 +104,7 @@ function Step({
         </Text>
       </XStack>
       <YStack gap={10} flex={1} minW={0}>
-        <Text fontSize={14} lineHeight={20} color="color12">
+        <Text fontSize={14} lineHeight="20px" color="color12">
           {text}
         </Text>
         {children}
@@ -114,13 +114,14 @@ function Step({
 }
 
 /**
- * Il pulsante da trascinare nei preferiti. React non scrive un `href`
- * `javascript:` (lo sostituisce con uno che lancia un errore): lo si mette sul
- * DOM dopo il montaggio. Cliccato qui non fa niente: lo dice.
+ * Il pulsante da trascinare nei preferiti: un `<a>` del browser, non il
+ * `Button` reso come link, che intercetta la pressione e su Firefox e Zen non
+ * si lascia trascinare. React non scrive un `href` `javascript:` (lo sostituisce
+ * con uno che lancia un errore): lo si mette sul DOM dopo il montaggio.
  */
 function BookmarkletButton({ accountId }: { accountId: string }) {
   const t = useTranslations('wishlist.store.nintendo');
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLAnchorElement>(null);
   const href = nintendoBookmarklet({
     origin: typeof window === 'undefined' ? '' : window.location.origin,
     accountId,
@@ -136,19 +137,28 @@ function BookmarkletButton({ accountId }: { accountId: string }) {
   }, [href]);
 
   return (
-    <Button
-      ref={ref as never}
-      render="a"
-      role="link"
-      {...({ draggable: true } as object)}
-      cursor="grab"
-      onClick={(event: { preventDefault: () => void }) => {
+    <a
+      ref={ref}
+      title={t('bookmark')}
+      style={{ textDecoration: 'none', cursor: 'grab', borderRadius: 8 }}
+      onClick={(event) => {
         event.preventDefault();
         toast.info(t('dragOnly'));
       }}
     >
-      <Bookmark size={16} color="actionColor" aria-hidden />
-      {t('bookmark')}
-    </Button>
+      <XStack
+        height={32}
+        px={10}
+        gap={6}
+        rounded={8}
+        items="center"
+        bg="actionBackground hover:actionBackgroundHover"
+      >
+        <Bookmark size={16} color="actionColor" aria-hidden />
+        <Text fontSize={14} fontWeight="500" color="actionColor">
+          {t('bookmark')}
+        </Text>
+      </XStack>
+    </a>
   );
 }
