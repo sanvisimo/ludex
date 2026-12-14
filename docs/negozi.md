@@ -1163,7 +1163,7 @@ tolta o sotto una soglia alzata, perché il reimport non pota i possessi.
 che non stanno in Collections e finiscono fra i Game Pass; i **bundle** (FIFA 17
 comprato con la console arriva come bundle non risolto); le **app** che arrivano
 come giochi (EA Access Hub); le copie PC vuote dei giochi Game Pass quando sono
-spuntati PC e Series. La wishlist Xbox non c'è: vedi sotto.
+spuntati PC e Series. La wishlist Xbox si legge ma non entra ancora: vedi sotto.
 
 ## Le wishlist dei negozi (15e)
 
@@ -1304,11 +1304,24 @@ dicono quando il gioco è entrato in wishlist, e lì `wishlist_items.added_at` s
 momento in cui l'import l'ha visto la prima volta.
 
 **Gli altri negozi: da valutare**, di volta in volta, quando serve.
-**Xbox** non dovrebbe essere complesso (valutazione dell'utente, 10/10/2026):
-il punto di partenza indicato è il repository
-[microsoft/xbox-live-api](https://github.com/microsoft/xbox-live-api), che però è l'SDK
-Xbox Live per chi sviluppa giochi, e una ricerca nel codice per «wishlist» non
-trova niente: **non è verificato** che offra la wishlist di un utente. **Nintendo** non
+**Xbox** si legge, misurato il 14/12/2026 (`xbox:wishlist-probe`, il dettaglio
+in [plans/xbox-wishlist.md](../plans/xbox-wishlist.md)); l'import non c'è
+ancora. La pagina di xbox.com è resa dal server, e il servizio dietro è
+`GET https://emerald.xboxservices.com/xboxcomfd/wishlist/<id>?locale=it-IT`,
+con `x-ms-api-version: 1.0` e un `MS-CV` (senza, 400):
+
+- **con l'XSTS del negozio** (`mp.microsoft.com`, quello di Collections e
+  `productActions`) risponde 200 anche se la lista è **privata**; senza token
+  una lista privata dà 401, una pubblica 200;
+- ogni voce ha `productId` (l'id di `external_ids`), `skuId` e **`addedDate`**;
+  accanto, `productSummaries` con titolo e piattaforme;
+- **serve l'id della lista**: senza id l'indirizzo dà 404, e l'id (64
+  caratteri esadecimali più `0`) non è lo SHA-256 dello xuid. Sta solo nel
+  link «Condividi», che xbox.com mostra per le liste pubbliche; resta lo
+  stesso cambiando la visibilità. Quindi si incolla una volta, e poi la lista
+  può tornare privata.
+
+**Nintendo** non
 ha un'API pubblica, ma dal 14/12/2026 la wishlist del negozio europeo entra con
 un **preferito del browser** ([piano](../plans/nintendo-wishlist.md)): girando su
 `store.nintendo.com` chiama `POST /api/wishlist/v2/getWishlist` coi cookie del
