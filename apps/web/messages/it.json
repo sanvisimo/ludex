@@ -404,7 +404,25 @@
       "finished": "Wishlist di {name} aggiornata",
       "finishedFailed": "Wishlist di {name} non aggiornata: {reason}",
       "importingNotice": "Importo la wishlist di {name}…",
-      "openLibraries": "Vai alle librerie"
+      "openLibraries": "Vai alle librerie",
+      "nintendo": {
+        "title": "Wishlist Nintendo",
+        "description": "Nintendo mostra la wishlist solo nel suo negozio: un preferito del browser la porta qui con un clic.",
+        "stepOnce": "La prima volta: trascina questo pulsante nella barra dei preferiti.",
+        "bookmark": "Wishlist Nintendo → PileCue",
+        "dragHint": "Si trascina, non si clicca. Non vedi la barra dei preferiti? Ctrl+Maiusc+B (⌘+Maiusc+B su Mac).",
+        "dragOnly": "Trascinalo nella barra dei preferiti: da qui non fa niente.",
+        "stepEach": "Ogni volta: apri la tua wishlist sul negozio, con l'account Nintendo già entrato, e clicca il preferito. Torni qui e l'importazione parte da sola.",
+        "open": "Apri la wishlist Nintendo",
+        "note": "Il preferito legge solo la wishlist: i tuoi dati di accesso restano nel browser. Si aggiorna solo a mano, dal computer.",
+        "close": "Chiudi",
+        "wrongPage": "Questo preferito funziona sulla tua wishlist di store.nintendo.com: aprila e cliccalo lì.",
+        "notLoggedIn": "Il negozio Nintendo non ti riconosce: entra con il tuo account Nintendo e riprova.",
+        "failed": "Non sono riuscito a leggere la wishlist Nintendo. Riprova fra poco.",
+        "tooLong": "La wishlist Nintendo è più lunga di una pagina: non so ancora leggerla tutta, e non la importo a metà.",
+        "notFound": "Il preferito è di un account Nintendo che non è più collegato: riaprilo dal cuore della scheda Nintendo e trascinalo di nuovo.",
+        "mobileOnly": "La wishlist Nintendo si aggiorna dal computer, con il preferito del browser."
+      }
     }
   },
   "hidden": {
