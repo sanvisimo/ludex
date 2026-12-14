@@ -47,25 +47,70 @@ dalle ricerche, non dalla documentazione letta.
 
 ## Proposta
 
-1. **Una probe per negozio**, sul catalogo di sviluppo, come `itad:probe`. Misura:
-   - quanti giochi hanno già in `external_ids` l'id che serve al prezzo (concept
-     o prodotto PS, `productId` Xbox, `nsuid` Nintendo);
-   - quali campi di prezzo arrivano davvero: pieno, scontato, prezzo Plus/Game
-     Pass, fine dello sconto, gratuito;
-   - le richieste in blocco e i limiti.
+Riscritta il 14/12/2026 sulle misure qui sotto (la probe è fatta:
+`pnpm --filter api console-prices:probe [xbox|nintendo|psn]`).
 
-   Il resto del piano si aggiusta su quello che la probe trova.
+**Quale id per quale negozio**, tutti già nostri tranne uno:
 
-2. ~~La regione~~: tolta, vedi la decisione 3.
+| Negozio  | Id                                                                     | Richieste        |
+| -------- | ---------------------------------------------------------------------- | ---------------- |
+| Xbox     | `productId` di 12 caratteri in `external_ids`                          | 100 giochi l'una |
+| PSN      | concept: in `external_ids` (numerico), se no dal link IGDB `/concept/` | una per gioco    |
+| Nintendo | `nsuid`, **da agganciare**: vedi il punto 1                            | 50 giochi l'una  |
+
+1. **L'aggancio Nintendo è una fonte dell'enrichment**, `nintendo_eshop` in
+   `data_source`, e l'`nsuid` sta in `game_sources.external_id`, come l'id di
+   HLTB. Così ne vengono gratis lo stato (`ok`, `not_found`), le soglie della
+   spazzata, l'eccezione dei giochi appena usciti, l'unicità dell'id fra i
+   giochi e «Inserisci id» dell'admin per correggere un aggancio sbagliato.
+   `external_ids` resta agli id che arrivano dalle librerie e da IGDB.
+   - Si accoda **solo per i giochi Switch** (`platform_igdb_ids` con 130 o 508).
+   - Prima il `titleId`, se il gioco ce l'ha in `external_ids`: aggancio sicuro.
+   - Poi per nome, sulla ricerca di Nintendo Europa con `type:GAME`. Vale **un
+     solo** risultato con titolo normalizzato uguale, su Switch o Switch 2, e
+     uscito **non prima** dell'anno IGDB. Altrimenti `not_found`: nel dubbio non
+     si scrive, `games` è di tutti.
+   - Il link alla pagina si compone dall'`nsuid`
+     (`ec.nintendo.com/IT/it/titles/{nsuid}`): non si salva.
+2. **Tre client, mercato IT**, in `src/external/`, ciascuno contato da
+   `countedFetch` con la sua voce in `apiCallSourceValues`:
+   - Xbox: `displaycatalog`, la disponibilità con `Purchase`, in euro, senza
+     `RemediationRequired`; `ListPrice`, `MSRP` e `EndDate`.
+   - Nintendo: `api.ec.nintendo.com/v1/price?country=IT`, `regular_price` e
+     `discount_price` con `end_datetime`.
+   - PSN: `queryRetrieveTelemetryDataPDPConcept` con l'hash in una costante,
+     come quelli della libreria e della wishlist, e il locale `it-IT`. La riga
+     `NONE` di `webctas`; il testo («€9,99», «Gratis») si legge in centesimi.
+     Niente fine dello sconto: PSN non la dà.
 3. **Il prezzo sta in Redis**, come ITAD: niente tabella. La chiave è negozio e
-   id, e la durata 3 ore.
-4. **Il contratto**: `games.price` e `games.prices` restituiscono anche una riga
-   per ogni negozio console in cui il gioco ha un id. Come cambia
-   `GamePriceSchema` si decide dopo la probe.
-5. **L'interfaccia**: le righe accanto a quella di ITAD, con il link alla pagina
-   del negozio. Si guardano nell'app vera, con tema chiaro e scuro, su desktop e
-   su telefono.
-6. **La roadmap**: `consolePrices` è già «in corso» dal 22/11/2026.
+   id, 3 ore, e si ricorda anche «nessun prezzo» per non richiederlo.
+4. **Il contratto**: `games.price` e `games.prices` rendono, accanto alla riga
+   di ITAD, una riga per ogni negozio console in cui il gioco ha un id:
+   negozio, link, prezzo di adesso, prezzo pieno, valuta, fine dello sconto
+   (nulla su PSN). `GamePriceSchema` resta quello di ITAD; la forma esatta la
+   decide il codice, con i test.
+5. **Il limite di PSN sulle card**: `games.prices` chiede a Sony solo i concept
+   non in cache, **al più 30 per chiamata** e pochi alla volta; gli altri
+   restano senza prezzo finché una chiamata successiva non li riempie. Il
+   numero si rivede se Sony risponde 429.
+6. **L'interfaccia**, prima in un wireframe Excalidraw da approvare:
+   - pagina del gioco: una riga per negozio console, sotto quella di ITAD, con
+     il link al negozio;
+   - card della wishlist: lo spazio è per un prezzo solo, quindi il più basso
+     fra ITAD e le console, con l'icona del suo negozio.
+
+   Poi si guardano nell'app vera, tema chiaro e scuro, desktop e telefono.
+
+7. **I test**, sulle cose che rompendosi corrompono dati condivisi:
+   l'aggancio Nintendo (le tre regole, e l'idempotenza su `game_sources`) e la
+   lettura dei prezzi dei tre negozi, stubbati al confine del modulo.
+8. **La documentazione**: i tre prezzi in `docs/negozi.md`, la fonte
+   `nintendo_eshop` in `apps/api/CLAUDE.md`. La roadmap resta così:
+   `consolePrices` è «in corso» dal 22/11/2026.
+
+**Ordine**: Xbox e PSN per primi (gli id ci sono già), con contratto e
+interfaccia; poi l'aggancio Nintendo, che porta una migration (il valore
+nuovo di `data_source`).
 
 ## Misure a mano, 14/12/2026
 
@@ -222,6 +267,7 @@ prezzo» con un prodotto: qui non si è ripetuto, resta da vedere che cos'è.
 
 ## Aperto
 
-- I prezzi Plus e Game Pass: se mostrarli, e come.
+- Il Plus e il Game Pass: fuori per ora. «Inclusi» di PSN e le disponibilità a
+  0 di Xbox non si mostrano; il catalogo degli abbonamenti è dello step 14.
 - Il «senza prezzo» PSN visto una volta: preordine, gioco gratuito con un'altra
   forma, o altro.
