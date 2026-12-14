@@ -82,6 +82,25 @@ describe('enrichGameFromNintendoEshop', () => {
     });
   });
 
+  it('aggancia per titleId anche Switch 2, che comincia con 0400', async () => {
+    const game = await switchGame("Hyrule Warriors: L'era dell'esilio", 2025);
+    await db.insert(schema.externalIds).values({
+      gameId: game.id,
+      source: 'nintendo',
+      externalId: '04003f40232de000',
+    });
+    mockedTitleIds.mockResolvedValue([
+      hit({ nsuid: '70010000103947', titleId: '04003f40232de000' }),
+    ]);
+
+    expect(await enrichGameFromNintendoEshop(game.id)).toEqual({
+      status: 'ok',
+      nsuid: '70010000103947',
+      via: 'titleId',
+    });
+    expect(mockedTitleIds).toHaveBeenCalledWith(['04003f40232de000']);
+  });
+
   it('per nome tiene il solo titolo uguale su Switch, uscito non prima di IGDB', async () => {
     const game = await switchGame('Darksiders Warmastered Edition', 2016);
     mockedSearch.mockResolvedValue([

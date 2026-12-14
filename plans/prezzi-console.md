@@ -288,6 +288,10 @@ Come nel punto 1, con tre scelte prese scrivendo il codice:
 - **Un anno che manca non esclude.** La regola «non prima dell'anno IGDB» vale
   quando i due anni ci sono; titolo uguale, Switch e unicità restano.
 - **Solo `onsale`** fa una riga: un preordine o un gioco non in vendita no.
+- **I `titleId` di Switch 2 cominciano con `0400`**, non `0100` (corretto lo
+  stesso giorno, visto nella wishlist Nintendo): l'aggancio li accetta tutti e
+  due. Provato su Nintendo Switch Sports Resort, l'unico del catalogo di
+  sviluppo.
 
 Si accoda dopo IGDB (come HLTB e Metacritic) e dalla spazzata; un `titleId`
 nuovo da un import Nintendo riapre il `not_found`. L'admin ha la fonte in

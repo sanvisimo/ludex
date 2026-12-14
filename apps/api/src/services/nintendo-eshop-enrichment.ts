@@ -19,7 +19,8 @@ import { normalizeTitle } from './title-match';
 // `game_sources.external_id`, e `games` è di tutti, quindi nel dubbio non si
 // scrive.
 
-const TITLE_ID = /^0100[0-9a-f]{12}$/i;
+// Switch `0100…`, Switch 2 `0400…`.
+const TITLE_ID = /^0[14]00[0-9a-f]{12}$/i;
 const SWITCH_SYSTEM = /^nintendo switch( 2)?$/i;
 
 export type NintendoEshopOutcome =

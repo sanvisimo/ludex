@@ -70,7 +70,7 @@ async function search(q: string, fq: string, rows: number) {
     .filter((hit): hit is NintendoHit => hit !== null);
 }
 
-/** I giochi del catalogo europeo con questi `titleId` (`0100…`). */
+/** I giochi del catalogo europeo con questi `titleId`. */
 export function findNintendoByTitleIds(titleIds: string[]) {
   if (!titleIds.length) return Promise.resolve([]);
   // Nel catalogo il `titleId` è minuscolo, e Solr confronta le stringhe esatte.
