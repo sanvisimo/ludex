@@ -12,6 +12,12 @@ import { findIgdbGamesByExternalIds } from '../external/igdb';
 import { findNintendoByNsuids } from '../external/nintendo-eshop';
 import { fetchPsnWishlist, PsnAuthError } from '../external/psn';
 import {
+  fetchXboxWishlist,
+  openXboxSession,
+  XboxAuthError,
+  XboxWishlistLinkError,
+} from '../external/xbox';
+import {
   fetchSteamAppDetails,
   fetchSteamWishlist,
   SteamUnauthorizedError,
@@ -31,6 +37,7 @@ import {
   type StoreAccountRow,
   steamAccessToken,
   storeAccessToken,
+  xboxCredentials,
 } from './store-accounts';
 
 /**
@@ -101,14 +108,19 @@ const STORE_LABEL: Partial<Record<Store, string>> = {
   gog: 'GOG',
   psn: 'PlayStation',
   nintendo: 'Nintendo',
+  xbox: 'Xbox',
 };
 
 /** Il nome con cui nasce la lista: negozio e account. */
 export const wishlistName = (account: StoreAccountRow) =>
   `${STORE_LABEL[account.store] ?? account.store} · ${storeAccountName(account)}`;
 
-/** IGDB conosce gli id di questo negozio, e i nomi li chiede il negozio? Steam e GOG. */
-const igdbKnowsIds = (store: Store) => store === 'steam' || store === 'gog';
+/**
+ * IGDB conosce gli id di questo negozio? Steam, GOG e Xbox (il `productId`,
+ * sorgente 11). I nomi li chiede al negozio solo Steam e GOG: Xbox li porta.
+ */
+const igdbKnowsIds = (store: Store) =>
+  store === 'steam' || store === 'gog' || store === 'xbox';
 
 // --- i nomi, per ciò che l'id non risolve ---
 
@@ -542,6 +554,32 @@ async function readPsnWishlist(account: StoreAccountRow) {
   }
 }
 
+/**
+ * La wishlist Xbox dell'id incollato dall'utente, col token dell'account: la
+ * lista può essere privata. Senza id non c'è niente da leggere.
+ */
+async function readXboxWishlist(account: StoreAccountRow) {
+  if (!account.externalWishlistId) throw new XboxWishlistLinkError(404);
+  const credentials = await xboxCredentials(account);
+  let items;
+  try {
+    const session = await openXboxSession(credentials.accessToken);
+    items = await fetchXboxWishlist(session, account.externalWishlistId);
+  } catch (error) {
+    if (error instanceof XboxAuthError) return requireReauth(account);
+    throw error;
+  }
+  return items.map((item): WishlistEntry => ({
+    externalId: item.productId,
+    name: item.title ?? `Xbox ${item.productId}`,
+    nameKnown: item.title !== null,
+    isAddon: item.productKind !== null && item.productKind !== 'Game',
+    addedAt: item.addedAt,
+    imageUrl: item.imageUrl,
+    storePage: item.productId,
+  }));
+}
+
 /** Una voce della wishlist Nintendo: l'nsuid europeo e quando è entrata. */
 export type NintendoWishlistItem = { nsuid: string; addedAt: Date | null };
 
@@ -584,9 +622,11 @@ export async function importStoreWishlist(
         ? await readGogWishlist(account)
         : account.store === 'psn'
           ? await readPsnWishlist(account)
-          : account.store === 'nintendo' && nintendoItems
-            ? await readNintendoWishlist(nintendoItems)
-            : null;
+          : account.store === 'xbox'
+            ? await readXboxWishlist(account)
+            : account.store === 'nintendo' && nintendoItems
+              ? await readNintendoWishlist(nintendoItems)
+              : null;
   if (entries === null) {
     throw new Error(`Nessuna wishlist per il negozio ${account.store}`);
   }

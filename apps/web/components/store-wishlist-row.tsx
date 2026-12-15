@@ -1,5 +1,5 @@
 import type { StoreAccount, Wishlist } from '@repo/contracts';
-import { Badge, Text, XStack, YStack } from '@repo/ui';
+import { Badge, Button, Text, XStack, YStack } from '@repo/ui';
 import { Link } from '@tanstack/react-router';
 import { useFormatter, useNow, useTranslations } from 'use-intl';
 
@@ -17,10 +17,13 @@ import { useWishlistErrorText } from '@/components/use-wishlist-error';
 export function StoreWishlistRow({
   account,
   list,
+  onChangeLink,
 }: {
   account: StoreAccount;
   /** La lista di questo account, se l'import l'ha già creata. */
   list: Wishlist | undefined;
+  /** Xbox: riapre il dialogo del link, quando quello salvato non si legge. */
+  onChangeLink?: () => void;
 }) {
   const t = useTranslations('wishlist.store');
   const format = useFormatter();
@@ -44,6 +47,16 @@ export function StoreWishlistRow({
         <Text fontSize={13} lineHeight="18px" color="color11">
           {errorText(account.wishlistError)}
         </Text>
+        {account.wishlistError === 'bad_link' && onChangeLink && (
+          <Button
+            variant="outline"
+            size="sm"
+            self="flex-start"
+            onClick={onChangeLink}
+          >
+            {t('xbox.changeLink')}
+          </Button>
+        )}
       </YStack>
     );
   }

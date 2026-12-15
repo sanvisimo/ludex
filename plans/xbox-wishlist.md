@@ -100,3 +100,27 @@ token, anche nell'aggiornamento automatico.
 Restano per il piano dell'implementazione, che viene dopo il Wrapped salvo
 decisione diversa: dove salvare l'id (credenziali dell'account Xbox o una
 colonna), come si incolla il link, e il peso di `isDefault`.
+
+## Implementazione (15/12/2026)
+
+Anticipata davanti al Wrapped per scelta dell'utente. Wireframe approvato il
+15/12 (Excalidraw: scheda con cuore, menu ⋯ e riga dell'errore; dialogo in tre
+passi).
+
+- `store_accounts.external_wishlist_id` e `wishlist_error = 'bad_link'`
+  (migration `0078_xbox-wishlist`).
+- `fetchXboxWishlist` in `external/xbox.ts`; `readXboxWishlist` in
+  `services/store-wishlist.ts`: `productId`, IGDB per id (sorgente 11), nome
+  in inglese, i `Durable` non si cercano per nome.
+- `accounts.syncWishlist` con `xbox: { link }`: salva l'id e azzera l'errore;
+  `missing_link` e `invalid_link` nella `reason`. `hasWishlistLink`
+  sull'account.
+- Web: `xbox-wishlist-dialog.tsx`, il cuore senza link lo apre, «Cambia il
+  link della wishlist» nel menu ⋯ e sotto l'errore `bad_link`.
+- Test: `store-wishlist.test.ts`, `store-accounts.test.ts`,
+  `import-jobs.test.ts`.
+
+Provata dall'utente il 15/12/2026 nell'app vera, col suo account, in tema
+chiaro e scuro: funziona. Dagli screenshot, una correzione: la riga
+dell'errore sotto il campo, vuota, lasciava un buco fra il passo 2 e il 3;
+adesso vuota è alta zero. Lotto chiuso il 15/12/2026.

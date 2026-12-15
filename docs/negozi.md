@@ -1163,7 +1163,7 @@ tolta o sotto una soglia alzata, perché il reimport non pota i possessi.
 che non stanno in Collections e finiscono fra i Game Pass; i **bundle** (FIFA 17
 comprato con la console arriva come bundle non risolto); le **app** che arrivano
 come giochi (EA Access Hub); le copie PC vuote dei giochi Game Pass quando sono
-spuntati PC e Series. La wishlist Xbox si legge ma non entra ancora: vedi sotto.
+spuntati PC e Series. La wishlist Xbox entra dal link «Condividi»: vedi sotto.
 
 ## Le wishlist dei negozi (15e)
 
@@ -1304,9 +1304,8 @@ dicono quando il gioco è entrato in wishlist, e lì `wishlist_items.added_at` s
 momento in cui l'import l'ha visto la prima volta.
 
 **Gli altri negozi: da valutare**, di volta in volta, quando serve.
-**Xbox** si legge, misurato il 14/12/2026 (`xbox:wishlist-probe`, il dettaglio
-in [plans/xbox-wishlist.md](../plans/xbox-wishlist.md)); l'import non c'è
-ancora. La pagina di xbox.com è resa dal server, e il servizio dietro è
+**Xbox** entra dal 15/12/2026 ([piano](../plans/xbox-wishlist.md), misurato
+col `xbox:wishlist-probe`). La pagina di xbox.com è resa dal server, e il servizio dietro è
 `GET https://emerald.xboxservices.com/xboxcomfd/wishlist/<id>?locale=it-IT`,
 con `x-ms-api-version: 1.0` e un `MS-CV` (senza, 400):
 
@@ -1320,6 +1319,17 @@ con `x-ms-api-version: 1.0` e un `MS-CV` (senza, 400):
   link «Condividi», che xbox.com mostra per le liste pubbliche; resta lo
   stesso cambiando la visibilità. Quindi si incolla una volta, e poi la lista
   può tornare privata.
+
+Com'è fatto: il cuore della scheda Xbox, senza un link salvato, apre il
+dialogo che lo chiede (`accounts.syncWishlist` con `xbox.link`); l'id si
+salva in `store_accounts.external_wishlist_id` (`parseXboxWishlistLink` in
+`@repo/contracts`) e da lì l'import, a mano o automatico, legge la lista col
+token del negozio. Le voci si riconoscono per `productId`, poi per id su IGDB
+(sorgente 11), poi per nome col titolo del negozio (in inglese, `locale=en-US`);
+un `productKind` che non è `Game` (un DLC è `Durable`) non si cerca per nome.
+`addedDate` va in `added_at`. Se emerald risponde 401, 403 o 404 sull'id
+salvato, l'errore è `bad_link` e la scheda offre di cambiare il link; un token
+rifiutato resta `reauth`.
 
 **Nintendo** non
 ha un'API pubblica, ma dal 14/12/2026 la wishlist del negozio europeo entra con

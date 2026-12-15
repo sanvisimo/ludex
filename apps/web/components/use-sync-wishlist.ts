@@ -6,7 +6,7 @@ import { useApiErrorMessage } from '@/lib/api-error';
 import type { NintendoWishlistFromBrowser } from '@/lib/nintendo-bookmarklet';
 import { api, client } from '@/lib/orpc';
 
-/** Il perché di un rifiuto delle voci Nintendo, come lo manda il server in `data.reason`. */
+/** Il perché di un rifiuto (voci Nintendo, link Xbox), come lo manda il server in `data.reason`. */
 function reasonOf(error: unknown) {
   return (error as { data?: { reason?: unknown } } | null)?.data?.reason;
 }
@@ -17,7 +17,8 @@ function reasonOf(error: unknown) {
  * preferito Nintendo, così gli errori dicono le stesse cose: l'import gira nel
  * worker e qui si accoda soltanto.
  *
- * Nintendo passa le voci che il preferito ha letto sulla pagina del negozio.
+ * Nintendo passa le voci che il preferito ha letto sulla pagina del negozio;
+ * Xbox, la prima volta o per cambiarlo, il link «Condividi» della wishlist.
  *
  * Rilegge gli account, che portano `wishlistSyncing`, e le liste: a dire quando è
  * finito sono poi gli eventi del guscio.
@@ -28,8 +29,10 @@ export function useSyncWishlist(accountId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (nintendo?: NintendoWishlistFromBrowser['nintendo']) =>
-      client.accounts.syncWishlist({ accountId, nintendo }),
+    mutationFn: (input?: {
+      nintendo?: NintendoWishlistFromBrowser['nintendo'];
+      xbox?: { link: string };
+    }) => client.accounts.syncWishlist({ accountId, ...input }),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: api.accounts.list.key() }),
@@ -37,17 +40,23 @@ export function useSyncWishlist(accountId: string) {
       ]);
       toast.success(t('started'));
     },
-    onError: (error, nintendo) =>
+    onError: (error, input) =>
       toast.error(
         reasonOf(error) === 'too_long'
           ? t('nintendo.tooLong')
-          : errorMessage(error, {
-              fallback: t('failed'),
-              CONFLICT: t('alreadySyncing'),
-              FORBIDDEN: t('needsReauth'),
-              // Dal preferito: l'account che porta non è più collegato.
-              ...(nintendo ? { NOT_FOUND: t('nintendo.notFound') } : {}),
-            }),
+          : reasonOf(error) === 'invalid_link'
+            ? t('xbox.invalidLink')
+            : reasonOf(error) === 'missing_link'
+              ? t('xbox.missingLink')
+              : errorMessage(error, {
+                  fallback: t('failed'),
+                  CONFLICT: t('alreadySyncing'),
+                  FORBIDDEN: t('needsReauth'),
+                  // Dal preferito: l'account che porta non è più collegato.
+                  ...(input?.nintendo
+                    ? { NOT_FOUND: t('nintendo.notFound') }
+                    : {}),
+                }),
       ),
   });
 }

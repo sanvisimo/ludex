@@ -463,6 +463,9 @@ export const StoreAccountSchema = z.object({
   wishlistSyncing: z.boolean(),
   wishlistSyncedAt: z.date().nullable(),
   wishlistError: WishlistErrorSchema.nullable(),
+  // Xbox: c'è un id di wishlist salvato, cioè il link è stato incollato. Gli
+  // altri negozi non ne hanno bisogno, ed è falso.
+  hasWishlistLink: z.boolean(),
 });
 
 // Il login Steam col QR (9f). A differenza degli altri negozi non si collega con

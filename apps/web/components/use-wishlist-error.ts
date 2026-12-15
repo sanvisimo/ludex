@@ -13,5 +13,7 @@ export function useWishlistErrorText() {
       ? t('not_visible')
       : code === 'reauth'
         ? t('reauth')
-        : t('failed');
+        : code === 'bad_link'
+          ? t('bad_link')
+          : t('failed');
 }

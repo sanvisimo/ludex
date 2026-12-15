@@ -33,11 +33,18 @@ export const storeValues = [
   'nintendo',
 ] as const;
 
-// I negozi di cui si importa la wishlist (15e): Steam, GOG e PlayStation, e
-// Nintendo dal My Nintendo Store (`plans/nintendo-wishlist.md`). Gli altri non
-// ne hanno una che si legga (o non si collegano ancora): per loro
-// `accounts.syncWishlist` rende `BAD_REQUEST`.
-export const wishlistStoreValues = ['steam', 'gog', 'psn', 'nintendo'] as const;
+// I negozi di cui si importa la wishlist (15e): Steam, GOG e PlayStation,
+// Nintendo dal My Nintendo Store (`plans/nintendo-wishlist.md`) e Xbox dal
+// link di condivisione (`plans/xbox-wishlist.md`). Gli altri non ne hanno una
+// che si legga (o non si collegano ancora): per loro `accounts.syncWishlist`
+// rende `BAD_REQUEST`.
+export const wishlistStoreValues = [
+  'steam',
+  'gog',
+  'psn',
+  'nintendo',
+  'xbox',
+] as const;
 
 // Le wishlist che legge il browser dell'utente, sulla pagina del negozio, e
 // porta a PileCue: il server non ha niente con cui leggerle, quindi niente
@@ -53,14 +60,29 @@ export function needsBrowserWishlist(store: string) {
 // `too_long` la wishlist ha più di una pagina, e allinearla a metà toglierebbe
 // le voci mancanti.
 export const browserWishlistErrorValues = ['missing', 'too_long'] as const;
+
+// Perché `accounts.syncWishlist` rifiuta una wishlist Xbox, nella `reason`:
+// manca il link (mai incollato) o quello incollato non contiene un id.
+export const xboxWishlistLinkErrorValues = [
+  'missing_link',
+  'invalid_link',
+] as const;
+export type XboxWishlistLinkError =
+  (typeof xboxWishlistLinkErrorValues)[number];
 export type BrowserWishlistError = (typeof browserWishlistErrorValues)[number];
 
 // Perché l'ultimo import della wishlist di un account non è andato a buon fine,
 // per dirlo sulla scheda. `not_visible`: Steam rende l'elenco vuoto e i «Dettagli
 // dei giochi» vanno resi pubblici (o si accede con Steam). `reauth`: il
-// collegamento è scaduto. `failed`: tutto il resto, di solito una rete che cade e
-// che BullMQ riprova.
-export const wishlistErrorValues = ['not_visible', 'reauth', 'failed'] as const;
+// collegamento è scaduto. `bad_link`: Xbox non legge la lista del link incollato
+// (sbagliato, o di un altro account). `failed`: tutto il resto, di solito una
+// rete che cade e che BullMQ riprova.
+export const wishlistErrorValues = [
+  'not_visible',
+  'reauth',
+  'bad_link',
+  'failed',
+] as const;
 
 // I negozi che si possono collegare **oggi**, in ordine di comparsa.
 //

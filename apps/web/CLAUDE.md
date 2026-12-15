@@ -249,10 +249,15 @@ con alcune differenze che non si indovinano:
   (`IgdbMatch`, come per gli scarti della libreria) e «Nascondi»; le nascoste sono sotto
   «Mostra le nascoste» e si rimettono con «Ripristina». `WishlistMenu` guarda `store`: si
   rinomina, si sposta e si **elimina** (dialogo con un testo suo; non mentre l'import gira).
-- **La scheda dell'account** ha il cuore accanto al ↻ (Steam, GOG, PSN, non sulle schede
+- **La scheda dell'account** ha il cuore accanto al ↻ (Steam, GOG, PSN, Nintendo, Xbox, non sulle schede
   da ricollegare) e `StoreWishlistRow`: «in importazione…», l'errore col suo perché
   (`useWishlistErrorText`, un punto solo), o «Wishlist · N giochi» col link e «aggiornata X
   fa». Il badge «Signed in» di Steam sta nel posto sotto l'intestazione.
+- **Xbox chiede il link della wishlist una volta** (`xbox-wishlist-dialog.tsx`): il
+  cuore senza link salvato (`hasWishlistLink`) apre il dialogo, che controlla il link
+  con `parseXboxWishlistLink` prima di mandarlo; «Cambia il link della wishlist» sta
+  nel menu ⋯, e sotto l'errore `bad_link` della riga. Nintendo e Xbox numerano i
+  passi con `WishlistStep`.
 - **Gli eventi.** L'evento `wishlist` rilegge le liste e gli account. Sul `finished`
   `useLiveUpdates` rilegge gli account (saltando la cache) e dice l'esito con un avviso, **anche
   per gli aggiornamenti automatici**; se l'account risulta ancora «in importazione» è un tentativo

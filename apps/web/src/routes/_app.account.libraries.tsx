@@ -179,7 +179,7 @@ function SyncNintendoOnce({ found }: { found: NintendoWishlistFromBrowser }) {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    sync.mutate(found.nintendo);
+    sync.mutate({ nintendo: found.nintendo });
   }, [found, sync]);
 
   return null;

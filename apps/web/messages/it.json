@@ -370,6 +370,7 @@
       "errors": {
         "not_visible": "Steam non ha restituito la wishlist: rendi pubblici i «Dettagli dei giochi» nel tuo profilo, oppure accedi con Steam.",
         "reauth": "Il collegamento è scaduto: ricollega l'account.",
+        "bad_link": "Xbox non legge la wishlist del link salvato: forse il link è sbagliato o la lista è di un altro account. Incolla di nuovo il link di «Condividi».",
         "failed": "Non sono riuscito a leggere la wishlist. Riprova fra poco."
       },
       "sections": {
@@ -422,6 +423,20 @@
         "tooLong": "La wishlist Nintendo è più lunga di una pagina: non so ancora leggerla tutta, e non la importo a metà.",
         "notFound": "Il preferito è di un account Nintendo che non è più collegato: riaprilo dal cuore della scheda Nintendo e trascinalo di nuovo.",
         "mobileOnly": "La wishlist Nintendo si aggiorna dal computer, con il preferito del browser."
+      },
+      "xbox": {
+        "title": "Wishlist Xbox",
+        "description": "Xbox dà il link della wishlist solo quando la condividi: serve una volta, poi PileCue la legge col tuo account collegato.",
+        "stepShare": "Su xbox.com rendi pubblica la tua wishlist e copia il link di «Condividi».",
+        "open": "Apri la wishlist Xbox",
+        "stepPaste": "Incolla qui il link.",
+        "placeholder": "https://www.xbox.com/it-IT/wishlist/…",
+        "stepPrivate": "Fatto: se vuoi, rimettila privata. PileCue continua a leggerla, e la aggiorna da sola.",
+        "cancel": "Annulla",
+        "import": "Importa",
+        "invalidLink": "Questo non è il link di una wishlist Xbox: copialo da «Condividi».",
+        "missingLink": "Per importare la wishlist Xbox serve il suo link: aprila dal cuore della scheda Xbox.",
+        "changeLink": "Cambia il link della wishlist"
       }
     }
   },
@@ -1623,6 +1638,12 @@
         "p1": "Nelle wishlist dei negozi c'è anche quella del My Nintendo Store, accanto a Steam, GOG e PlayStation, coi giochi riconosciuti dal catalogo europeo.",
         "p2": "Un preferito del browser, trascinato una volta, la porta in PileCue con un clic dalla pagina della wishlist sul negozio: l'importazione parte da sola.",
         "p3": "I dati di accesso a Nintendo restano nel tuo browser: PileCue non li riceve. Per questo la lista si aggiorna a mano, dal computer."
+      },
+      "xboxWishlist": {
+        "title": "La wishlist Xbox",
+        "p1": "Nelle wishlist dei negozi c'è anche quella di Xbox, coi giochi riconosciuti dal loro codice del Microsoft Store e la data in cui li hai aggiunti.",
+        "p2": "Basta incollare una volta il link «Condividi» della wishlist, dal cuore della scheda Xbox.",
+        "p3": "Poi la lista può tornare privata: PileCue la legge col tuo account collegato e la aggiorna da sola."
       },
       "mobile": {
         "title": "L'app per il telefono",

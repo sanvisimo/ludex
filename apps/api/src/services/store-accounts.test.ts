@@ -545,13 +545,13 @@ describe('account di negozio', () => {
 
         await expect(
           requestWishlistImport(userId, nintendo.id),
-        ).resolves.toEqual({ browserError: 'missing' });
+        ).resolves.toEqual({ reason: 'missing' });
         await expect(
           requestWishlistImport(userId, nintendo.id, {
             hasNextPage: true,
             items: [{ nsuid: '70010000098072', addedAt: null }],
           }),
-        ).resolves.toEqual({ browserError: 'too_long' });
+        ).resolves.toEqual({ reason: 'too_long' });
         expect(mockedWishlistEnqueue).not.toHaveBeenCalled();
       });
 
@@ -567,6 +567,67 @@ describe('account di negozio', () => {
         expect(mockedWishlistEnqueue).toHaveBeenCalledWith('gog', {
           storeAccountId: gog.id,
         });
+      });
+    });
+
+    describe('Xbox, dal link di condivisione', () => {
+      const ID =
+        'C8161B22EDBE53B30FBAED643E9760295A2D12F44530156CD1E2391168D6C4AA0';
+      const link = `https://www.xbox.com/it-IT/wishlist/${ID.toLowerCase()}?ocid=wishlistsharew_inp_gem_xbo&giftingString=abc`;
+
+      const wishlistIdOf = async (id: string) =>
+        (await db.query.storeAccounts.findFirst({
+          where: eq(schema.storeAccounts.id, id),
+        }))!.externalWishlistId;
+
+      it('il link salva l’id, azzera l’errore e accoda', async () => {
+        const xbox = await linkStoreAccount(userId, 'xbox');
+        await db
+          .update(schema.storeAccounts)
+          .set({ wishlistError: 'bad_link' })
+          .where(eq(schema.storeAccounts.id, xbox.id));
+
+        await expect(
+          requestWishlistImport(userId, xbox.id, undefined, { link }),
+        ).resolves.toBe('queued');
+
+        expect(await wishlistIdOf(xbox.id)).toBe(ID);
+        const rows = await listStoreAccounts(userId);
+        expect(rows.find((r) => r.id === xbox.id)).toMatchObject({
+          hasWishlistLink: true,
+          wishlistError: null,
+        });
+        expect(mockedWishlistEnqueue).toHaveBeenCalledWith('xbox', {
+          storeAccountId: xbox.id,
+        });
+      });
+
+      it('con l’id salvato si aggiorna senza link', async () => {
+        const xbox = await linkStoreAccount(userId, 'xbox');
+        await requestWishlistImport(userId, xbox.id, undefined, { link: ID });
+        mockedWishlistEnqueue.mockClear();
+
+        await expect(requestWishlistImport(userId, xbox.id)).resolves.toBe(
+          'queued',
+        );
+        expect(mockedWishlistEnqueue).toHaveBeenCalledTimes(1);
+      });
+
+      it('senza link mai incollato, o con un link senza id, non accoda niente', async () => {
+        const xbox = await linkStoreAccount(userId, 'xbox');
+
+        await expect(requestWishlistImport(userId, xbox.id)).resolves.toEqual({
+          reason: 'missing_link',
+        });
+        await expect(
+          requestWishlistImport(userId, xbox.id, undefined, {
+            link: 'https://www.xbox.com/it-IT/wishlist',
+          }),
+        ).resolves.toEqual({ reason: 'invalid_link' });
+        expect(await wishlistIdOf(xbox.id)).toBeNull();
+        expect(mockedWishlistEnqueue).not.toHaveBeenCalled();
+        const rows = await listStoreAccounts(userId);
+        expect(rows.find((r) => r.id === xbox.id)!.hasWishlistLink).toBe(false);
       });
     });
 

@@ -62,6 +62,7 @@ import { StoreLinkForm } from '@/components/store-link-form';
 import { XboxLink } from '@/components/xbox-link';
 import { PlayedThresholdDialog } from '@/components/played-threshold-dialog';
 import { XboxSettingsDialog } from '@/components/xbox-settings-dialog';
+import { XboxWishlistDialog } from '@/components/xbox-wishlist-dialog';
 import { useApiErrorMessage } from '@/lib/api-error';
 import { useStoreLabels } from '@/lib/labels';
 import { STORE_BRAND } from '@/lib/store-brand';
@@ -212,6 +213,8 @@ export function StoreAccountCard({
   // Nintendo la porta il preferito del browser: il cuore spiega come.
   const browserWishlist = needsBrowserWishlist(account.store);
   const [explainingWishlist, setExplainingWishlist] = useState(false);
+  // Xbox legge la lista dell'id del link «Condividi»: senza, il cuore lo chiede.
+  const [pastingXboxLink, setPastingXboxLink] = useState(false);
 
   const sync = useMutation({
     mutationFn: () => client.accounts.sync({ accountId: account.id }),
@@ -344,6 +347,15 @@ export function StoreAccountCard({
                 disabled={busy || syncing}
               >
                 {tXbox('changeSettings')}
+              </DropdownMenuItem>
+            )}
+            {isXbox && account.hasWishlistLink && (
+              <DropdownMenuItem
+                icon={<Heart size={16} />}
+                onClick={() => setPastingXboxLink(true)}
+                disabled={account.wishlistSyncing}
+              >
+                {tWishlist('xbox.changeLink')}
               </DropdownMenuItem>
             )}
             {withThreshold && (
@@ -505,7 +517,11 @@ export function StoreAccountCard({
 
       <Slot>
         {showWishlistRow && (
-          <StoreWishlistRow account={account} list={wishlist} />
+          <StoreWishlistRow
+            account={account}
+            list={wishlist}
+            onChangeLink={isXbox ? () => setPastingXboxLink(true) : undefined}
+          />
         )}
       </Slot>
 
@@ -570,7 +586,9 @@ export function StoreAccountCard({
                 onClick={() =>
                   browserWishlist
                     ? setExplainingWishlist(true)
-                    : syncWishlist.mutate(undefined)
+                    : isXbox && !account.hasWishlistLink
+                      ? setPastingXboxLink(true)
+                      : syncWishlist.mutate(undefined)
                 }
                 disabled={account.wishlistSyncing || syncWishlist.isPending}
               >
@@ -703,6 +721,14 @@ export function StoreAccountCard({
           accountId={account.id}
           open={explainingWishlist}
           onOpenChange={setExplainingWishlist}
+        />
+      )}
+
+      {isXbox && (
+        <XboxWishlistDialog
+          accountId={account.id}
+          open={pastingXboxLink}
+          onOpenChange={setPastingXboxLink}
         />
       )}
 
