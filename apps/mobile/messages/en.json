@@ -437,8 +437,8 @@
       "amazon": "Sign in with your Amazon account",
       "nintendo": "Sign in with your Nintendo Account",
       "epic": "Not with “Sign in with Google”",
-      "ea": "Sign in with your EA account",
-      "psn": "Sign in with your PlayStation account",
+      "ea": "On the website, signing in with your EA account",
+      "psn": "On the website, signing in with your PlayStation account",
       "steam": "Profile, or sign-in with your family",
       "xbox": "With a code on microsoft.com"
     }
@@ -457,17 +457,13 @@
       "gog": "Sign in with your GOG account: you'll be brought back here when done.",
       "amazon": "Sign in with your Amazon account: you'll be brought back here when done.",
       "nintendo": "Sign in with your Nintendo Account, then tap “Select this account”.",
-      "epic": "Sign in with your Epic account. “Sign in with Google” doesn't work here.",
-      "ea": "Sign in to ea.com: you'll be brought back here when done.",
-      "psn": "Sign in with your PlayStation account: you'll be brought back here when done."
+      "epic": "Sign in with your Epic account. “Sign in with Google” doesn't work here."
     },
     "failed": {
       "gog": "GOG didn't accept the sign-in. Try again.",
       "amazon": "Amazon didn't accept the sign-in. Try again.",
       "nintendo": "Nintendo didn't accept the sign-in. Try again within a few minutes.",
-      "epic": "Epic didn't return the code. Sign in with email and password, not Google, and try again.",
-      "ea": "EA didn't return the token. Sign in to ea.com first, then try again.",
-      "psn": "PlayStation didn't return the code. Sign in to playstation.com first, then try again."
+      "epic": "Epic didn't return the code. Sign in with email and password, not Google, and try again."
     }
   },
   "linkSteam": {
@@ -504,8 +500,8 @@
     "getCode": "Get the code",
     "preparing": "Asking Microsoft for the code…",
     "startFailed": "Can't get a code from Microsoft. Try again shortly.",
-    "codeStep": "Open microsoft.com/link, sign in with your Xbox account, type this code and tap “Allow”.",
-    "open": "Open microsoft.com/link",
+    "codeStep": "The button copies the code and opens microsoft.com/link: sign in with your Xbox account, paste the code and tap “Allow”.",
+    "open": "Copy the code and open microsoft.com/link",
     "waiting": "Waiting for confirmation…",
     "validFor": "The code is valid for {minutes} more min",
     "expired": "The code has expired.",

@@ -21,12 +21,14 @@ import { useFormatter, useNow, useTranslations } from 'use-intl';
 import { NameSheet } from '../../../components/name-sheet';
 import { hasErrorCode } from '../../../lib/api-error';
 import { api, client } from '../../../lib/orpc';
+import { isWebStore } from '../../../lib/store-login';
 import { openOnWeb } from '../../../lib/web-links';
 
 const SYNC_POLL_MS = 3000;
 
 function relink(account: Pick<StoreAccount, 'id' | 'store'>) {
-  if (account.store === 'xbox')
+  if (isWebStore(account.store)) openOnWeb('/account/libraries');
+  else if (account.store === 'xbox')
     router.push({ pathname: '/link/xbox', params: { accountId: account.id } });
   else if (account.store === 'steam')
     router.push({

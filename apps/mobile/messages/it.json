@@ -437,8 +437,8 @@
       "amazon": "Entra con il tuo account Amazon",
       "nintendo": "Entra con il Nintendo Account",
       "epic": "Non con «Entra con Google»",
-      "ea": "Entra con il tuo account EA",
-      "psn": "Entra con il tuo account PlayStation",
+      "ea": "Sul sito, entrando con il tuo account EA",
+      "psn": "Sul sito, entrando con il tuo account PlayStation",
       "steam": "Profilo, o login con la famiglia",
       "xbox": "Con un codice su microsoft.com"
     }
@@ -457,17 +457,13 @@
       "gog": "Entra con il tuo account GOG: quando hai finito torni qui da solo.",
       "amazon": "Entra con il tuo account Amazon: quando hai finito torni qui da solo.",
       "nintendo": "Entra con il Nintendo Account, poi tocca «Select this account».",
-      "epic": "Entra con il tuo account Epic. «Entra con Google» qui non funziona.",
-      "ea": "Entra su ea.com: quando hai finito torni qui da solo.",
-      "psn": "Entra con il tuo account PlayStation: quando hai finito torni qui da solo."
+      "epic": "Entra con il tuo account Epic. «Entra con Google» qui non funziona."
     },
     "failed": {
       "gog": "GOG non ha accettato il login. Riprova.",
       "amazon": "Amazon non ha accettato il login. Riprova.",
       "nintendo": "Nintendo non ha accettato il login. Riprova entro qualche minuto.",
-      "epic": "Epic non ha dato il codice. Entra con email e password, non con Google, e riprova.",
-      "ea": "EA non ha dato il token. Entra prima su ea.com, poi riprova.",
-      "psn": "PlayStation non ha dato il codice. Entra prima su playstation.com, poi riprova."
+      "epic": "Epic non ha dato il codice. Entra con email e password, non con Google, e riprova."
     }
   },
   "linkSteam": {
@@ -504,8 +500,8 @@
     "getCode": "Ottieni il codice",
     "preparing": "Chiedo il codice a Microsoft…",
     "startFailed": "Non riesco a chiedere il codice a Microsoft. Riprova tra poco.",
-    "codeStep": "Apri microsoft.com/link, entra con l'account di Xbox, scrivi questo codice e premi «Consenti».",
-    "open": "Apri microsoft.com/link",
+    "codeStep": "Il pulsante copia il codice e apre microsoft.com/link: entra con l'account di Xbox, incolla il codice e premi «Consenti».",
+    "open": "Copia il codice e apri microsoft.com/link",
     "waiting": "In attesa della conferma…",
     "validFor": "Il codice vale ancora {minutes} min",
     "expired": "Il codice è scaduto.",

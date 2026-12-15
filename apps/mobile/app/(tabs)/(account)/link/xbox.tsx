@@ -22,6 +22,7 @@ import {
 } from '@repo/ui';
 import { LoaderCircle } from '@repo/ui/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import * as Clipboard from 'expo-clipboard';
 import * as WebBrowser from 'expo-web-browser';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -313,7 +314,13 @@ function CodeStep({
           {userCode}
         </Text>
       </YStack>
-      <Button onPress={() => void WebBrowser.openBrowserAsync(verificationUri)}>
+      <Button
+        onPress={async () => {
+          // Il browser copre la schermata col codice: si porta negli appunti.
+          await Clipboard.setStringAsync(userCode);
+          void WebBrowser.openBrowserAsync(verificationUri);
+        }}
+      >
         {t('open')}
       </Button>
       <XStack items="center" gap={8}>

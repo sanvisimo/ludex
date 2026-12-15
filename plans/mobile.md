@@ -447,7 +447,8 @@ Due differenze dal wireframe:
 - «Ricollega» compare solo su un account da ricollegare, come sul web; EA
   ha «Reimporta» (la WebView di nuovo) al posto di «Aggiorna»;
 - Xbox: niente «Copia» accanto al codice, che vorrebbe `expo-clipboard`, una
-  dipendenza nuova da approvare. Il codice si legge e si scrive a mano.
+  dipendenza nuova da approvare. Il codice si legge e si scrive a mano
+  (aggiunto il 15/12, vedi sotto).
 
 **Passo 4, login veri** (uno alla volta, in Expo Go sull'emulatore):
 
@@ -518,8 +519,8 @@ Due differenze dal wireframe:
   `steamLogin.code`, il QR resta sul sito. La password non si salva.
   Provato lo stesso giorno sull'emulatore, col server di sviluppo: sanvitest
   collegato, import finito, e Librerie al ritorno aveva già la data nuova (la
-  correzione di `done` regge). **Da provare**: il login dal server di
-  produzione, con un APK nuovo dopo il merge, sempre con sanvitest.
+  correzione di `done` regge). **Provato il 15/12/2026** dall'utente,
+  sull'APK installato sul telefono e col server di produzione: funziona.
 - **Xbox, 04/12/2026: funziona.** Scelte, «Ottieni il codice», conferma su
   microsoft.com/link: stessa riga aggiornata e import di 128 giochi, 102
   risolti, 15 da sistemare. Commento dell'utente: **i toast si leggono poco
@@ -530,6 +531,25 @@ Due differenze dal wireframe:
   icona per tipo) e accetta `offset`; su mobile sta sopra la barra delle
   schede, a area sicura + 49 + 12. Guardati sull'emulatore e nella storia
   in Chromium, chiaro e scuro, telefono e desktop.
+- **APK sul telefono, 15/12/2026** (provato dall'utente, server di
+  produzione): Steam, Epic, GOG e Amazon funzionano. **PSN no**: il login di
+  Sony nella WebView non arriva in fondo. Dal browser del telefono invece il
+  collegamento sul sito va tutto, tranne che al passo 1 mancava il link al
+  login di Sony. Quindi **PSN ed EA passano dal sito** (`isWebStore` in
+  `lib/store-login.ts`): nella scelta del negozio, in «Ricollega» e in
+  «Reimporta» aprono `/account/libraries` nel browser, con l'icona del link
+  esterno. EA nella WebView funzionava, ma aveva lo stesso giro (prima il
+  login, poi la pagina del token) ed è andato al sito con PSN. Sul web il passo
+  1 di tutti e due ha ora il pulsante del login (`signIn` in
+  `apps/web/lib/link-guide.ts`), e il segnaposto del campo di Epic, PSN ed
+  EA, che usciva come chiave grezza (le graffe del JSON lette come ICU), si
+  legge con `raw`. Nella WebView resta la sola lettura della
+  pagina di Epic: il giro «login e ritorno alla pagina» serviva solo a loro ed
+  è stato tolto.
+- **Xbox, 15/12/2026: il codice si copia.** Sul telefono il browser copre la
+  schermata col codice, e per leggerlo bisognava chiuderlo e tornare indietro.
+  Il pulsante ora copia il codice (`expo-clipboard`, approvato) e apre
+  microsoft.com/link, dove si incolla. Da provare sull'APK.
 
 Scelte fatte:
 
@@ -541,7 +561,8 @@ Scelte fatte:
 - **La soglia «giocato»** parte spenta per i negozi che la usano, come sul
   web se non la si tocca; su Xbox si sceglie insieme alle piattaforme e al
   Game Pass, come sul sito (60 minuti di partenza).
-- **Steam**: il profilo e il token nella WebView, non il QR.
+- **Steam**: il profilo, o nome utente e password; il QR resta sul sito.
+- **PSN ed EA**: sul sito, nel browser del telefono.
 - **Roadmap invariata**: la voce «mobile» è già «in corso».
 
 ### M6 · Pubblicazione

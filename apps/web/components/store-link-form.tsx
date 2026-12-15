@@ -53,7 +53,6 @@ export function StoreLinkForm({
   const t = useTranslations('account.store');
   const tStore = useTranslations(`account.stores.${store}`);
   const guide = linkGuide[store];
-  // I passi sono un elenco nei messaggi: una frase per azione, l'ultima è «incolla».
   const steps = tStore.raw('steps') as string[];
   const errorMessage = useApiErrorMessage();
   const queryClient = useQueryClient();
@@ -145,6 +144,18 @@ export function StoreLinkForm({
                   <p className="m-0">{text}</p>
                 )}
 
+                {index === guide.signIn?.at && (
+                  <Button
+                    variant="outline"
+                    width="max-content"
+                    onClick={() =>
+                      window.open(guide.signIn!.url, '_blank', 'noopener')
+                    }
+                  >
+                    {tStore('signInLabel')}
+                  </Button>
+                )}
+
                 {index === guide.openAt && loginUrl.data?.url && (
                   <Button
                     variant="outline"
@@ -171,7 +182,9 @@ export function StoreLinkForm({
                         flex={1}
                         value={value}
                         onChange={(event) => setValue(event.target.value)}
-                        placeholder={tStore('placeholder')}
+                        // Il segnaposto è JSON: le graffe, lette come ICU,
+                        // rompono la traduzione.
+                        placeholder={tStore.raw('placeholder') as string}
                         aria-describedby={`${inputId}-check`}
                       />
                       <Button

@@ -18,17 +18,23 @@ export const linkGuide: Record<
     openAt: number;
     /** Il passo che ha un disegno schematico, se ce l'ha. */
     illustrationAt?: number;
+    /**
+     * Il login da fare prima di aprire la pagina del codice, dove il pulsante di
+     * `openAt` apre una pagina che vale solo da entrati.
+     */
+    signIn?: { at: number; url: string };
   }
 > = {
   gog: { openAt: 0 },
   epic: { openAt: 0 },
   amazon: { openAt: 0 },
-  // Sony vuole prima il login su playstation.com, a mano; il pulsante apre la
-  // pagina che mostra l'npsso, che è il passo dopo.
-  psn: { openAt: 1 },
+  // La radice di `my.account.sony.com` è un 404: il login parte dalla pagina
+  // dell'account.
+  psn: {
+    openAt: 1,
+    signIn: { at: 0, url: 'https://my.account.sony.com/central/management/' },
+  },
   // Il passo del clic destro è quello che nessuno indovina da solo.
   nintendo: { openAt: 0, illustrationAt: 1 },
-  // Come PSN: prima si entra su ea.com a mano, poi il pulsante apre la pagina
-  // che mostra il token.
-  ea: { openAt: 1 },
+  ea: { openAt: 1, signIn: { at: 0, url: 'https://www.ea.com/login' } },
 };
