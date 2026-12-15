@@ -53,6 +53,7 @@ import { UnresolvedCover } from '@/components/unresolved-row';
 import { useApiErrorMessage } from '@/lib/api-error';
 import { useGameTypeLabels } from '@/lib/labels';
 import { api, client } from '@/lib/orpc';
+import { useRefetchWindow } from '@/lib/use-refetch-window';
 import { ExternalLink } from '@/src/components/external-link';
 
 export const Route = createFileRoute('/_app/admin/games/$slug')({
@@ -66,17 +67,28 @@ type Report = GameAdminDetail['reports'][number];
 function GameAdminPage() {
   const t = useTranslations('admin');
   const { slug } = Route.useParams();
-  const detail = useQuery(
-    api.admin.games.detail.queryOptions({ input: { slug } }),
-  );
+  const follow = useRefetchWindow();
+  const detail = useQuery({
+    ...api.admin.games.detail.queryOptions({ input: { slug } }),
+    refetchInterval: (query) =>
+      follow.interval(
+        query.state.data?.sources.some((row) => row.status === 'pending'),
+      ),
+  });
 
   if (detail.isPending)
     return <Skeleton height={320} width="100%" rounded={12} />;
   if (detail.isError) return <EmptyState title={t('game.notFound')} />;
-  return <GameAdmin detail={detail.data} />;
+  return <GameAdmin detail={detail.data} onChanged={follow.start} />;
 }
 
-function GameAdmin({ detail }: { detail: GameAdminDetail }) {
+function GameAdmin({
+  detail,
+  onChanged,
+}: {
+  detail: GameAdminDetail;
+  onChanged: () => void;
+}) {
   const t = useTranslations('admin');
   const tStore = useTranslations('store');
   const gameTypeLabels = useGameTypeLabels();
@@ -117,11 +129,13 @@ function GameAdmin({ detail }: { detail: GameAdminDetail }) {
     });
   }
 
-  const refresh = () =>
-    Promise.all([
+  const refresh = () => {
+    onChanged();
+    return Promise.all([
       queryClient.invalidateQueries({ queryKey: api.admin.key() }),
       queryClient.invalidateQueries({ queryKey: api.games.bySlug.key() }),
     ]);
+  };
 
   const retry = useMutation({
     mutationFn: (source: Source) =>
