@@ -180,6 +180,12 @@ Visto in uso dall'utente: in locale i prezzi Nintendo comparivano, online no.
 - **Online non verificato**: con giochi già agganciati la causa dei prezzi
   mancanti può essere un'altra (la chiamata ai prezzi dalla VPS). Da guardare
   nel log dell'api (`prezzi nintendo: non letti`), con l'ok dell'utente.
+- **Switch o Switch 2, quando il nome non basta** (15/12/2026). _It Takes Two_
+  è due prodotti nel catalogo, Switch (`70070000015106`, senza `titleId`) e
+  Switch 2 (`70010000121107`): l'aggancio per `titleId` non trovava la copia
+  Switch dell'utente (`010092a0172e4000`), e per nome i candidati erano due,
+  quindi «ambiguo». Ora fra più candidati decide la console dei `titleId` delle
+  copie (`0100…` Switch, `0400…` Switch 2), se è una sola.
 - Con ogni probabilità lo stesso difetto tocca la wishlist PSN per le
   esclusive PlayStation: non verificato, fuori da questa correzione.
 

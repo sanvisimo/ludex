@@ -152,6 +152,37 @@ describe('enrichGameFromNintendoEshop', () => {
     });
   });
 
+  it('Switch e Switch 2 con lo stesso titolo: sceglie la console del titleId della copia', async () => {
+    const game = await switchGame('It Takes Two', 2021);
+    await db.insert(schema.externalIds).values({
+      gameId: game.id,
+      source: 'nintendo',
+      externalId: '010092a0172e4000',
+    });
+    mockedTitleIds.mockResolvedValue([]);
+    mockedSearch.mockResolvedValue([
+      hit({
+        nsuid: '70070000015106',
+        title: 'It Takes Two',
+        titleId: null,
+        releaseYear: 2022,
+      }),
+      hit({
+        nsuid: '70010000121107',
+        title: 'It Takes Two',
+        titleId: '0400d5302788c000',
+        systems: ['Nintendo Switch 2'],
+        releaseYear: 2026,
+      }),
+    ]);
+
+    expect(await enrichGameFromNintendoEshop(game.id)).toEqual({
+      status: 'ok',
+      nsuid: '70070000015106',
+      via: 'nome',
+    });
+  });
+
   it('nessun titolo uguale: not_found, e niente scritto', async () => {
     const game = await switchGame('Monster Train', 2020);
     mockedSearch.mockResolvedValue([hit({ title: 'Monster Train 2' })]);
