@@ -1899,7 +1899,9 @@
       "selectionHint": "Seleziona un risultato o incolla un ID o un link.",
       "manualSelection": "ID inserito a mano",
       "recognized": "Riconosciuto come ID di {source}: {id}",
-      "recognizedHint": "Premi «Salva ID» per agganciarlo."
+      "recognizedHint": "Premi «Salva ID» per agganciarlo.",
+      "unknown": "ID {id} non trovato su {source}",
+      "unknownHint": "Controlla l’ID: puoi salvarlo lo stesso, se sei sicuro."
     },
     "forbidden": "Questa sezione è solo per gli admin.",
     "igdbPick": {

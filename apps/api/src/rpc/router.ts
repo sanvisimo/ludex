@@ -32,6 +32,7 @@ import {
 } from '../services/games';
 import {
   acceptEmptySource,
+  findSourceGame,
   findSourceIdOwner,
   listMissing,
   markSourceAbsent,
@@ -1669,12 +1670,11 @@ export const router = os.router({
             throw new ORPCError('BAD_REQUEST', {
               message: 'Non è un id né un indirizzo di quella fonte',
             });
-          const owner = await findSourceIdOwner(
-            input.source,
-            externalId,
-            input.gameId,
-          );
-          return { externalId, owner };
+          const [owner, found] = await Promise.all([
+            findSourceIdOwner(input.source, externalId, input.gameId),
+            findSourceGame(input.source, externalId),
+          ]);
+          return { externalId, owner, ...found };
         }),
 
       search: os.admin.sources.search

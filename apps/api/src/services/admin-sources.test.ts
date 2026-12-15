@@ -15,6 +15,7 @@ import { fetchHltbGameDetail, searchHltbGames } from '../external/hltb';
 import { enqueueEnrichment } from '../queue/enrichment';
 import {
   acceptEmptySource,
+  findSourceGame,
   findSourceIdOwner,
   listMissing,
   markSourceAbsent,
@@ -156,6 +157,38 @@ describe("l'unicità degli id delle fonti", () => {
       externalId: '5913',
       manual: false,
     });
+  });
+});
+
+describe('findSourceGame', () => {
+  it("dice che gioco c'è sotto l'id, o che la fonte non lo conosce", async () => {
+    mockedDetail.mockResolvedValueOnce(hltbDetail(mgs3));
+    expect(await findSourceGame('hltb', '5913')).toEqual({
+      checked: true,
+      game: { name: mgs3.name, releaseYear: null, image: null },
+    });
+    expect(mockedDetail).toHaveBeenLastCalledWith(5913);
+
+    mockedDetail.mockResolvedValueOnce(null);
+    expect(await findSourceGame('hltb', '5913')).toEqual({
+      checked: true,
+      game: null,
+    });
+  });
+
+  it('una fonte giù non blocca, e OpenCritic non si chiede', async () => {
+    mockedDetail.mockRejectedValueOnce(new Error('HLTB gioco 5913: 503'));
+    expect(await findSourceGame('hltb', '5913')).toEqual({
+      checked: false,
+      game: null,
+    });
+
+    mockedDetail.mockClear();
+    expect(await findSourceGame('opencritic', '1234')).toEqual({
+      checked: false,
+      game: null,
+    });
+    expect(mockedDetail).not.toHaveBeenCalled();
   });
 });
 

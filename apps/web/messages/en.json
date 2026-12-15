@@ -1900,7 +1900,9 @@
       "selectionHint": "Select a result, or paste an ID or a link.",
       "manualSelection": "Manually entered ID",
       "recognized": "Recognized as a {source} ID: {id}",
-      "recognizedHint": "Press “Save ID” to link it."
+      "recognizedHint": "Press “Save ID” to link it.",
+      "unknown": "ID {id} not found on {source}",
+      "unknownHint": "Check the ID: you can still save it if you’re sure."
     },
     "forbidden": "This section is for admins only.",
     "igdbPick": {
