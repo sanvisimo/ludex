@@ -647,8 +647,9 @@ Sul branch `feat/9f-steam-login`. Il piano e le ragioni sono in
   la stessa sessione del QR (`WebBrowser`, stesso user agent) con lo stesso
   credenziale. **La password passa a Steam e non si salva né si scrive nei
   log.** Provato su sanvitest dalla rete di casa (`steam:password-probe`):
-  Steam chiede `DeviceCode` o `DeviceConfirmation`. Dal server non ancora
-  misurato. Il web resta col QR.
+  Steam chiede `DeviceCode` o `DeviceConfirmation`. Dal server di produzione
+  funziona (09/12/2026, sanvitest, con l'APK), e Steam mostra nell'app lo
+  stesso controllo dell'accesso insolito del QR. Il web resta col QR.
 - **La famiglia entra come `steam_family`**, con le ore dell'utente e **senza data
   d'acquisto** (è del proprietario, e `backlog.added_at` si porta solo
   indietro). Solo dove l'utente non ha già il gioco: sulla stessa riga Steam di
@@ -964,6 +965,16 @@ ripiega su `header.jpg`.
 contro i 501 di Playnite, 490 uguali e il resto spiegato voce per voce nel
 piano; dei 45 mancanti con un appid ne manca **zero**. Famiglia: 272 copie e 1
 scarto contro 275, tutto torna.
+
+## PSN sul telefono (09/12/2026)
+
+Nell'app PSN non si collega in una WebView: la passkey di Sony non arriva al
+password manager (Android la concede ai siti altrui solo nei browser) e Sony
+ripiega sul QR; la verifica via email del login con password si apre
+nell'app della posta, su un'altra sessione. Il login si fa quindi in una
+scheda del browser vero, che però l'app non può leggere: come sul sito,
+l'utente apre `ssocookie`, copia il testo e lo incolla
+(`apps/mobile/app/(tabs)/(account)/link/psn.tsx`).
 
 ## Nintendo (9d)
 

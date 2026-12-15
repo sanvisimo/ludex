@@ -26,8 +26,11 @@ import { openOnWeb } from '../../../lib/web-links';
 const SYNC_POLL_MS = 3000;
 
 function relink(account: Pick<StoreAccount, 'id' | 'store'>) {
-  if (account.store === 'xbox')
-    router.push({ pathname: '/link/xbox', params: { accountId: account.id } });
+  if (account.store === 'xbox' || account.store === 'psn')
+    router.push({
+      pathname: `/link/${account.store}`,
+      params: { accountId: account.id },
+    });
   else if (account.store === 'steam')
     router.push({
       pathname: '/link/steam-login',
