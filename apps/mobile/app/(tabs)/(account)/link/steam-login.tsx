@@ -16,6 +16,7 @@ import { useTranslations } from 'use-intl';
 
 import { errorReason } from '../../../../lib/api-error';
 import { api, client } from '../../../../lib/orpc';
+import { openOnWeb } from '../../../../lib/web-links';
 
 const POLL_MS = 2000;
 
@@ -145,10 +146,19 @@ export default function SteamLogin() {
             {t('passwordNote')}
           </Text>
           <Text fontSize={13} color="color11">
-            {t('unusualHint')}
-          </Text>
-          <Text fontSize={13} color="color11">
-            {t('qrOnWeb')}
+            {t.rich('qrOnWeb', {
+              link: (chunks) => (
+                <Text
+                  fontSize={13}
+                  color="blue11"
+                  textDecorationLine="underline"
+                  accessibilityRole="link"
+                  onPress={() => openOnWeb('/account/libraries')}
+                >
+                  {chunks}
+                </Text>
+              ),
+            })}
           </Text>
         </YStack>
       ) : state === 'expired' ? (
@@ -210,7 +220,11 @@ export default function SteamLogin() {
           ) : null}
           {!guard?.confirm && !guard?.code ? (
             <Busy text={t('signingIn')} />
-          ) : null}
+          ) : (
+            <Text fontSize={13} color="color11">
+              {t('unusualHint')}
+            </Text>
+          )}
         </YStack>
       )}
     </ScrollView>
