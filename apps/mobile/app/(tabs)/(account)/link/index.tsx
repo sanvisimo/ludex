@@ -1,10 +1,13 @@
 import type { LinkableStore } from '@repo/contracts';
 import { Input, Label, ScrollView, Text, XStack, YStack } from '@repo/ui';
-import { ChevronRight } from '@repo/ui/icons';
+import { ChevronRight, ExternalLink } from '@repo/ui/icons';
 import { Stack, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 import { useTranslations } from 'use-intl';
+
+import { isWebStore } from '../../../../lib/store-login';
+import { openOnWeb } from '../../../../lib/web-links';
 
 const STORES: LinkableStore[] = [
   'gog',
@@ -24,7 +27,8 @@ export default function LinkStore() {
 
   function open(store: LinkableStore) {
     const params = label.trim() ? { label: label.trim() } : {};
-    if (store === 'steam' || store === 'xbox' || store === 'psn')
+    if (isWebStore(store)) openOnWeb('/account/libraries');
+    else if (store === 'steam' || store === 'xbox')
       router.push({ pathname: `/link/${store}`, params });
     else
       router.push({ pathname: '/login/[store]', params: { store, ...params } });
@@ -74,7 +78,11 @@ export default function LinkStore() {
                   {t(`hint.${store}`)}
                 </Text>
               </YStack>
-              <ChevronRight size={16} color="color11" />
+              {isWebStore(store) ? (
+                <ExternalLink size={16} color="color11" />
+              ) : (
+                <ChevronRight size={16} color="color11" />
+              )}
             </XStack>
           )}
         </Pressable>

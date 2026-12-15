@@ -437,8 +437,8 @@
       "amazon": "Sign in with your Amazon account",
       "nintendo": "Sign in with your Nintendo Account",
       "epic": "Not with “Sign in with Google”",
-      "ea": "Sign in with your EA account",
-      "psn": "In the browser, then paste a code",
+      "ea": "On the website, signing in with your EA account",
+      "psn": "On the website, signing in with your PlayStation account",
       "steam": "Profile, or sign-in with your family",
       "xbox": "With a code on microsoft.com"
     }
@@ -457,33 +457,14 @@
       "gog": "Sign in with your GOG account: you'll be brought back here when done.",
       "amazon": "Sign in with your Amazon account: you'll be brought back here when done.",
       "nintendo": "Sign in with your Nintendo Account, then tap “Select this account”.",
-      "epic": "Sign in with your Epic account. “Sign in with Google” doesn't work here.",
-      "ea": "Sign in to ea.com: you'll be brought back here when done."
+      "epic": "Sign in with your Epic account. “Sign in with Google” doesn't work here."
     },
     "failed": {
       "gog": "GOG didn't accept the sign-in. Try again.",
       "amazon": "Amazon didn't accept the sign-in. Try again.",
       "nintendo": "Nintendo didn't accept the sign-in. Try again within a few minutes.",
-      "epic": "Epic didn't return the code. Sign in with email and password, not Google, and try again.",
-      "ea": "EA didn't return the token. Sign in to ea.com first, then try again."
+      "epic": "Epic didn't return the code. Sign in with email and password, not Google, and try again."
     }
-  },
-  "linkPsn": {
-    "title": "Link PlayStation",
-    "signInTitle": "Sign in to PlayStation",
-    "signInHint": "It opens in the browser, where passkeys and your password manager work. Once you're in, close the tab.",
-    "signIn": "Sign in to PlayStation",
-    "codeTitle": "Copy the code",
-    "codeHint": "The page shows one line with \"npsso\". Press and hold the text, choose \"Select all\", then \"Copy\".",
-    "openCode": "Open the code",
-    "pasteTitle": "Paste it here",
-    "pasteHint": "The code works like your PlayStation sign-in: only paste it here.",
-    "submit": "Link",
-    "linking": "Linking…",
-    "linked": "PlayStation linked: importing",
-    "notCode": "There's no code here. If the page showed an error, sign in to PlayStation first (step 1) and open it again.",
-    "wrongAccount": "You signed in with another account: sign in with the one to relink and try again.",
-    "failed": "PlayStation didn't accept the code. Open the step 2 page again and copy it once more."
   },
   "linkSteam": {
     "linked": "Steam linked: importing",
@@ -519,8 +500,8 @@
     "getCode": "Get the code",
     "preparing": "Asking Microsoft for the code…",
     "startFailed": "Can't get a code from Microsoft. Try again shortly.",
-    "codeStep": "Open microsoft.com/link, sign in with your Xbox account, type this code and tap “Allow”.",
-    "open": "Open microsoft.com/link",
+    "codeStep": "The button copies the code and opens microsoft.com/link: sign in with your Xbox account, paste the code and tap “Allow”.",
+    "open": "Copy the code and open microsoft.com/link",
     "waiting": "Waiting for confirmation…",
     "validFor": "The code is valid for {minutes} more min",
     "expired": "The code has expired.",

@@ -447,7 +447,8 @@ Due differenze dal wireframe:
 - «Ricollega» compare solo su un account da ricollegare, come sul web; EA
   ha «Reimporta» (la WebView di nuovo) al posto di «Aggiorna»;
 - Xbox: niente «Copia» accanto al codice, che vorrebbe `expo-clipboard`, una
-  dipendenza nuova da approvare. Il codice si legge e si scrive a mano.
+  dipendenza nuova da approvare. Il codice si legge e si scrive a mano
+  (aggiunto il 15/12, vedi sotto).
 
 **Passo 4, login veri** (uno alla volta, in Expo Go sull'emulatore):
 
@@ -488,7 +489,9 @@ Due differenze dal wireframe:
   visto una pagina di login. Il login di Sony però si ferma dopo l'email
   («The connection to the server timed out») anche in Chrome
   sull'emulatore: non è l'app. Da rifare sull'APK, al passo 5.
-- **PSN, 09/12/2026: fuori dalla WebView, col copia e incolla.** Sull'APK
+- **PSN, 09/12/2026: fuori dalla WebView, col copia e incolla.** Superato il
+  15/12: PSN si collega sul sito (vedi «APK sul telefono, 15/12/2026»), e
+  `link/psn.tsx` è stato tolto. Sull'APK
   la passkey non parte: Proton Pass riempie l'email (un campo normale) ma
   non la passkey, che in una WebView Android non arriva al password manager
   per un sito altrui, e Sony ripiega sul QR. Con la password Sony manda un
@@ -533,7 +536,8 @@ Due differenze dal wireframe:
   merge della PR #177: funziona, e Steam mostra nell'app il controllo
   dell'accesso insolito, come per il QR del sito. Quindi la nota su Amsterdam
   sta ora nella schermata d'attesa, dove il controllo compare, e non più sotto
-  il modulo; e «Preferisci il codice QR?» ha il link al sito.
+  il modulo; e «Preferisci il codice QR?» ha il link al sito. Riprovato
+  dall'utente il 15/12/2026 sull'APK col server di produzione: funziona.
 - **Xbox, 04/12/2026: funziona.** Scelte, «Ottieni il codice», conferma su
   microsoft.com/link: stessa riga aggiornata e import di 128 giochi, 102
   risolti, 15 da sistemare. Commento dell'utente: **i toast si leggono poco
@@ -544,6 +548,37 @@ Due differenze dal wireframe:
   icona per tipo) e accetta `offset`; su mobile sta sopra la barra delle
   schede, a area sicura + 49 + 12. Guardati sull'emulatore e nella storia
   in Chromium, chiaro e scuro, telefono e desktop.
+- **APK sul telefono, 15/12/2026** (provato dall'utente, server di
+  produzione): Steam, Epic, GOG e Amazon funzionano. **PSN no**: il login di
+  Sony nella WebView non arriva in fondo. Dal browser del telefono invece il
+  collegamento sul sito va tutto, tranne che al passo 1 mancava il link al
+  login di Sony. Quindi **PSN ed EA passano dal sito** (`isWebStore` in
+  `lib/store-login.ts`): nella scelta del negozio, in «Ricollega» e in
+  «Reimporta» aprono `/account/libraries` nel browser, con l'icona del link
+  esterno. EA nella WebView funzionava, ma aveva lo stesso giro (prima il
+  login, poi la pagina del token) ed è andato al sito con PSN. Sul web il passo
+  1 di tutti e due ha ora il pulsante del login (`signIn` in
+  `apps/web/lib/link-guide.ts`), e il segnaposto del campo di Epic, PSN ed
+  EA, che usciva come chiave grezza (le graffe del JSON lette come ICU), si
+  legge con `raw`. Nella WebView resta la sola lettura della
+  pagina di Epic: il giro «login e ritorno alla pagina» serviva solo a loro ed
+  è stato tolto.
+- **Xbox, 15/12/2026: il codice si copia.** Sul telefono il browser copre la
+  schermata col codice, e per leggerlo bisognava chiuderlo e tornare indietro.
+  Il pulsante ora copia il codice (`expo-clipboard`, approvato) e apre
+  microsoft.com/link, dove si incolla. Provato sull'emulatore il 15/12: il
+  codice incollato su Microsoft è quello dell'app. Resta da provare sull'APK
+  la conferma vera.
+- **Emulatore, 15/12/2026.** EA e PSN aprono il sito, «Entra su PlayStation»
+  porta al login di Sony. Due cose viste:
+  - **dopo l'accesso al sito si finiva sul backlog**, non su Librerie: il
+    login navigava prima che Better Auth rileggesse la sessione (lo fa 10 ms
+    dopo), la cornice dell'account la trovava vuota e rimandava al login, e
+    `_guest` portava al backlog. Ora il login aspetta `refetch()` della
+    sessione. Far rispettare `next` a `_guest` era l'altra strada, scartata:
+    con un cookie scaduto avrebbe fatto un giro infinito fra account e login.
+  - **in Expo Go, chiudendo il browser si torna alla home di Expo Go** e non
+    all'app, anche con «Gestisci sul sito». Da guardare sull'APK.
 
 Scelte fatte:
 
@@ -555,7 +590,8 @@ Scelte fatte:
 - **La soglia «giocato»** parte spenta per i negozi che la usano, come sul
   web se non la si tocca; su Xbox si sceglie insieme alle piattaforme e al
   Game Pass, come sul sito (60 minuti di partenza).
-- **Steam**: il profilo e il token nella WebView, non il QR.
+- **Steam**: il profilo, o nome utente e password; il QR resta sul sito.
+- **PSN ed EA**: sul sito, nel browser del telefono.
 - **Roadmap invariata**: la voce «mobile» è già «in corso».
 
 ### M6 · Pubblicazione

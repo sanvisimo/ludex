@@ -14,11 +14,7 @@ import { useTranslations } from 'use-intl';
 import { hasErrorCode } from '../../../../lib/api-error';
 import { api, client } from '../../../../lib/orpc';
 import type { WebViewStore } from '../../../../lib/store-login';
-import {
-  isWebViewStore,
-  parseUrl,
-  storeLogins,
-} from '../../../../lib/store-login';
+import { isWebViewStore, storeLogins } from '../../../../lib/store-login';
 
 const READ_TEXT = `window.ReactNativeWebView.postMessage(document.body ? document.body.innerText : ''); true;`;
 
@@ -61,21 +57,13 @@ function StoreLoginView({
     staleTime: Infinity,
     gcTime: 0,
   });
-  const startUrl = loginUrl.data?.url ?? null;
+  const source = loginUrl.data?.url ?? null;
 
   const view = useRef<WebView<object>>(null);
-  const [uri, setUri] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
   // Un valore si manda una volta: lo stesso indirizzo passa da più eventi.
   const sent = useRef(false);
-  // Al login si va una volta, e alla pagina del valore si torna una volta:
-  // una seconda pagina vuota vuol dire che il negozio non lo dà, e si smette
-  // invece di rimbalzare.
-  const phase = useRef<'start' | 'login' | 'back'>('start');
-  // La pagina dell'account Sony si carica anche senza sessione, prima di
-  // portare al login: il login conta fatto solo dopo averne visto la pagina.
-  const sawLogin = useRef(false);
 
   const link = useMutation({
     mutationFn: (value: string) =>
@@ -112,26 +100,8 @@ function StoreLoginView({
 
   function retry() {
     sent.current = false;
-    phase.current = 'start';
-    sawLogin.current = false;
     setProblem(null);
-    setUri(null);
     setAttempt((n) => n + 1);
-  }
-
-  // Ricaricare anche quando l'indirizzo è lo stesso: la pagina del valore da
-  // riaprire può essere quella di partenza.
-  function goTo(url: string) {
-    setUri(url);
-    setAttempt((n) => n + 1);
-  }
-
-  function goToLogin() {
-    if (login.kind !== 'page' || phase.current !== 'start' || !login.login)
-      return false;
-    phase.current = 'login';
-    goTo(login.login);
-    return true;
   }
 
   // `landing`: l'indirizzo è il valore. Fermarlo qui evita che la WebView
@@ -149,37 +119,17 @@ function StoreLoginView({
       if (login.match(state.url)) send(state.url);
       return;
     }
-    if (state.loading) return;
-    if (login.isPage(state.url)) {
+    if (!state.loading && login.isPage(state.url))
       view.current?.injectJavaScript(READ_TEXT);
-      return;
-    }
-    const url = parseUrl(state.url);
-    if (!url) return;
-    if (!login.loggedIn(url)) {
-      sawLogin.current = true;
-    } else if (sawLogin.current) {
-      if (phase.current === 'back' || !startUrl) return;
-      phase.current = 'back';
-      goTo(startUrl);
-    } else {
-      goToLogin();
-    }
   }
 
   function onMessage(event: WebViewMessageEvent) {
     if (login.kind !== 'page') return;
     const text = event.nativeEvent.data;
-    if (login.ready(text)) {
-      send(text);
-      return;
-    }
-    // Non entrato: si va al login. Epic il login l'ha già fatto prima della
-    // pagina, quindi una pagina vuota lì è un rifiuto.
-    if (!goToLogin()) setProblem(t(`failed.${store}`));
+    // Il login viene prima della pagina: una pagina senza valore è un rifiuto.
+    if (login.ready(text)) send(text);
+    else setProblem(t(`failed.${store}`));
   }
-
-  const source = uri ?? startUrl;
 
   return (
     <YStack flex={1} bg="background">

@@ -1020,8 +1020,9 @@
       "psn": {
         "placeholder": "{\"npsso\":\"…\"}",
         "openLabel": "Open the code page",
+        "signInLabel": "Sign in to PlayStation",
         "steps": [
-          "Sign in to playstation.com in your browser and tick “Trust this browser”.",
+          "Sign in with your PlayStation account and tick “Trust this browser”.",
           "Open the code page below: it shows a line like {\"npsso\":\"…\"}.",
           "Copy the whole line, or just the value.",
           "Paste what you copied here."
@@ -1043,8 +1044,9 @@
       "ea": {
         "placeholder": "{\"access_token\":\"…\",\"expires_in\":\"…\"}",
         "openLabel": "Open the token page",
+        "signInLabel": "Sign in to EA",
         "steps": [
-          "Sign in to ea.com in your browser.",
+          "Sign in with your EA account.",
           "Open the token page below: it shows a line like {\"access_token\":\"…\"}.",
           "Select all of it and copy it.",
           "Paste what you copied here."

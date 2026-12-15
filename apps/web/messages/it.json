@@ -1019,8 +1019,9 @@
       "psn": {
         "placeholder": "{\"npsso\":\"…\"}",
         "openLabel": "Apri la pagina del codice",
+        "signInLabel": "Entra su PlayStation",
         "steps": [
-          "Entra su playstation.com con il browser e spunta «Fidati di questo browser».",
+          "Entra con il tuo account PlayStation e spunta «Fidati di questo browser».",
           "Apri la pagina del codice qui sotto: mostra una riga come {\"npsso\":\"…\"}.",
           "Copia tutta la riga, o solo il valore.",
           "Incolla qui quello che hai copiato."
@@ -1042,8 +1043,9 @@
       "ea": {
         "placeholder": "{\"access_token\":\"…\",\"expires_in\":\"…\"}",
         "openLabel": "Apri la pagina del token",
+        "signInLabel": "Entra su EA",
         "steps": [
-          "Entra su ea.com con il browser.",
+          "Entra con il tuo account EA.",
           "Apri la pagina del token qui sotto: mostra una riga come {\"access_token\":\"…\"}.",
           "Selezionala tutta e copiala.",
           "Incolla qui quello che hai copiato."
