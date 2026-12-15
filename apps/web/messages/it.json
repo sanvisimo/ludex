@@ -1897,7 +1897,9 @@
       "emptyHint": "Prova con un titolo più breve oppure incolla un ID o un link della fonte.",
       "lookupFailed": "Non riesco a verificare questo ID. Riprova.",
       "selectionHint": "Seleziona un risultato o incolla un ID o un link.",
-      "manualSelection": "ID inserito a mano"
+      "manualSelection": "ID inserito a mano",
+      "recognized": "Riconosciuto come ID di {source}: {id}",
+      "recognizedHint": "Premi «Salva ID» per agganciarlo."
     },
     "forbidden": "Questa sezione è solo per gli admin.",
     "igdbPick": {

@@ -17,7 +17,7 @@ import {
   XStack,
   YStack,
 } from '@repo/ui';
-import { Check, Search } from '@repo/ui/icons';
+import { Check, CircleCheck, Search } from '@repo/ui/icons';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useState } from 'react';
 import { useTranslations } from 'use-intl';
@@ -156,7 +156,10 @@ function SourceIdForm({
   });
   const sourceName = t(`source.${row.source}`);
   const candidates = rejectedCandidates(row.error);
+  const typedId = selected ? null : validId;
+  // Uno slug Metacritic non si distingue da un nome: lì si cerca comunque.
   const canSearch =
+    !(typedId && row.source !== 'metacritic') &&
     value.trim().length >= 2 &&
     value.trim().length <= 100 &&
     !search.isPending &&
@@ -316,6 +319,27 @@ function SourceIdForm({
                 {t('setId.search')}
               </Button>
             </XStack>
+            {typedId && !owner ? (
+              <XStack
+                gap={10}
+                p={12}
+                rounded={8}
+                borderWidth={1}
+                borderColor="green7"
+                bg="green3"
+                role="status"
+              >
+                <CircleCheck size={18} color="green11" />
+                <YStack flex={1} minW={0} gap={2}>
+                  <Text fontSize={14} lineHeight="20px" fontWeight="600">
+                    {t('setId.recognized', { source: sourceName, id: typedId })}
+                  </Text>
+                  <Text fontSize={13} lineHeight="20px" color="color11">
+                    {t('setId.recognizedHint')}
+                  </Text>
+                </YStack>
+              </XStack>
+            ) : null}
             <Text fontSize={12} lineHeight="18px" color="color11">
               {t('setId.manualHint')}
             </Text>
