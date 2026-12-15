@@ -1,4 +1,4 @@
-import { signIn } from '@repo/auth/client';
+import { signIn, useSession } from '@repo/auth/client';
 import {
   Alert,
   AlertDescription,
@@ -37,6 +37,7 @@ function LoginForm() {
   const queryClient = useQueryClient();
   const { next, reset } = Route.useSearch();
   const captcha = useCaptcha();
+  const { refetch: refetchSession } = useSession();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -75,8 +76,10 @@ function LoginForm() {
     // La cache può avere ancora i dati di chi c'era prima, se la sua sessione è
     // finita senza passare da «Esci» (scaduta, chiusa da un'altra scheda).
     queryClient.clear();
-    // Il rimbalzo da una pagina privata scrive ?next=/percorso: si torna lì
-    // invece che sul backlog.
+    // Better Auth rilegge la sessione 10 ms dopo l'accesso: una pagina che la
+    // guarda dal client (l'account) la troverebbe ancora vuota e rimanderebbe
+    // qui, e da qui `_guest` porta al backlog.
+    await refetchSession();
     await router.navigate({ href: safeNext(next) });
   }
 

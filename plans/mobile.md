@@ -549,7 +549,19 @@ Due differenze dal wireframe:
 - **Xbox, 15/12/2026: il codice si copia.** Sul telefono il browser copre la
   schermata col codice, e per leggerlo bisognava chiuderlo e tornare indietro.
   Il pulsante ora copia il codice (`expo-clipboard`, approvato) e apre
-  microsoft.com/link, dove si incolla. Da provare sull'APK.
+  microsoft.com/link, dove si incolla. Provato sull'emulatore il 15/12: il
+  codice incollato su Microsoft è quello dell'app. Resta da provare sull'APK
+  la conferma vera.
+- **Emulatore, 15/12/2026.** EA e PSN aprono il sito, «Entra su PlayStation»
+  porta al login di Sony. Due cose viste:
+  - **dopo l'accesso al sito si finiva sul backlog**, non su Librerie: il
+    login navigava prima che Better Auth rileggesse la sessione (lo fa 10 ms
+    dopo), la cornice dell'account la trovava vuota e rimandava al login, e
+    `_guest` portava al backlog. Ora il login aspetta `refetch()` della
+    sessione. Far rispettare `next` a `_guest` era l'altra strada, scartata:
+    con un cookie scaduto avrebbe fatto un giro infinito fra account e login.
+  - **in Expo Go, chiudendo il browser si torna alla home di Expo Go** e non
+    all'app, anche con «Gestisci sul sito». Da guardare sull'APK.
 
 Scelte fatte:
 
