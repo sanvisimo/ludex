@@ -15,6 +15,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { Muted } from '@/components/detail-text';
+import { WishlistStep as Step } from '@/components/wishlist-step';
 import { nintendoBookmarklet } from '@/lib/nintendo-bookmarklet';
 
 // La wishlist sul negozio europeo, nel mercato dei prezzi (`NINTENDO_MARKET`).
@@ -76,40 +77,6 @@ export function NintendoWishlistDialog({
         </YStack>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function Step({
-  number,
-  text,
-  children,
-}: {
-  number: number;
-  text: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <XStack gap={12} items="flex-start">
-      <XStack
-        width={24}
-        height={24}
-        rounded={999}
-        bg="color4"
-        items="center"
-        justify="center"
-        shrink={0}
-      >
-        <Text fontSize={13} fontWeight="600" color="color12">
-          {number}
-        </Text>
-      </XStack>
-      <YStack gap={10} flex={1} minW={0}>
-        <Text fontSize={14} lineHeight="20px" color="color12">
-          {text}
-        </Text>
-        {children}
-      </YStack>
-    </XStack>
   );
 }
 

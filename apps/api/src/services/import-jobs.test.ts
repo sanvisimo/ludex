@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createUser, linkStoreAccount } from '../../test/factories';
 import { SteamWishlistNotVisibleError } from '../external/steam';
+import { XboxWishlistLinkError } from '../external/xbox';
 import { findLinkedAccount, runWishlistImportJob } from './import-jobs';
 import { StoreReauthRequiredError } from './store-accounts';
 import { importStoreWishlist } from './store-wishlist';
@@ -123,6 +124,11 @@ describe('runWishlistImportJob', () => {
       new SteamWishlistNotVisibleError('76561198000000000'),
       'not_visible',
     ],
+    [
+      'un link Xbox che non si legge',
+      new XboxWishlistLinkError(404),
+      'bad_link',
+    ],
     ['una rete che cade', new Error('ECONNRESET'), 'failed'],
   ] as const)(
     '%s: l’account ricorda perché, e l’ultimo riuscito resta',
@@ -162,6 +168,7 @@ describe('runWishlistImportJob', () => {
       'una wishlist Steam non visibile',
       new SteamWishlistNotVisibleError('76561198000000000'),
     ],
+    ['un link Xbox che non si legge', new XboxWishlistLinkError(404)],
   ])('%s non si riprova: il job fallisce subito', async (_nome, error) => {
     const account = await linkStoreAccount(await createUser(), 'gog');
     mockedImport.mockImplementation(async () => {

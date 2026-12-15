@@ -547,6 +547,13 @@
       "when": 1797255053703,
       "tag": "0077_nintendo-eshop",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1797270839279,
+      "tag": "0078_xbox-wishlist",
+      "breakpoints": true
     }
   ]
 }

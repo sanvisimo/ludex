@@ -34,6 +34,13 @@ export type RoadmapEntry = {
 export const roadmap: RoadmapEntry[] = [
   { id: 'mobile', status: 'doing', areas: ['mobile'] },
   {
+    id: 'xboxWishlist',
+    status: 'done',
+    areas: ['playlists'],
+    month: '2026-12',
+    points: 3,
+  },
+  {
     id: 'nintendoWishlist',
     status: 'done',
     areas: ['playlists'],

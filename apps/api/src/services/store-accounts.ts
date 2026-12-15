@@ -8,6 +8,7 @@ import {
   wishlistStoreValues,
   type XboxPlatform,
 } from '@repo/contracts/vocabulary';
+import { parseXboxWishlistLink } from '@repo/contracts';
 import { db, schema } from '@repo/db';
 import { and, eq, inArray, ne, notInArray, sql } from '@repo/db/orm';
 
@@ -172,6 +173,7 @@ const accountColumns = {
   playedMinMinutes: schema.storeAccounts.playedMinMinutes,
   wishlistSyncedAt: schema.storeAccounts.wishlistSyncedAt,
   wishlistError: schema.storeAccounts.wishlistError,
+  hasWishlistLink: sql<boolean>`${schema.storeAccounts.externalWishlistId} is not null`,
   // Se c'è una credenziale, **non** la credenziale: vedi `StoreAccountSchema`.
   hasLogin: sql<boolean>`${schema.storeAccounts.credentials} is not null`,
 };
@@ -341,6 +343,9 @@ export async function syncAllStoreAccounts(userId: string) {
  *
  * Nintendo arriva con le voci (`nintendo`), lette dal browser sulla pagina del
  * negozio: il server non ha niente con cui leggerla. Il job le riceve com'è.
+ *
+ * Xbox legge la lista dell'id salvato sull'account; `xbox.link` lo salva prima,
+ * e azzera l'errore del link vecchio.
  */
 export async function requestWishlistImport(
   userId: string,
@@ -349,6 +354,7 @@ export async function requestWishlistImport(
     items: { nsuid: string; addedAt: string | null }[];
     hasNextPage: boolean;
   },
+  xbox?: { link: string },
 ) {
   const account = await findStoreAccount(userId, accountId);
   if (!account || account.status === 'unlinked') return 'not_found' as const;
@@ -362,8 +368,8 @@ export async function requestWishlistImport(
   if (await isWishlistImportRunning(account.id)) return 'running' as const;
 
   if (needsBrowserWishlist(account.store)) {
-    if (!nintendo) return { browserError: 'missing' as const };
-    if (nintendo.hasNextPage) return { browserError: 'too_long' as const };
+    if (!nintendo) return { reason: 'missing' as const };
+    if (nintendo.hasNextPage) return { reason: 'too_long' as const };
     const seen = new Set<string>();
     await enqueueWishlistImport(account.store, {
       storeAccountId: account.id,
@@ -383,6 +389,19 @@ export async function requestWishlistImport(
       }),
     });
     return 'queued' as const;
+  }
+
+  if (account.store === 'xbox') {
+    if (xbox) {
+      const wishlistId = parseXboxWishlistLink(xbox.link);
+      if (!wishlistId) return { reason: 'invalid_link' as const };
+      await db
+        .update(schema.storeAccounts)
+        .set({ externalWishlistId: wishlistId, wishlistError: null })
+        .where(eq(schema.storeAccounts.id, account.id));
+    } else if (!account.externalWishlistId) {
+      return { reason: 'missing_link' as const };
+    }
   }
 
   await enqueueWishlistImport(account.store, { storeAccountId: account.id });

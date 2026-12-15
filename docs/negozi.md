@@ -1163,7 +1163,7 @@ tolta o sotto una soglia alzata, perché il reimport non pota i possessi.
 che non stanno in Collections e finiscono fra i Game Pass; i **bundle** (FIFA 17
 comprato con la console arriva come bundle non risolto); le **app** che arrivano
 come giochi (EA Access Hub); le copie PC vuote dei giochi Game Pass quando sono
-spuntati PC e Series. La wishlist Xbox non c'è: vedi sotto.
+spuntati PC e Series. La wishlist Xbox entra dal link «Condividi»: vedi sotto.
 
 ## Le wishlist dei negozi (15e)
 
@@ -1304,11 +1304,34 @@ dicono quando il gioco è entrato in wishlist, e lì `wishlist_items.added_at` s
 momento in cui l'import l'ha visto la prima volta.
 
 **Gli altri negozi: da valutare**, di volta in volta, quando serve.
-**Xbox** non dovrebbe essere complesso (valutazione dell'utente, 10/10/2026):
-il punto di partenza indicato è il repository
-[microsoft/xbox-live-api](https://github.com/microsoft/xbox-live-api), che però è l'SDK
-Xbox Live per chi sviluppa giochi, e una ricerca nel codice per «wishlist» non
-trova niente: **non è verificato** che offra la wishlist di un utente. **Nintendo** non
+**Xbox** entra dal 15/12/2026 ([piano](../plans/xbox-wishlist.md), misurato
+col `xbox:wishlist-probe`). La pagina di xbox.com è resa dal server, e il servizio dietro è
+`GET https://emerald.xboxservices.com/xboxcomfd/wishlist/<id>?locale=it-IT`,
+con `x-ms-api-version: 1.0` e un `MS-CV` (senza, 400):
+
+- **con l'XSTS del negozio** (`mp.microsoft.com`, quello di Collections e
+  `productActions`) risponde 200 anche se la lista è **privata**; senza token
+  una lista privata dà 401, una pubblica 200;
+- ogni voce ha `productId` (l'id di `external_ids`), `skuId` e **`addedDate`**;
+  accanto, `productSummaries` con titolo e piattaforme;
+- **serve l'id della lista**: senza id l'indirizzo dà 404, e l'id (64
+  caratteri esadecimali più `0`) non è lo SHA-256 dello xuid. Sta solo nel
+  link «Condividi», che xbox.com mostra per le liste pubbliche; resta lo
+  stesso cambiando la visibilità. Quindi si incolla una volta, e poi la lista
+  può tornare privata.
+
+Com'è fatto: il cuore della scheda Xbox, senza un link salvato, apre il
+dialogo che lo chiede (`accounts.syncWishlist` con `xbox.link`); l'id si
+salva in `store_accounts.external_wishlist_id` (`parseXboxWishlistLink` in
+`@repo/contracts`) e da lì l'import, a mano o automatico, legge la lista col
+token del negozio. Le voci si riconoscono per `productId`, poi per id su IGDB
+(sorgente 11), poi per nome col titolo del negozio (in inglese, `locale=en-US`);
+un `productKind` che non è `Game` (un DLC è `Durable`) non si cerca per nome.
+`addedDate` va in `added_at`. Se emerald risponde 401, 403 o 404 sull'id
+salvato, l'errore è `bad_link` e la scheda offre di cambiare il link; un token
+rifiutato resta `reauth`.
+
+**Nintendo** non
 ha un'API pubblica, ma dal 14/12/2026 la wishlist del negozio europeo entra con
 un **preferito del browser** ([piano](../plans/nintendo-wishlist.md)): girando su
 `store.nintendo.com` chiama `POST /api/wishlist/v2/getWishlist` coi cookie del

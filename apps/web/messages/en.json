@@ -370,6 +370,7 @@
       "errors": {
         "not_visible": "Steam didn't return the wishlist: make \"Game details\" public in your profile, or sign in with Steam.",
         "reauth": "The link has expired: reconnect the account.",
+        "bad_link": "Xbox can't read the wishlist behind the saved link: the link may be wrong, or the list may belong to another account. Paste the «Share» link again.",
         "failed": "Couldn't read the wishlist. Try again in a moment."
       },
       "sections": {
@@ -422,6 +423,20 @@
         "tooLong": "Your Nintendo wishlist is longer than one page: I can't read all of it yet, and I won't import half of it.",
         "notFound": "This bookmark belongs to a Nintendo account that is no longer linked: open it again from the heart on the Nintendo card and drag it again.",
         "mobileOnly": "The Nintendo wishlist refreshes from a computer, with the browser bookmark."
+      },
+      "xbox": {
+        "title": "Xbox wishlist",
+        "description": "Xbox only gives out a wishlist link when you share it: you need it once, then PileCue reads the list with your linked account.",
+        "stepShare": "On xbox.com, make your wishlist public and copy its «Share» link.",
+        "open": "Open the Xbox wishlist",
+        "stepPaste": "Paste the link here.",
+        "placeholder": "https://www.xbox.com/en-US/wishlist/…",
+        "stepPrivate": "Done: you can make it private again if you like. PileCue keeps reading it, and refreshes it on its own.",
+        "cancel": "Cancel",
+        "import": "Import",
+        "invalidLink": "This isn't an Xbox wishlist link: copy it from «Share».",
+        "missingLink": "Importing the Xbox wishlist needs its link: open it from the heart on the Xbox card.",
+        "changeLink": "Change the wishlist link"
       }
     }
   },
@@ -1624,6 +1639,12 @@
         "p1": "Store wishlists now include the My Nintendo Store one, next to Steam, GOG and PlayStation, with games matched from the European catalogue.",
         "p2": "A browser bookmark, dragged once, brings it to PileCue with one click from the wishlist page in the store: the import starts on its own.",
         "p3": "Your Nintendo sign-in stays in your browser: PileCue never receives it. That is why the list is refreshed by hand, from a computer."
+      },
+      "xboxWishlist": {
+        "title": "The Xbox wishlist",
+        "p1": "Store wishlists now include the Xbox one, with games matched by their Microsoft Store code and the date you added them.",
+        "p2": "Paste the wishlist's «Share» link once, from the heart on the Xbox card.",
+        "p3": "Then the list can go back to private: PileCue reads it with your linked account and refreshes it on its own."
       },
       "mobile": {
         "title": "The phone app",

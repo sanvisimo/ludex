@@ -123,6 +123,10 @@ export const storeAccounts = pgTable(
     // dell'account li legge.
     wishlistSyncedAt: timestamp('wishlist_synced_at'),
     wishlistError: wishlistError('wishlist_error'),
+    // L'id della wishlist nel negozio, quando il negozio non lo ricava
+    // dall'account: Xbox lo dà solo nel link di condivisione, che l'utente
+    // incolla una volta (plans/xbox-wishlist.md).
+    externalWishlistId: text('external_wishlist_id'),
     // L'account **interno** dell'import da CSV (10): non una libreria, ma il
     // posto a cui un import si lega (scarti, doppioni). Uno per negozio e
     // utente, con `external_account_id = 'csv'`; non compare fra le librerie,

@@ -5,6 +5,7 @@ import { eq } from '@repo/db/orm';
 import { UnrecoverableError } from 'bullmq';
 
 import { SteamWishlistNotVisibleError } from '../external/steam';
+import { XboxWishlistLinkError } from '../external/xbox';
 import type { FileJobEntry } from '../queue/imports';
 import { importLibrary } from './library-import';
 import {
@@ -109,9 +110,11 @@ export async function runWishlistImportJob(
     const reason: WishlistError =
       error instanceof SteamWishlistNotVisibleError
         ? 'not_visible'
-        : error instanceof StoreReauthRequiredError
-          ? 'reauth'
-          : 'failed';
+        : error instanceof XboxWishlistLinkError
+          ? 'bad_link'
+          : error instanceof StoreReauthRequiredError
+            ? 'reauth'
+            : 'failed';
     await db
       .update(schema.storeAccounts)
       .set({ wishlistError: reason })
@@ -119,7 +122,8 @@ export async function runWishlistImportJob(
 
     if (
       error instanceof StoreReauthRequiredError ||
-      error instanceof SteamWishlistNotVisibleError
+      error instanceof SteamWishlistNotVisibleError ||
+      error instanceof XboxWishlistLinkError
     ) {
       throw new UnrecoverableError(error.message);
     }

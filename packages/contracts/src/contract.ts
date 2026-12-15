@@ -471,6 +471,10 @@ export const contract = {
     // wishlist che si legga. Nintendo vuole `nintendo`, le voci che il
     // preferito ha letto sulla pagina del negozio: senza, o se sono più di una
     // pagina, `BAD_REQUEST` con la `reason` (`browserWishlistErrorValues`).
+    // Xbox legge la lista dell'id salvato sull'account; `xbox.link`, il link
+    // «Condividi» di xbox.com, lo salva (o lo cambia) prima di importare. Senza
+    // link né id salvato, o con un link senza id, `BAD_REQUEST` con la `reason`
+    // (`xboxWishlistLinkErrorValues`).
     syncWishlist: oc
       .input(
         z.object({
@@ -488,6 +492,7 @@ export const contract = {
               hasNextPage: z.boolean(),
             })
             .optional(),
+          xbox: z.object({ link: z.string().max(1000) }).optional(),
         }),
       )
       .output(z.void()),

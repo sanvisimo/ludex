@@ -26,6 +26,12 @@ import {
   SteamUnauthorizedError,
   SteamWishlistNotVisibleError,
 } from '../external/steam';
+import {
+  fetchXboxWishlist,
+  openXboxSession,
+  XboxAuthError,
+  XboxWishlistLinkError,
+} from '../external/xbox';
 import { enqueueEnrichment, enqueuePostImport } from '../queue/enrichment';
 import { ensureBacklogEntries } from './backlog';
 import {
@@ -40,6 +46,7 @@ import {
   type StoreAccountRow,
   steamAccessToken,
   storeAccessToken,
+  xboxCredentials,
 } from './store-accounts';
 import { renameWishlist } from './wishlist';
 
@@ -58,6 +65,11 @@ vi.mock('../external/gog', async (importOriginal) => ({
 vi.mock('../external/psn', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../external/psn')>()),
   fetchPsnWishlist: vi.fn(),
+}));
+vi.mock('../external/xbox', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../external/xbox')>()),
+  fetchXboxWishlist: vi.fn(),
+  openXboxSession: vi.fn(),
 }));
 vi.mock('../external/nintendo-eshop', () => ({
   findNintendoByNsuids: vi.fn(),
@@ -79,6 +91,7 @@ vi.mock('./store-accounts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./store-accounts')>()),
   steamAccessToken: vi.fn(),
   storeAccessToken: vi.fn(),
+  xboxCredentials: vi.fn(),
 }));
 
 const mockedById = vi.mocked(findIgdbGamesByExternalIds);
@@ -94,6 +107,9 @@ const mockedPsnWishlist = vi.mocked(fetchPsnWishlist);
 const mockedSteamToken = vi.mocked(steamAccessToken);
 const mockedNsuids = vi.mocked(findNintendoByNsuids);
 const mockedToken = vi.mocked(storeAccessToken);
+const mockedXboxWishlist = vi.mocked(fetchXboxWishlist);
+const mockedXboxSession = vi.mocked(openXboxSession);
+const mockedXboxCredentials = vi.mocked(xboxCredentials);
 
 const entry = (
   externalId: string,
@@ -157,7 +173,7 @@ async function knownSteamGame(name: string, appId: string) {
 /** L'account, riletto: è la riga che i servizi si passano. */
 async function account(
   userId: string,
-  store: 'steam' | 'gog' | 'psn' | 'nintendo' = 'steam',
+  store: 'steam' | 'gog' | 'psn' | 'nintendo' | 'xbox' = 'steam',
   over: Partial<typeof schema.storeAccounts.$inferInsert> = {},
 ): Promise<StoreAccountRow> {
   const created = await linkStoreAccount(userId, store);
@@ -1199,5 +1215,124 @@ describe('importStoreWishlist, Nintendo', () => {
 
       expect(await db.select().from(schema.gameSources)).toEqual([]);
     });
+  });
+});
+
+describe('importStoreWishlist, Xbox', () => {
+  const ID =
+    'C8161B22EDBE53B30FBAED643E9760295A2D12F44530156CD1E2391168D6C4AA0';
+  let userId: string;
+  let xbox: StoreAccountRow;
+
+  const item = (
+    productId: string,
+    title: string | null,
+    over: Partial<Awaited<ReturnType<typeof fetchXboxWishlist>>[number]> = {},
+  ) => ({
+    productId,
+    title,
+    productKind: title === null ? null : 'Game',
+    addedAt: new Date('2025-12-04T13:35:41Z'),
+    imageUrl: `https://store-images.s-microsoft.com/${productId}`,
+    ...over,
+  });
+
+  beforeEach(async () => {
+    userId = await createUser();
+    xbox = await account(userId, 'xbox', {
+      displayName: 'simo',
+      externalWishlistId: ID,
+    });
+    mockedXboxCredentials.mockResolvedValue({
+      accessToken: 'token-xbox',
+    } as Awaited<ReturnType<typeof xboxCredentials>>);
+    mockedXboxSession.mockResolvedValue({
+      xuid: '1',
+      gamertag: null,
+      live: 'XBL3.0 live',
+      store: 'XBL3.0 store',
+    });
+  });
+
+  it('legge la lista dell’id salvato col token del negozio, e riconosce per productId', async () => {
+    const game = await createGame({ name: 'Dune: Spice Wars' });
+    await db.insert(schema.externalIds).values({
+      gameId: game.id,
+      source: 'xbox',
+      externalId: '9N46JZZNGS3P',
+    });
+    mockedXboxWishlist.mockResolvedValue([
+      item('9N46JZZNGS3P', 'Dune: Spice Wars'),
+    ]);
+
+    const report = await importStoreWishlist(xbox);
+
+    expect(mockedXboxWishlist).toHaveBeenCalledWith(
+      expect.objectContaining({ store: 'XBL3.0 store' }),
+      ID,
+    );
+    expect(report).toMatchObject({ inList: 1, unresolved: 0 });
+    expect(mockedSearch).not.toHaveBeenCalled();
+    expect(await gamesIn(report.listId)).toEqual([
+      { name: 'Dune: Spice Wars', addedAt: new Date('2025-12-04T13:35:41Z') },
+    ]);
+    expect((await listOf(xbox.id))!.name).toBe('Xbox · simo');
+  });
+
+  it('per id su IGDB, poi per nome col titolo del negozio; un DLC non si cerca', async () => {
+    mockedById.mockResolvedValue(
+      new Map([
+        [
+          '9N4CPQ4R2180',
+          {
+            igdbId: 217590,
+            name: 'The Lamplighters League',
+            releaseYear: 2023,
+          },
+        ],
+      ]),
+    );
+    mockedXboxWishlist.mockResolvedValue([
+      item('9N4CPQ4R2180', 'The Lamplighters League'),
+      item('9NN2BX6QXFZH', 'Un gioco che IGDB non ha'),
+      item('9P8NSTDMZ11P', 'Un pass di espansione', {
+        productKind: 'Durable',
+      }),
+    ]);
+
+    const report = await importStoreWishlist(xbox);
+
+    expect(report).toMatchObject({ inList: 1, newGames: 1, unresolved: 2 });
+    const mapped = await db.query.externalIds.findFirst({
+      where: and(
+        eq(schema.externalIds.source, 'xbox'),
+        eq(schema.externalIds.externalId, '9N4CPQ4R2180'),
+      ),
+    });
+    expect(mapped).toBeDefined();
+    // Solo il gioco col titolo cerca per nome: il DLC troverebbe il gioco base.
+    expect(mockedSearch).toHaveBeenCalledTimes(1);
+    expect((await unresolvedOf(xbox.id)).map((row) => row.name).sort()).toEqual(
+      ['Un gioco che IGDB non ha', 'Un pass di espansione'],
+    );
+  });
+
+  it('senza id salvato non chiede niente a Microsoft', async () => {
+    const senza = { ...xbox, externalWishlistId: null };
+
+    await expect(importStoreWishlist(senza)).rejects.toBeInstanceOf(
+      XboxWishlistLinkError,
+    );
+    expect(mockedXboxCredentials).not.toHaveBeenCalled();
+    expect(mockedXboxWishlist).not.toHaveBeenCalled();
+  });
+
+  it('un token che Xbox Live rifiuta è un ricollegamento', async () => {
+    mockedXboxSession.mockRejectedValue(new XboxAuthError('rifiutato'));
+
+    await expect(importStoreWishlist(xbox)).rejects.toBeInstanceOf(
+      StoreReauthRequiredError,
+    );
+    expect(mockedXboxWishlist).not.toHaveBeenCalled();
   });
 });

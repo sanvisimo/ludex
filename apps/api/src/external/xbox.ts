@@ -27,6 +27,7 @@ const TITLEHUB_URL = 'https://titlehub.xboxlive.com/users';
 const USERSTATS_URL = 'https://userstats.xboxlive.com/batch';
 const ORDERS_URL = 'https://purchase.mp.microsoft.com/v7.0/users/me/orders';
 const ACTIONS_URL = 'https://emerald.xboxservices.com/xboxcomfd/productActions';
+const WISHLIST_URL = 'https://emerald.xboxservices.com/xboxcomfd/wishlist';
 const CATALOG_URL = 'https://displaycatalog.mp.microsoft.com/v7.0/products';
 
 /**
@@ -901,4 +902,94 @@ export async function findXboxBackcompatOwned(
     await pausa(ACTIONS_PAUSE_MS);
   }
   return owned;
+}
+
+// --- La wishlist ---
+
+/**
+ * Emerald non legge la lista dell'id salvato: link sbagliato, lista cancellata o
+ * di un altro account (una lista privata altrui dà 401 anche col token buono).
+ * Non è un login da rifare: va incollato di nuovo il link.
+ */
+export class XboxWishlistLinkError extends Error {
+  constructor(status: number) {
+    super(`Xbox wishlist: la lista del link non si legge (${status})`);
+    this.name = 'XboxWishlistLinkError';
+  }
+}
+
+export type XboxWishlistItem = {
+  productId: string;
+  /** Il titolo del negozio, nullo se la lista non porta la scheda. */
+  title: string | null;
+  /** `Game`; un DLC è `Durable`. Nullo come `title`. */
+  productKind: string | null;
+  addedAt: Date | null;
+  imageUrl: string | null;
+};
+
+type WishlistBody = {
+  wishlists?: {
+    products?: { productId?: string; addedDate?: string }[];
+  }[];
+  productSummaries?: {
+    productId?: string;
+    title?: string;
+    productKind?: string;
+    images?: Partial<Record<'poster' | 'boxArt', { url?: string }>>;
+  }[];
+};
+
+/**
+ * La wishlist dell'id dato, con l'XSTS del negozio: emerald la rende anche
+ * privata, purché dell'account del token (misurato il 14/12/2026,
+ * plans/xbox-wishlist.md). Senza id non c'è un indirizzo che la dia.
+ *
+ * Titoli in inglese, come quelli che la risoluzione per nome cerca su IGDB.
+ */
+export async function fetchXboxWishlist(
+  session: Pick<XboxSession, 'store'>,
+  wishlistId: string,
+): Promise<XboxWishlistItem[]> {
+  const response = await fetch(
+    `${WISHLIST_URL}/${encodeURIComponent(wishlistId)}?locale=en-US`,
+    {
+      headers: {
+        Accept: 'application/json',
+        Authorization: session.store,
+        'x-ms-api-version': '1.0',
+        'MS-CV': msCv(),
+      },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    },
+  );
+  if ([401, 403, 404].includes(response.status)) {
+    throw new XboxWishlistLinkError(response.status);
+  }
+  if (!response.ok) throw new Error(`Xbox wishlist: ${response.status}`);
+
+  const body = (await response.json()) as WishlistBody;
+  const summaries = new Map(
+    (body.productSummaries ?? []).flatMap((summary) =>
+      summary.productId ? [[summary.productId.toUpperCase(), summary]] : [],
+    ),
+  );
+  const seen = new Set<string>();
+  return (body.wishlists?.[0]?.products ?? []).flatMap((product) => {
+    const productId = product.productId?.toUpperCase();
+    if (!productId || seen.has(productId)) return [];
+    seen.add(productId);
+    const summary = summaries.get(productId);
+    const addedAt = product.addedDate ? new Date(product.addedDate) : null;
+    return [
+      {
+        productId,
+        title: summary?.title ?? null,
+        productKind: summary?.productKind ?? null,
+        addedAt: addedAt && !Number.isNaN(addedAt.getTime()) ? addedAt : null,
+        imageUrl:
+          summary?.images?.poster?.url ?? summary?.images?.boxArt?.url ?? null,
+      },
+    ];
+  });
 }
