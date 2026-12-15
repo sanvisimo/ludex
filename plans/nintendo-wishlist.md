@@ -152,12 +152,42 @@ store: è un lotto a sé, da decidere pensando anche ad altri negozi.
   intercetta la pressione. Ora è un `<a>` del browser col disegno del bottone, e
   si trascina. Giudizio dell'utente: «macchinoso, ma funziona».
 - **Prova vera** sulla wishlist dell'utente, dal suo browser: il negozio lascia
-  girare il preferito (nessun blocco CSP), il ritorno su Librerie accoda
-  l'import, e la lista ha **6 giochi su 6, nessuno da sistemare**, senza errori.
+  girare il preferito (nessun blocco CSP) e il ritorno su Librerie accoda
+  l'import. **Ma l'import non ha riconosciuto niente** (log: «7 voci, 0 in
+  lista, 0 per nome, 7 da sistemare»): i 6 giochi in lista li ha agganciati
+  l'utente a mano. Qui era scritto «6 su 6, nessuno da sistemare», guardando la
+  lista e non il log: era falso. Vedi «Corretto dopo la PR #189».
 - Al ritorno si resta su Librerie, con l'avviso e il cuore che gira, invece di
   andare alla lista come diceva il punto 4.
 - **Screenshot**, fatti dall'utente: chiaro e scuro, desktop e telefono. Il
   dialog sta in una schermata e a finestra stretta va a capo pulito.
+
+## Corretto dopo la PR #189 (14/12/2026)
+
+Visto in uso dall'utente: in locale i prezzi Nintendo comparivano, online no.
+
+- **Perché l'import non riconosceva niente.** Le voci della wishlist arrivavano
+  a `resolveByName` senza piattaforma, e lì una voce senza piattaforma vale come
+  PC (`platformSlug ?? 'pc_windows'`): IGDB trovava il gioco, e il controllo
+  «gira su PC?» scartava ogni esclusiva Switch. Provato sui 5 giochi
+  dell'utente: 0 senza piattaforma, 5 con la piattaforma Switch.
+  `readNintendoWishlist` ora la dà dal catalogo: `nintendo_switch2` se fra i
+  sistemi c'è Switch 2, altrimenti `nintendo_switch`.
+- **L'nsuid della wishlist è l'aggancio all'eShop** (`nintendo_eshop`, stato
+  `ok`), senza ricerca: il prezzo c'è subito, anche per i giochi che la ricerca
+  dell'eShop per nome non trova. Non tocca un aggancio riuscito né uno scritto
+  da un admin, salta un nsuid che ha già un altro gioco, e non scrive per i DLC.
+- **Online non verificato**: con giochi già agganciati la causa dei prezzi
+  mancanti può essere un'altra (la chiamata ai prezzi dalla VPS). Da guardare
+  nel log dell'api (`prezzi nintendo: non letti`), con l'ok dell'utente.
+- **Switch o Switch 2, quando il nome non basta** (15/12/2026). _It Takes Two_
+  è due prodotti nel catalogo, Switch (`70070000015106`, senza `titleId`) e
+  Switch 2 (`70010000121107`): l'aggancio per `titleId` non trovava la copia
+  Switch dell'utente (`010092a0172e4000`), e per nome i candidati erano due,
+  quindi «ambiguo». Ora fra più candidati decide la console dei `titleId` delle
+  copie (`0100…` Switch, `0400…` Switch 2), se è una sola.
+- Con ogni probabilità lo stesso difetto tocca la wishlist PSN per le
+  esclusive PlayStation: non verificato, fuori da questa correzione.
 
 ## Corretto nei prezzi console
 

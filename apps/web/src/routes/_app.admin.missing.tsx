@@ -68,6 +68,7 @@ import { UnlinkedGames } from '@/components/admin/unlinked-games';
 import { GameCover } from '@/components/game-cover';
 import { useApiErrorMessage } from '@/lib/api-error';
 import { api, client } from '@/lib/orpc';
+import { useRefetchWindow } from '@/lib/use-refetch-window';
 
 const PAGE_SIZE = 20;
 
@@ -350,10 +351,16 @@ function MissingList({
       offset: (page - 1) * PAGE_SIZE,
     },
   });
-  const list = useQuery(listOptions);
+  const follow = useRefetchWindow();
+  const list = useQuery({
+    ...listOptions,
+    refetchInterval: () => follow.interval(),
+  });
 
-  const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: api.admin.key() });
+  const refresh = () => {
+    follow.start();
+    return queryClient.invalidateQueries({ queryKey: api.admin.key() });
+  };
 
   const retry = useMutation({
     mutationFn: (row: MissingRow) =>

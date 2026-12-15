@@ -23,9 +23,15 @@ import {
   type SQL,
 } from '@repo/db/orm';
 
-import { searchHltbGames } from '../external/hltb';
-import { searchMetacriticGames } from '../external/metacritic';
-import { searchNintendoGames } from '../external/nintendo-eshop';
+import { fetchHltbGameDetail, searchHltbGames } from '../external/hltb';
+import {
+  fetchMetacriticGame,
+  searchMetacriticGames,
+} from '../external/metacritic';
+import {
+  findNintendoByNsuids,
+  searchNintendoGames,
+} from '../external/nintendo-eshop';
 import {
   openCriticEnabled,
   openCriticQuota,
@@ -385,6 +391,59 @@ export async function setSourceExternalId(
  * delle 25 al giorno del piano gratuito, che il dialogo dice prima. Dopo, il
  * client sa quante ne restano — la risposta lo dichiara — e lo si rende.
  */
+/**
+ * Il gioco che la fonte ha sotto quell'id, da mostrare prima di salvare.
+ * `checked: false` se non si è potuto chiedere: OpenCritic non si chiede,
+ * perché costa sul budget del giorno, e una fonte giù non blocca il salvataggio.
+ */
+export async function findSourceGame(
+  source: ManualSource,
+  externalId: string,
+): Promise<{
+  checked: boolean;
+  game: {
+    name: string;
+    releaseYear: number | null;
+    image: string | null;
+  } | null;
+}> {
+  if (source === 'opencritic') return { checked: false, game: null };
+  try {
+    if (source === 'nintendo_eshop') {
+      const hit = (await findNintendoByNsuids([externalId])).get(externalId);
+      return {
+        checked: true,
+        game: hit
+          ? {
+              name: `${hit.title} · ${hit.systems.join(', ')}`,
+              releaseYear: hit.releaseYear,
+              image: hit.image,
+            }
+          : null,
+      };
+    }
+    if (source === 'metacritic') {
+      const game = await fetchMetacriticGame(externalId);
+      return {
+        checked: true,
+        game: game
+          ? { name: game.name, releaseYear: game.releaseYear, image: null }
+          : null,
+      };
+    }
+    const game = await fetchHltbGameDetail(Number(externalId));
+    return {
+      checked: true,
+      game: game ? { name: game.name, releaseYear: null, image: null } : null,
+    };
+  } catch (error) {
+    console.warn(
+      `[admin] ${source} ${externalId}: non letto: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    return { checked: false, game: null };
+  }
+}
+
 export async function searchSource(source: ManualSource, query: string) {
   if (source === 'hltb') {
     const hits = await searchHltbGames(query, 10);

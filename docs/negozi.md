@@ -1524,7 +1524,10 @@ e nelle card della wishlist. Misure e scelte in
   `titleId` (gli `external_ids` nintendo, minuscoli nel catalogo), poi per nome:
   vale **un solo** gioco con titolo normalizzato uguale, su Switch o Switch 2,
   uscito non prima dell'anno IGDB (che è la prima uscita su qualunque
-  piattaforma: il porting arriva dopo). Altrimenti `not_found`, che «Inserisci
+  piattaforma: il porting arriva dopo). Se ce ne sono più d'uno, decide la
+  console dei `titleId` delle copie (`0100…` Switch, `0400…` Switch 2): lo
+  stesso gioco è spesso due prodotti, e nel catalogo il prodotto Switch può non
+  avere il `titleId` (_It Takes Two_, 15/12/2026). Altrimenti `not_found`, che «Inserisci
   id» dell'admin corregge con l'nsuid o l'indirizzo `ec.nintendo.com/…/titles/{nsuid}`.
   Un `titleId` nuovo riapre il `not_found`. Il prezzo viene da
   `api.ec.nintendo.com/v1/price`, 50 nsuid a richiesta, solo `onsale`; la fine

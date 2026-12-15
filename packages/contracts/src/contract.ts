@@ -1045,8 +1045,10 @@ export const contract = {
         .input(z.object({ gameId: z.uuid(), source: ManualSourceSchema }))
         .output(z.void()),
 
-      // Di quale gioco è già un id: l'avviso del dialogo prima di salvare.
-      // `externalId` è quello che l'admin ha incollato, id o indirizzo.
+      // Di quale gioco è già un id, e che gioco è sulla fonte: l'avviso e la
+      // conferma del dialogo prima di salvare. `externalId` è quello che
+      // l'admin ha incollato, id o indirizzo. `checked` falso: la fonte non
+      // si è potuta chiedere (OpenCritic non si chiede mai, costa).
       lookup: oc
         .input(
           z.object({
@@ -1060,6 +1062,14 @@ export const contract = {
             externalId: z.string(),
             owner: z
               .object({ id: z.uuid(), name: z.string(), slug: z.string() })
+              .nullable(),
+            checked: z.boolean(),
+            game: z
+              .object({
+                name: z.string(),
+                releaseYear: z.number().int().nullable(),
+                image: z.string().nullable(),
+              })
               .nullable(),
           }),
         ),

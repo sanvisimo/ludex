@@ -1,5 +1,5 @@
 import { db, schema } from '@repo/db';
-import { and, eq } from '@repo/db/orm';
+import { and, eq, inArray, sql } from '@repo/db/orm';
 
 import {
   findNintendoByTitleIds,
@@ -43,17 +43,31 @@ async function titleIds(gameId: string) {
     .filter((id) => TITLE_ID.test(id));
 }
 
+/** La console che dicono i `titleId` delle copie, se è una sola. */
+function consoleOf(ids: string[]) {
+  if (ids.length && ids.every((id) => id.startsWith('0100')))
+    return 'Nintendo Switch';
+  if (ids.length && ids.every((id) => id.startsWith('0400')))
+    return 'Nintendo Switch 2';
+  return null;
+}
+
 /**
  * Il candidato per nome, se ce n'è uno solo: titolo normalizzato uguale, su
  * Switch o Switch 2, e uscito non prima dell'anno IGDB. L'anno IGDB è la prima
  * uscita su qualunque piattaforma e il porting su Switch arriva dopo, anche di
  * anni: per questo «non prima» e non «lo stesso». Un anno che manca da una
  * delle due parti non esclude.
+ *
+ * Fra più candidati decide la console delle copie, se il `titleId` la dice
+ * (`copyConsole`): lo stesso gioco è spesso due prodotti, Switch e Switch 2, e nel
+ * catalogo il prodotto Switch può non avere il `titleId` che lo aggancerebbe.
  */
 export function pickByName(
   name: string,
   releaseYear: number | null,
   hits: NintendoHit[],
+  copyConsole: 'Nintendo Switch' | 'Nintendo Switch 2' | null = null,
 ) {
   const wanted = normalizeTitle(name);
   const same = hits.filter(
@@ -69,6 +83,19 @@ export function pickByName(
   );
   const nsuids = [...new Set(inTime.map((hit) => hit.nsuid))];
   if (nsuids.length === 1) return { status: 'ok' as const, nsuid: nsuids[0]! };
+  const onConsole = [
+    ...new Set(
+      inTime
+        .filter((hit) =>
+          hit.systems.some(
+            (system) => system.toLowerCase() === copyConsole?.toLowerCase(),
+          ),
+        )
+        .map((hit) => hit.nsuid),
+    ),
+  ];
+  if (onConsole.length === 1)
+    return { status: 'ok' as const, nsuid: onConsole[0]! };
   if (nsuids.length > 1)
     return {
       status: 'ambiguous' as const,
@@ -102,6 +129,41 @@ function saveNsuid(gameId: string, nsuid: string) {
   });
 }
 
+/**
+ * L'nsuid che porta la wishlist del negozio è l'aggancio, senza ricerca: vale
+ * anche per i giochi che per nome non si trovano. Non tocca un aggancio già
+ * riuscito né uno scritto da un admin, e salta un nsuid che ha già un altro
+ * gioco.
+ */
+export async function saveWishlistNsuids(
+  pairs: { gameId: string; nsuid: string }[],
+) {
+  const byGame = new Map<string, string>();
+  for (const { gameId, nsuid } of pairs)
+    if (!byGame.has(gameId)) byGame.set(gameId, nsuid);
+  if (!byGame.size) return;
+
+  const settled = await db
+    .select({ gameId: schema.gameSources.gameId })
+    .from(schema.gameSources)
+    .where(
+      and(
+        inArray(schema.gameSources.gameId, [...byGame.keys()]),
+        eq(schema.gameSources.source, 'nintendo_eshop'),
+        sql`(${schema.gameSources.status} = 'ok' or ${schema.gameSources.manual})`,
+      ),
+    );
+  for (const { gameId } of settled) byGame.delete(gameId);
+
+  for (const [gameId, nsuid] of byGame) {
+    try {
+      await saveNsuid(gameId, nsuid);
+    } catch (error) {
+      if (!isUniqueViolation(error)) throw error;
+    }
+  }
+}
+
 async function resolve(game: {
   id: string;
   name: string;
@@ -129,6 +191,7 @@ async function resolve(game: {
     game.name,
     game.firstReleaseDate?.getUTCFullYear() ?? null,
     await searchNintendoGames(game.name),
+    consoleOf(ids),
   );
   if (picked.status === 'ok') {
     await saveNsuid(game.id, picked.nsuid);

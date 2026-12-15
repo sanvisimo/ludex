@@ -25,6 +25,7 @@ import {
   linkExternalGames,
 } from './games';
 import { resolveByName } from './library-import';
+import { saveWishlistNsuids } from './nintendo-eshop-enrichment';
 import { wishlistKey } from './wishlist-key';
 import {
   requireReauth,
@@ -79,6 +80,11 @@ export type WishlistEntry = {
    * su Nintendo il `titleId`, che dall'nsuid dà solo il catalogo.
    */
   key?: string | null;
+  /**
+   * La piattaforma, per il match per nome: senza, `resolveByName` tratta la
+   * voce come PC e scarta le esclusive di console che IGDB ha trovato.
+   */
+  platformSlug?: string | null;
 };
 
 export type WishlistReport = {
@@ -337,7 +343,11 @@ export async function syncStoreWishlist(
   const nameLinks = await resolveByName(
     toName
       .filter((entry) => entry.nameKnown && !entry.isAddon)
-      .map((entry) => ({ externalId: entry.externalId, name: entry.name })),
+      .map((entry) => ({
+        externalId: entry.externalId,
+        name: entry.name,
+        platformSlug: entry.platformSlug ?? null,
+      })),
   );
 
   const { byExternalId, createdGameIds } = await linkWithKeys(
@@ -450,6 +460,21 @@ export async function syncStoreWishlist(
 
     return id;
   });
+
+  if (store === 'nintendo') {
+    await saveWishlistNsuids(
+      resolved.flatMap((entry) =>
+        entry.key
+          ? [
+              {
+                gameId: gameIdByExternalId.get(entry.externalId)!,
+                nsuid: entry.externalId,
+              },
+            ]
+          : [],
+      ),
+    );
+  }
 
   // Solo i giochi nati adesso, come per la libreria.
   for (const gameId of createdGameIds) await enqueueEnrichment('igdb', gameId);
@@ -564,6 +589,11 @@ export async function readNintendoWishlist(items: NintendoWishlistItem[]) {
       storePage: item.nsuid,
       // Il titleId di un DLC è quello del gioco: non si scrive.
       key: hit?.isGame ? hit.titleId : null,
+      platformSlug: hit
+        ? hit.systems.some((system) => /switch 2/i.test(system))
+          ? 'nintendo_switch2'
+          : 'nintendo_switch'
+        : null,
     };
   });
 }
