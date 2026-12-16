@@ -1387,7 +1387,7 @@ uso; il modello dei dati è in [modello-dati](modello-dati.md)):
 - **Misure e limiti.** `appdetails` di Steam: 220 richieste in 377 s, nessun 429 e nessun
   errore: il nostro ritmo regge, la soglia dichiarata (circa 200 ogni 5 minuti) non è stata
   raggiunta né misurata. `boxArt` di PSN è `{ url }`. Gli arnesi per rifare le misure sono
-  in [apps/api/CLAUDE.md](../apps/api/CLAUDE.md).
+  in [apps/api/AGENTS.md](../apps/api/AGENTS.md).
 
 ## La data d'acquisto
 
