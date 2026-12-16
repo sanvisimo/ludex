@@ -28,11 +28,13 @@ export const linkGuide: Record<
   gog: { openAt: 0 },
   epic: { openAt: 0 },
   amazon: { openAt: 0 },
-  // La radice di `my.account.sony.com` è un 404: il login parte dalla pagina
-  // dell'account.
+  // Il login parte da playstation.com (il suo «Accedi» porta al sign-in
+  // centralizzato di Sony): è lì che il browser prende il cookie npsso che
+  // poi legge la pagina del codice. `my.account.sony.com/central/management/`
+  // non esiste più.
   psn: {
     openAt: 1,
-    signIn: { at: 0, url: 'https://my.account.sony.com/central/management/' },
+    signIn: { at: 0, url: 'https://www.playstation.com/' },
   },
   // Il passo del clic destro è quello che nessuno indovina da solo.
   nintendo: { openAt: 0, illustrationAt: 1 },
