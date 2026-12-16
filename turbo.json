@@ -39,7 +39,9 @@
     "SMTP_PASS",
     "MAIL_FROM",
     "TURNSTILE_SECRET_KEY",
-    "PUBLIC_TURNSTILE_SITE_KEY"
+    "PUBLIC_TURNSTILE_SITE_KEY",
+    "ANDROID_HOME",
+    "PATH"
   ],
   "globalDependencies": [".env"],
   "tasks": {
