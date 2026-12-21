@@ -127,6 +127,44 @@ non sono linkate dalla home._
 
 Fonti: [gamecue.app](https://gamecue.app).
 
+## Pyroblast
+
+_Controllato il 21/12/2026, da tre screenshot di una sua pubblicità arrivata
+all'utente (pagine Library, statistiche e My Achievements, libreria importata).
+Il sito non l'abbiamo trovato: una ricerca web non ha dato risultati certi._
+
+- **Cos'è**: un tracker di tempi di gioco e achievement su più negozi. Niente
+  «cosa gioco adesso».
+- **Import**: Steam, PlayStation, Xbox, Epic e GOG, filtrabili per
+  piattaforma. Gli achievement di Steam dei giochi fuori dalla libreria Steam
+  arrivano lenti, «di solito entro un giorno».
+- **Tempo**: le ore totali, quelle per piattaforma e la classifica dei giochi
+  più giocati. «Best session» e «This week» restano vuoti: i negozi danno solo
+  un totale che cresce, non le sessioni. È lo stesso limite nostro (vedi
+  [plans/wrapped.md](../plans/wrapped.md)). Qualche svista: il totale cambia di
+  un'ora fra intestazione e scheda (1.172h e 1.173h), e «Games played» conta
+  tutti i giochi posseduti.
+- **Achievement**: una vetrina (il più raro, l'ultimo, il primo, il gioco con
+  più sblocchi, il più vicino al completamento) e il totale per negozio. Nella
+  vetrina dello screenshot ci sono soprattutto giochi fatti apposta per
+  regalare achievement (_Mosaique Neko Waifus_), che falsano ogni statistica che
+  li conta senza filtrarli.
+- **Profilo**: «Signature Games», i giochi che definiscono la «Gamer DNA»
+  dell'utente, ognuno con le sue dimensioni (Discovery, Immersion, Lone Wolf…).
+- **Colori**: fondo nero, accento giallo, icone 3D a fumetto.
+- **Rispetto a Ludex**: guarda indietro e non aiuta a scegliere. Ci sono due
+  idee che servono alla decisione. La prima sono i giochi vicini al
+  completamento, come suggerimento; `completed` però lo decide sempre l'utente
+  (vedi [modello-dati](modello-dati.md)). La seconda è il profilo ricavato da ciò
+  che si gioca davvero, che è il profilo utente che serve al 13.
+
+**Lo storico e le statistiche piacciono sempre** (osservazione dell'utente, il
+21/12/2026). Non rispondono a «cosa gioco adesso», ma sono ciò che fa tornare
+le persone nell'app e ciò che una pubblicità mostra per primo. Per questo il
+Wrapped è passato davanti al mobile. Una feature di questo tipo non si scarta
+solo perché è da tracker: si guarda se costa poco sopra i dati che abbiamo già
+(lo storico dei tempi, gli stati).
+
 ## Le app "cosa gioco dopo"
 
 _Controllato l'08/11/2026, dai riassunti della ricerca web: le pagine di App
