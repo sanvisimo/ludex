@@ -1,7 +1,11 @@
 # I generi di riferimento
 
-**Stato: approvato e in corso** (21/12/2026, branch `feat/generi-di-riferimento`; probe fatto lo stesso giorno, vedi «Le misure»). Nasce da una richiesta dell'utente: ogni
-gioco ha una categoria con cui lo si riconosce — Hollow Knight è un
+**Stato: chiuso il 21/12/2026**, dall'utente dopo averlo visto in produzione
+(PR #197, `igdb:genres` lanciato sul server); voce `genreLabels` «fatta» nella
+roadmap. Resta da fotografare l'app mobile: quel giorno non c'era un telefono
+collegato. La seconda parte, il genere di riferimento, sta nel [13a](13-ai.md).
+
+Nasce da una richiesta dell'utente: ogni gioco ha una categoria con cui lo si riconosce — Hollow Knight è un
 metroidvania, Doom un FPS, Mass Effect un GDR — e i generi IGDB non la dicono.
 È un'anticipazione fuori dall'ordine degli step
 ([ordine di sviluppo](../docs/ordine-sviluppo.md)): la prima parte non usa l'AI,
