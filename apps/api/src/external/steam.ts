@@ -628,6 +628,71 @@ export async function fetchSteamAppTypes(
   return types;
 }
 
+/** Quanti tag chiedere per app: sono già ordinati per voti, e oltre è rumore. */
+const STEAM_TAG_COUNT = 20;
+
+type GetItemsTagsResponse = {
+  response?: {
+    store_items?: {
+      appid?: number;
+      success?: number;
+      tags?: { tagid?: number; weight?: number }[];
+    }[];
+  };
+};
+
+/**
+ * I tag degli utenti di molte app, cento per richiesta, da `GetItems` anonima:
+ * gli id, dal più votato al meno votato. I nomi sono in `fetchSteamTagNames`.
+ */
+export async function fetchSteamAppTags(
+  appIds: string[],
+): Promise<Map<string, number[]>> {
+  const tags = new Map<string, number[]>();
+
+  for (const page of chunk(appIds, GET_ITEMS_PAGE)) {
+    const input = {
+      ids: page.map((appId) => ({ appid: Number(appId) })),
+      context: { language: 'english', country_code: 'IT' },
+      data_request: { include_tag_count: STEAM_TAG_COUNT },
+    };
+    const url = new URL(GET_ITEMS_URL);
+    url.searchParams.set('input_json', JSON.stringify(input));
+
+    const response = await steamFetch(url);
+    if (!response.ok) {
+      throw new Error(
+        `Steam GetItems: ${response.status} ${(await response.text()).slice(0, 200)}`,
+      );
+    }
+    const body = (await response.json()) as GetItemsTagsResponse;
+    for (const item of body.response?.store_items ?? []) {
+      if (item.success !== 1 || !item.appid) continue;
+      const ordered = (item.tags ?? [])
+        .filter((tag) => tag.tagid !== undefined)
+        .sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0))
+        .map((tag) => tag.tagid!);
+      tags.set(String(item.appid), ordered);
+    }
+  }
+
+  return tags;
+}
+
+/** Id e nome di tutti i tag dello store, in inglese: una richiesta anonima. */
+export async function fetchSteamTagNames(): Promise<Map<number, string>> {
+  const url = new URL(
+    'https://api.steampowered.com/IStoreService/GetTagList/v1/',
+  );
+  url.searchParams.set('language', 'english');
+  const response = await steamFetch(url);
+  if (!response.ok) throw new Error(`Steam GetTagList: ${response.status}`);
+  const body = (await response.json()) as {
+    response?: { tags?: { tagid: number; name: string }[] };
+  };
+  return new Map((body.response?.tags ?? []).map((t) => [t.tagid, t.name]));
+}
+
 /** Dove lo store tiene le immagini col codice nel percorso. Misurato il 15/10/2026. */
 const STORE_ASSETS_URL =
   'https://shared.akamai.steamstatic.com/store_item_assets/';

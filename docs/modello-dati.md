@@ -286,6 +286,12 @@ la spazzata ci riprova per sempre.
 
 - **generi e temi IGDB**: attributi del gioco, stanno su `games`, alimentano filtri
   ed embedding.
+  - Accanto, sempre del gioco, le **etichette di genere** (`games.genre_labels`,
+    dal 21/12/2026): un elenco chiuso nostro (metroidvania, soulslike, FPS…),
+    perché i generi IGDB sono larghi e quei nomi non li hanno. Dai tag di Steam
+    se ne accendono, altrimenti da keyword, generi e temi IGDB; regole e misure
+    in [plans/generi-di-riferimento.md](../plans/generi-di-riferimento.md).
+    Sono derivate, non una terza tassonomia: le scrive l'enrichment IGDB.
 - **tag e categorie personali dell'utente** ("da rigiocare", "quando sono
   stanco"): scoped per utente, stanno lato `backlog`. Arrivati allo **step 5**,
   in `user_tags` (una tabella sola, distinta da `kind: tag | category`) più il

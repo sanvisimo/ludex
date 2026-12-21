@@ -14,6 +14,7 @@ import {
   reopenSourcesForNewExternalIds,
   type EnrichmentSource,
 } from './enrichment';
+import { genreSourcesFromMetadata, saveGenreLabels } from './genre-labels';
 import { saveScores } from './scores';
 
 /**
@@ -135,6 +136,7 @@ export async function enrichGameFromIgdb(
     }
 
     const attributes = await saveIgdbMetadata(gameId, metadata);
+    await saveGenreLabels(gameId, genreSourcesFromMetadata(metadata));
 
     // HLTB e Metacritic aspettano questo momento: prima di adesso il gioco non
     // aveva né il titolo canonico né l'anno, e senza quei due il match sbaglia.

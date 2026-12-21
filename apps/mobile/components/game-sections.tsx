@@ -257,13 +257,24 @@ export function CopyCard({
 
 export function Attributes({ game }: { game: GameDetail }) {
   const t = useTranslations('game');
-  const attributes = game.attributes.filter(
-    (attribute) => attribute.kind === 'genre' || attribute.kind === 'theme',
+  const tGenre = useTranslations('genreLabel');
+  // Un genere o tema IGDB che si chiama come un'etichetta già mostrata
+  // (Puzzle, Open world, Sandbox) sarebbe un doppione.
+  const shownLabels = new Set(
+    game.genreLabels.map((label) => tGenre(label).toLowerCase()),
   );
-  if (attributes.length === 0) return null;
+  const attributes = game.attributes.filter(
+    (attribute) =>
+      (attribute.kind === 'genre' || attribute.kind === 'theme') &&
+      !shownLabels.has(attribute.name.toLowerCase()),
+  );
+  if (attributes.length === 0 && game.genreLabels.length === 0) return null;
   return (
     <Panel title={t('genresAndThemes')}>
       <XStack flexWrap="wrap" gap={8}>
+        {game.genreLabels.map((label) => (
+          <Badge key={label}>{tGenre(label)}</Badge>
+        ))}
         {attributes.map((attribute) => (
           <Badge key={attribute.id} variant="secondary">
             {attribute.name}

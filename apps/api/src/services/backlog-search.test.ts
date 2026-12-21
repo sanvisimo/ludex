@@ -1272,3 +1272,45 @@ describe('tipo della scheda', () => {
     expect(gameTypes).toEqual(['main_game', 'dlc', 'port']);
   });
 });
+
+describe('etichette di genere', () => {
+  let userId: string;
+
+  beforeEach(async () => {
+    userId = await createUser();
+  });
+
+  it('vuole tutte le etichette spuntate, e un gioco non calcolato non risponde', async () => {
+    await aggiungi(userId, {
+      name: 'Blasphemous',
+      genreLabels: ['metroidvania', 'soulslike'],
+    });
+    await aggiungi(userId, {
+      name: 'Hollow Knight',
+      genreLabels: ['metroidvania', 'platformer'],
+    });
+    await aggiungi(userId, { name: 'Non calcolato' });
+
+    expect((await nomi(userId, { genres: ['metroidvania'] })).sort()).toEqual([
+      'Blasphemous',
+      'Hollow Knight',
+    ]);
+    expect(
+      await nomi(userId, { genres: ['metroidvania', 'soulslike'] }),
+    ).toEqual(['Blasphemous']);
+  });
+
+  it('il pannello propone le etichette del backlog visibile, nell ordine dell elenco', async () => {
+    await aggiungi(userId, { name: 'A', genreLabels: ['platformer', 'rpg'] });
+    await aggiungi(userId, { name: 'B', genreLabels: ['metroidvania', 'rpg'] });
+    await aggiungi(userId, { name: 'Vuoto', genreLabels: [] });
+    const nascosto = await aggiungi(userId, {
+      name: 'Nascosto',
+      genreLabels: ['moba'],
+    });
+    await setBacklogHidden(userId, nascosto, true);
+
+    const { genreLabels } = await listBacklogFilterOptions(userId);
+    expect(genreLabels).toEqual(['metroidvania', 'rpg', 'platformer']);
+  });
+});

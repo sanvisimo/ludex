@@ -10,6 +10,7 @@ import {
   linkableStoreValues,
   gameTypeValues,
   gameWebsiteTypeValues,
+  genreLabelValues,
   hiddenKindValues,
   manualSourceValues,
   mediumValues,
@@ -47,6 +48,7 @@ export const PlayedMinMinutesSchema = z
   .max(PLAYED_MAX_MIN_MINUTES);
 export const HiddenKindSchema = z.enum(hiddenKindValues);
 export const GameTypeSchema = z.enum(gameTypeValues);
+export const GenreLabelSchema = z.enum(genreLabelValues);
 export const ScoreSourceSchema = z.enum(scoreSourceValues);
 export const DurationBasisSchema = z.enum(durationBasisValues);
 export const UserTagKindSchema = z.enum(userTagKindValues);
@@ -248,6 +250,7 @@ export const GameDetailSchema = GameSchema.extend({
   // `GameSchema` (`criticScore`).
   scores: z.array(GameScoreSchema),
   attributes: z.array(GameAttributeSchema),
+  genreLabels: z.array(GenreLabelSchema),
   ...HltbTimesSchema.shape,
   // Quando ciascuna fonte è stata sincronizzata con successo. Nullo = mai, e la
   // scheda può dirlo invece di mostrare campi vuoti senza spiegazione. Sono due
@@ -720,6 +723,9 @@ export const BacklogFilterSchema = z.object({
   // che `game_attributes` referenzia davvero, e il client li riceve da
   // `backlog.filterOptions` senza doverli comporre.
   attributes: z.array(z.number().int().positive()).max(20).optional(),
+  // Le etichette di genere (`games.genre_labels`), tutte presenti come gli
+  // attributi: «metroidvania e soulslike» vuole tutte e due.
+  genres: z.array(GenreLabelSchema).max(10).optional(),
   // Che cos'è la scheda: gioco, DLC, bundle… **In OR fra loro**, come lo
   // stato: una riga ha esattamente un tipo, quindi
   // l'AND darebbe sempre zero risultati. Un gioco senza tipo — non ancora
@@ -1038,6 +1044,7 @@ export const BacklogFilterOptionsSchema = z.object({
   media: z.array(MediumSchema),
   gameTypes: z.array(GameTypeSchema),
   attributes: z.array(FilterAttributeSchema),
+  genreLabels: z.array(GenreLabelSchema),
   // Se OpenCritic si offre fra le fonti del voto critica (`SHOW_OPENCRITIC`).
   showOpenCritic: z.boolean(),
 });

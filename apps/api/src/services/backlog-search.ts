@@ -2,6 +2,7 @@ import type { BacklogFilter, BacklogQuery } from '@repo/contracts';
 import type {
   DurationBasis,
   GameType,
+  GenreLabel,
   Medium,
   Store,
   Subscription,
@@ -226,6 +227,15 @@ export function buildConditions(userId: string, input: BacklogFilter): SQL[] {
             ),
         ),
       ),
+    );
+  }
+
+  if (input.genres?.length) {
+    conditions.push(
+      sql`${schema.games.genreLabels} @> array[${sql.join(
+        input.genres.map((label) => sql`${label}`),
+        sql`, `,
+      )}]::genre_label[]`,
     );
   }
 
@@ -544,6 +554,17 @@ export async function listBacklogFilterOptions(userId: string) {
     .where(visibleOf(userId))
     .orderBy(schema.igdbAttributes.kind, schema.igdbAttributes.name);
 
+  // Le etichette presenti nel backlog visibile, nell'ordine dell'elenco: è
+  // l'ordine dell'enum, e Postgres ordina un enum come è stato dichiarato.
+  const genreRows = await db
+    .selectDistinct({
+      label: sql<GenreLabel>`unnest(${schema.games.genreLabels})`.as('label'),
+    })
+    .from(schema.backlog)
+    .innerJoin(schema.games, eq(schema.games.id, schema.backlog.gameId))
+    .where(visibleOf(userId))
+    .orderBy(sql`label`);
+
   return {
     platforms,
     stores: storeRows
@@ -561,6 +582,7 @@ export async function listBacklogFilterOptions(userId: string) {
       .map((row) => row.gameType)
       .filter((type): type is GameType => type !== null),
     attributes,
+    genreLabels: genreRows.map((row) => row.label),
     showOpenCritic: openCriticVisible(),
   };
 }

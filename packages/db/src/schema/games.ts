@@ -1,6 +1,7 @@
 import {
   type GameWebsiteType,
   gameTypeValues,
+  genreLabelValues,
   mediumValues,
   storeValues,
   subscriptionValues,
@@ -44,6 +45,8 @@ export const medium = pgEnum('medium', mediumValues);
 // Che cos'è la scheda: un gioco, un DLC, un bundle… Lo dice IGDB, i valori
 // stanno in @repo/contracts come gli altri enum.
 export const gameType = pgEnum('game_type', gameTypeValues);
+
+export const genreLabel = pgEnum('genre_label', genreLabelValues);
 
 // Condivisa fra tutti gli utenti: se l'utente 2 importa un gioco già presente
 // riusa questa riga e l'enrichment si paga una volta sola. Per questo qui NON
@@ -191,10 +194,21 @@ export const games = pgTable(
     hltbHasCoop: boolean('hltb_has_coop'),
     hltbHasVersus: boolean('hltb_has_versus'),
 
+    // Le etichette di genere, dal nostro elenco chiuso: dai tag di Steam se ne
+    // accendono, altrimenti da keyword, generi e temi IGDB
+    // (`services/genre-labels.ts`). Null vuol dire «non ancora calcolate», la
+    // lista vuota «nessuna fonte ne accende»: su questi due stati lavora
+    // l'arnese `igdb:genres`.
+    genreLabels: genreLabel('genre_labels').array(),
+
     ...timestamps,
   },
-  // Ordinamento del catalogo pubblico: ultimi giochi conosciuti da Ludex.
-  (table) => [index('games_created_at_idx').on(table.createdAt)],
+  (table) => [
+    // Ordinamento del catalogo pubblico: ultimi giochi conosciuti da Ludex.
+    index('games_created_at_idx').on(table.createdAt),
+    // Il filtro «tutte queste etichette» è un `@>` sull'array.
+    index('games_genre_labels_idx').using('gin', table.genreLabels),
+  ],
 );
 
 // Mappa Steam appid, GOG, PSN, Xbox… tutti sulla stessa riga `games`. Ogni nuova

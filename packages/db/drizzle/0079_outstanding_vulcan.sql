@@ -1,0 +1,3 @@
+CREATE TYPE "public"."genre_label" AS ENUM('metroidvania', 'soulslike', 'roguelike', 'deckbuilder', 'survival_horror', 'horror', 'survival', 'sandbox', 'life_sim', 'immersive_sim', 'stealth', 'open_world', 'jrpg', 'action_rpg', 'dungeon_crawler', 'rpg', 'fps', 'tps', 'top_down_shooter', 'shmup', 'action_adventure', 'platformer', 'hack_and_slash', 'fighting', 'puzzle', 'narrative_adventure', 'visual_novel', 'turn_based_strategy', 'real_time_strategy', 'tactics', 'management', 'simulation', 'racing', 'sports', 'rhythm', 'card_board', 'party', 'mmo', 'battle_royale', 'moba');--> statement-breakpoint
+ALTER TABLE "games" ADD COLUMN "genre_labels" "genre_label"[];--> statement-breakpoint
+CREATE INDEX "games_genre_labels_idx" ON "games" USING gin ("genre_labels");

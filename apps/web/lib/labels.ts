@@ -1,6 +1,7 @@
 import type {
   BacklogStatus,
   GameType,
+  GenreLabel,
   Medium,
   Store,
   Subscription,
@@ -8,6 +9,7 @@ import type {
 import {
   backlogStatusValues,
   gameTypeValues,
+  genreLabelValues,
   mediumValues,
   storeValues,
   subscriptionValues,
@@ -41,6 +43,17 @@ export function useGameTypeLabels(): Record<GameType, string> {
       Object.fromEntries(
         gameTypeValues.map((value) => [value, t(value)]),
       ) as Record<GameType, string>,
+    [t],
+  );
+}
+
+export function useGenreLabels(): Record<GenreLabel, string> {
+  const t = useTranslations('genreLabel');
+  return useMemo(
+    () =>
+      Object.fromEntries(
+        genreLabelValues.map((value) => [value, t(value)]),
+      ) as Record<GenreLabel, string>,
     [t],
   );
 }
