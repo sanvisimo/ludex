@@ -156,6 +156,7 @@ export function FilterSheet({
   const tSubscription = useTranslations('subscription');
   const tMedium = useTranslations('medium');
   const tGameType = useTranslations('gameType');
+  const tGenre = useTranslations('genreLabel');
   const tAttributeKind = useTranslations('attributeKind');
   const tHltb = useTranslations('hltb');
   const tCritic = useTranslations('critic');
@@ -328,6 +329,23 @@ export function FilterSheet({
                     selected={filter.gameTypes.includes(gameType)}
                     onPress={() =>
                       set({ gameTypes: toggle(filter.gameTypes, gameType) })
+                    }
+                  />
+                ))}
+              </Chips>
+            </Section>
+          ) : null}
+
+          {options && options.genreLabels.length > 0 ? (
+            <Section title={t('genres')}>
+              <Chips>
+                {options.genreLabels.map((label) => (
+                  <Chip
+                    key={label}
+                    label={tGenre(label)}
+                    selected={filter.genres.includes(label)}
+                    onPress={() =>
+                      set({ genres: toggle(filter.genres, label) })
                     }
                   />
                 ))}

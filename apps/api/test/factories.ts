@@ -8,6 +8,7 @@ import type { SteamLibraryEntry } from '../src/external/steam';
 import type {
   EnrichmentSource,
   GameType,
+  GenreLabel,
   ScoreSource,
   SourceReason,
 } from '@repo/contracts/vocabulary';
@@ -88,6 +89,7 @@ export async function createGame(
     // Che cos'è la scheda secondo IGDB. Nullo di default come gli altri campi
     // dell'enrichment: è il caso che il filtro deve trattare bene.
     gameType?: GameType | null;
+    genreLabels?: GenreLabel[] | null;
   } = {},
 ) {
   const n = unique();
@@ -112,6 +114,7 @@ export async function createGame(
       criticScore: values.criticScore ?? null,
       criticScoreSource: values.criticScoreSource ?? null,
       gameType: values.gameType ?? null,
+      genreLabels: values.genreLabels ?? null,
     })
     .returning({
       id: schema.games.id,

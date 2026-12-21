@@ -2,6 +2,7 @@ import type {
   BacklogStatus,
   DurationBasis,
   GameType,
+  GenreLabel,
   Medium,
   PlaylistQuery,
   ScoreSource,
@@ -53,6 +54,7 @@ import {
 } from '@/lib/backlog-filter';
 import {
   useGameTypeLabels,
+  useGenreLabels,
   useMediumLabels,
   useStatusLabels,
   useStoreLabels,
@@ -277,6 +279,7 @@ function useFilterChips(filter: BacklogFilterState): Chip[] {
   const subscriptionLabels = useSubscriptionLabels();
   const mediumLabels = useMediumLabels();
   const gameTypeLabels = useGameTypeLabels();
+  const genreLabels = useGenreLabels();
   const range = useRangeText();
   const { options, tags } = useFilterOptions();
 
@@ -323,6 +326,11 @@ function useFilterChips(filter: BacklogFilterState): Chip[] {
       key: `type-${type}`,
       label: gameTypeLabels[type],
       clear: { gameTypes: toggle(filter.gameTypes, type) },
+    })),
+    ...filter.genres.map((label) => ({
+      key: `genre-${label}`,
+      label: genreLabels[label],
+      clear: { genres: toggle(filter.genres, label) },
     })),
     ...filter.attributes.map((id) => ({
       key: `attribute-${id}`,
@@ -482,6 +490,7 @@ export function FilterPanel({
   const subscriptionLabels = useSubscriptionLabels();
   const mediumLabels = useMediumLabels();
   const gameTypeLabels = useGameTypeLabels();
+  const genreLabels = useGenreLabels();
   const attributeKindLabels = useTranslations('attributeKind');
   const range = useRangeText();
   const { filter, setFilter, reset, activeCount } = useBacklogFilter();
@@ -695,6 +704,34 @@ export function FilterPanel({
         />
       ),
     },
+    ...((options?.genreLabels.length ?? 0) > 0
+      ? [
+          {
+            value: 'genres',
+            label: t('genresLabel'),
+            active: filter.genres.length,
+            body: (
+              <CheckList
+                prefix={`${prefix}-genres`}
+                hint={t('allOfThem')}
+                items={(options?.genreLabels ?? []).map((label) => ({
+                  value: label,
+                  label: genreLabels[label],
+                }))}
+                selected={filter.genres}
+                onToggle={(value) =>
+                  setFilter({
+                    genres: toggle<GenreLabel>(
+                      filter.genres,
+                      value as GenreLabel,
+                    ),
+                  })
+                }
+              />
+            ),
+          },
+        ]
+      : []),
     ...attributeKindValues.flatMap((kind) => {
       const voci = attributi.filter((row) => row.kind === kind);
       if (voci.length === 0) return [];

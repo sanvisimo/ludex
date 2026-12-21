@@ -1,4 +1,5 @@
 # apps/web
+
 > **Modifica questo `AGENTS.md`, non il `CLAUDE.md`.** Il `CLAUDE.md` contiene solo `@AGENTS.md` e serve a Claude Code, che con il puntatore importa questo file.
 
 Le regole dei componenti stanno in [packages/ui/AGENTS.md](../../packages/ui/AGENTS.md).
@@ -170,8 +171,8 @@ si indovinano:
 solo sotto `sm`, la stessa ricerca della barra, che lì il drawer copre; poi
 l'ordinamento, solo sotto `md` perché sul desktop è nella toolbar, poi
 «Mai giocato» come spunta semplice fuori dalle sezioni, poi una
-sezione per criterio: stato, piattaforme, store, abbonamenti, tipo, attributi,
-tag, durata, il mio voto, **voto critica**, uscita. Lo stato ha le stesse sei
+sezione per criterio: stato, piattaforme, store, abbonamenti, tipo, genere
+(le etichette di `games.genre_labels`), attributi, tag, durata, il mio voto, **voto critica**, uscita. Lo stato ha le stesse sei
 spunte dei bottoni in barra, sulla stessa selezione. In fondo «Mostra N giochi»
 chiude il drawer; durante la richiesta è disabilitato e dice che sta aggiornando.
 La ricerca e i filtri si applicano subito: questo bottone chiude, non applica.
@@ -423,7 +424,8 @@ per le copertine da 104 px. Si aprono con la
 regola della ricerca: in catalogo sono un link, fuori
 catalogo da loggati un bottone che li crea (`useOpenIgdbHit`), da ospiti
 niente; attenuati se non sono tuoi. **I badge** — generi e temi, il tipo, le
-tue categorie e i tuoi tag — portano a `/backlog` con quel criterio acceso
+tue categorie e i tuoi tag, e le etichette di genere, prima di tutti e senza i generi IGDB con
+lo stesso nome — portano a `/backlog` con quel criterio acceso
 (`BadgeLink`, `useBacklogHref`): da loggati, e generi, temi e tipo solo se sono
 fra le voci del pannello dei filtri, o il link aprirebbe una lista vuota.
 Nelle card di `/backlog` restano semplici, perché stanno dentro il link della

@@ -5,6 +5,7 @@ import type {
   BacklogStatus,
   DurationBasis,
   GameType,
+  GenreLabel,
   Medium,
   ScoreSource,
   SortDirection,
@@ -38,6 +39,7 @@ export type MobileFilter = {
   subscriptions: Subscription[];
   excludeSubscriptions: Subscription[];
   gameTypes: GameType[];
+  genres: GenreLabel[];
   attributes: number[];
   tags: string[];
   durationHours: [number, number];
@@ -58,6 +60,7 @@ export const emptyFilter: MobileFilter = {
   subscriptions: [],
   excludeSubscriptions: [],
   gameTypes: [],
+  genres: [],
   attributes: [],
   tags: [],
   durationHours: [0, DURATION_MAX_HOURS],
@@ -102,6 +105,7 @@ export function activeCount(f: MobileFilter) {
     f.subscriptions.length > 0,
     f.excludeSubscriptions.length > 0,
     f.gameTypes.length > 0,
+    f.genres.length > 0,
     f.attributes.length > 0,
     f.tags.length > 0,
     durationOn(f) || f.noDuration,
@@ -130,6 +134,7 @@ export function toQuery(
     subscriptions: list(f.subscriptions),
     excludeSubscriptions: list(f.excludeSubscriptions),
     gameTypes: list(f.gameTypes),
+    genres: list(f.genres),
     attributes: list(f.attributes),
     tags: list(f.tags),
     durationMin: durationMin > 0 ? durationMin * 60 : undefined,
@@ -169,6 +174,7 @@ export function fromQuery(query: PlaylistQuery): {
       subscriptions: query.subscriptions ?? [],
       excludeSubscriptions: query.excludeSubscriptions ?? [],
       gameTypes: query.gameTypes ?? [],
+      genres: query.genres ?? [],
       attributes: query.attributes ?? [],
       tags: query.tags ?? [],
       durationHours: [

@@ -72,7 +72,7 @@ import { platformIcon, type PlatformIcon } from '@/lib/platform-family';
 import { igdbImageUrl } from '@/lib/igdb-image';
 import { discountPercent } from '@/lib/card-price';
 import { STORE_BRAND } from '@/lib/store-brand';
-import { useStatusLabels, useStoreLabels } from '@/lib/labels';
+import { useGenreLabels, useStatusLabels, useStoreLabels } from '@/lib/labels';
 import { api } from '@/lib/orpc';
 import { useSession } from '@/src/use-session';
 
@@ -92,6 +92,16 @@ export function GameHero({ game }: { game: GameDetail }) {
     enabled: !!session,
   });
   const attributeIds = new Set(options?.attributes.map((row) => row.id));
+  const genreLabels = useGenreLabels();
+  const genreOptions = new Set(options?.genreLabels);
+  // Un genere o tema IGDB che si chiama come un'etichetta già mostrata
+  // (Puzzle, Open world, Sandbox) sarebbe un doppione.
+  const shownLabels = new Set(
+    game.genreLabels.map((label) => genreLabels[label].toLowerCase()),
+  );
+  const attributes = game.attributes.filter(
+    (attribute) => !shownLabels.has(attribute.name.toLowerCase()),
+  );
   const typeHref =
     game.gameType && options?.gameTypes.includes(game.gameType)
       ? backlogHref({ gameTypes: [game.gameType] })
@@ -191,9 +201,25 @@ export function GameHero({ game }: { game: GameDetail }) {
               )}
             </XStack>
             {meta.length > 0 && <Muted>{meta.join(' · ')}</Muted>}
-            {game.attributes.length > 0 && (
+            {game.genreLabels.length > 0 && (
               <XStack flexWrap="wrap" gap={6}>
-                {game.attributes.map((attribute) =>
+                {game.genreLabels.map((label) =>
+                  genreOptions.has(label) ? (
+                    <BadgeLink
+                      key={label}
+                      href={backlogHref({ genres: [label] })}
+                    >
+                      {genreLabels[label]}
+                    </BadgeLink>
+                  ) : (
+                    <Badge key={label}>{genreLabels[label]}</Badge>
+                  ),
+                )}
+              </XStack>
+            )}
+            {attributes.length > 0 && (
+              <XStack flexWrap="wrap" gap={6}>
+                {attributes.map((attribute) =>
                   attributeIds.has(attribute.id) ? (
                     <BadgeLink
                       key={attribute.id}

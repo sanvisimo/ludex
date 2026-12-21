@@ -104,6 +104,7 @@ export async function findGameDetailById(
       publishers: true,
       websites: true,
       platformIgdbIds: true,
+      genreLabels: true,
       hltbMainMinutes: true,
       hltbPlusMinutes: true,
       hltbCompletionistMinutes: true,
@@ -142,6 +143,7 @@ export async function findGameDetailById(
     igdbSlug,
     websites,
     platformIgdbIds,
+    genreLabels,
     ...rest
   } = game;
   const externalId = (source: string) =>
@@ -158,6 +160,7 @@ export async function findGameDetailById(
       : scores.filter((row) => row.source !== 'opencritic'),
     showOpenCritic,
     attributes: attributes.map((row) => row.attribute),
+    genreLabels: genreLabels ?? [],
     igdbSyncedAt:
       sources.find((row) => row.source === 'igdb')?.syncedAt ?? null,
     hltbSyncedAt:

@@ -152,26 +152,24 @@ che ci sia qualcosa.
 [quanti]`, come `igdb:types`: IGDB 500 id per richiesta, Steam 100 appid,
    solo la colonna. Lanciato sul DB di sviluppo il 21/12: 2586 giochi, 2541
    con etichette, 45 con la lista vuota. Il filtro `@>` usa l'indice GIN.
-6. **Contratto e filtro**: `genreLabels` su `GameDetail` e sulle righe del
-   backlog dove servono, il filtro `genres` in
-   [backlog-search.ts](../apps/api/src/services/backlog-search.ts) («tutti
-   presenti», come gli attributi: `genre_labels @> ...`), e fra le opzioni del
-   filtro solo le voci presenti nel backlog di chi guarda.
-7. **Web**: nel pannello dei filtri
-   ([backlog-filters.tsx](../apps/web/components/backlog-filters.tsx)) un
-   gruppo «Genere» prima dei generi IGDB; nella pagina del gioco
-   ([game-page.tsx](../apps/web/components/game-page.tsx)) i badge prima di
-   quelli IGDB, cliccabili verso `/backlog` come gli altri. Le playlist a
-   filtro salvano il criterio nuovo come gli altri.
-8. **Mobile**: lo stesso gruppo nel
-   [filter-sheet.tsx](../apps/mobile/components/filter-sheet.tsx) e i badge in
-   [game-sections.tsx](../apps/mobile/components/game-sections.tsx).
-9. **Docs e roadmap**: la sezione «Due tassonomie» di
-   [modello-dati.md](../docs/modello-dati.md) dice dove stanno le etichette; la
-   seconda parte in [13-ai.md](13-ai.md); in
-   [roadmap.ts](../apps/web/lib/roadmap.ts) una voce `genreLabels` «in corso»
-   quando il lavoro comincia, con i due file dei messaggi. ✅ la voce in
-   roadmap, il 21/12.
+6. ✅ **Contratto e filtro**: `genreLabels` su `GameDetail` e fra le opzioni
+   del filtro (solo le voci del backlog visibile, nell'ordine dell'elenco), il
+   criterio `genres` in
+   [backlog-search.ts](../apps/api/src/services/backlog-search.ts), «tutti
+   presenti» con `genre_labels @> ...`. Playlist a filtro e dado lo prendono
+   da sé, perché passano dallo stesso schema.
+7. ✅ **Web**: il gruppo «Genere» nel pannello dei filtri, dopo il tipo, e il
+   chip; i badge nella hero della pagina del gioco, viola e prima di quelli
+   IGDB, cliccabili verso `/backlog` se la voce è fra le opzioni. Il gruppo dei
+   generi IGDB diventa «Generi IGDB», perché accanto a «Genere» non si
+   distingueva. Un genere o tema IGDB che si chiama come un'etichetta già
+   mostrata non si ripete (Zelda: Puzzle, Open world, Sandbox).
+8. ✅ **Mobile**: lo stesso gruppo nel foglio dei filtri, e i badge in testa
+   alla sezione «Generi e temi» della scheda, senza i doppioni. **Non
+   fotografato**: il 21/12 nessun telefono era collegato.
+9. ✅ **Docs e roadmap**: [modello-dati.md](../docs/modello-dati.md), la
+   seconda parte in [13-ai.md](13-ai.md), `apps/web/AGENTS.md`, la voce
+   `genreLabels` «in corso».
 
 Non è una schermata nuova: un gruppo in un pannello di filtri che c'è e dei
 badge accanto a quelli che ci sono, quindi niente wireframe.
