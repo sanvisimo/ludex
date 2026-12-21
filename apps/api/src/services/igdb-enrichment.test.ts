@@ -12,6 +12,12 @@ import { enrichGameFromIgdb } from './igdb-enrichment';
 // cose che in un test sono solo attesa e stato condiviso fra casi.
 vi.mock('../external/igdb', () => ({ fetchIgdbGameMetadata: vi.fn() }));
 
+// Le etichette di genere chiedono i tag Steam dei giochi con un appid: i casi
+// sono in genre-labels.test.ts, qui Steam non ne ha.
+vi.mock('../external/steam', () => ({
+  fetchSteamAppTags: vi.fn(async () => new Map()),
+}));
+
 // L'enrichment IGDB riuscito accoda HLTB e Metacritic: qui non deve toccare Redis.
 vi.mock('../queue/enrichment', () => ({ enqueueEnrichment: vi.fn() }));
 

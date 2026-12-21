@@ -356,7 +356,7 @@ const DETAIL_FIELDS = [
   // l'Harry Potter del 2001. Un campo su una chiamata che si fa comunque.
   'platforms,',
   'cover.image_id, cover.width, cover.height,',
-  'genres.id, genres.name, themes.id, themes.name,',
+  'genres.id, genres.name, themes.id, themes.name, keywords.slug,',
   'game_modes.id, game_modes.name, player_perspectives.id, player_perspectives.name,',
   // Gli id che il gioco ha sugli altri negozi. Non costano una richiesta in
   // più: sono due campi su una chiamata che si fa comunque.
@@ -401,6 +401,7 @@ type IgdbGameDetail = {
   aggregated_rating_count?: number;
   cover?: { image_id?: string; width?: number; height?: number };
   genres?: IgdbNamed[];
+  keywords?: { slug?: string }[];
   themes?: IgdbNamed[];
   game_modes?: IgdbNamed[];
   player_perspectives?: IgdbNamed[];
@@ -452,6 +453,8 @@ export type IgdbGameMetadata = {
   aggregatedRating: number | null;
   aggregatedRatingCount: number | null;
   attributes: IgdbAttribute[];
+  /** Gli slug delle keyword: servono solo alle etichette di genere. */
+  keywords: string[];
   /**
    * Gli id che questo gioco ha sui negozi che sappiamo tradurre.
    *
@@ -637,6 +640,7 @@ function toMetadata(game: IgdbGameDetail): IgdbGameMetadata {
       ...collect('game_mode', game.game_modes),
       ...collect('player_perspective', game.player_perspectives),
     ],
+    keywords: keywordSlugs(game.keywords),
     artworkImageIds: imageIds(game.artworks),
     screenshotImageIds: imageIds(game.screenshots),
     videos: (game.videos ?? []).flatMap((video) =>
@@ -867,6 +871,61 @@ export async function fetchIgdbGameTypes(
       out.set(row.id, {
         gameType: gameTypeFromIgdb(row.game_type),
         parentIgdbId: row.parent_game ?? null,
+      });
+    }
+  }
+
+  return out;
+}
+
+function keywordSlugs(keywords: { slug?: string }[] | undefined): string[] {
+  return (keywords ?? []).flatMap((k) => (k.slug ? [k.slug] : []));
+}
+
+export type IgdbGenreSources = {
+  keywords: string[];
+  genres: number[];
+  themes: number[];
+  perspectives: number[];
+  modes: number[];
+};
+
+/**
+ * Ciò da cui nascono le etichette di genere, per tanti giochi, 500 per
+ * richiesta: gli slug delle keyword e gli id di generi, temi, prospettive e
+ * modalità. Gemella di `fetchIgdbGameTypes`, per riempire i giochi arricchiti
+ * prima delle etichette senza una richiesta per gioco.
+ */
+export async function fetchIgdbGenreSources(
+  igdbIds: number[],
+): Promise<Map<number, IgdbGenreSources>> {
+  const out = new Map<number, IgdbGenreSources>();
+  if (igdbIds.length === 0) return out;
+
+  for (const page of chunk(igdbIds, EXTERNAL_PAGE)) {
+    const rows = await query<
+      {
+        id: number;
+        keywords?: { slug?: string }[];
+        genres?: number[];
+        themes?: number[];
+        player_perspectives?: number[];
+        game_modes?: number[];
+      }[]
+    >(
+      'games',
+      `fields id, keywords.slug, genres, themes, player_perspectives, game_modes;` +
+        ` where id = (${page.map((id) => Math.trunc(id)).join(',')});` +
+        ` limit ${EXTERNAL_PAGE};`,
+    );
+
+    for (const row of rows) {
+      out.set(row.id, {
+        keywords: keywordSlugs(row.keywords),
+        genres: row.genres ?? [],
+        themes: row.themes ?? [],
+        perspectives: row.player_perspectives ?? [],
+        modes: row.game_modes ?? [],
       });
     }
   }

@@ -179,6 +179,7 @@ export function igdbMetadata(
     aggregatedRating: null,
     aggregatedRatingCount: null,
     attributes: [],
+    keywords: [],
     artworkImageIds: [],
     screenshotImageIds: [],
     videos: [],

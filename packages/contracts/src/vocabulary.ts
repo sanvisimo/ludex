@@ -396,6 +396,53 @@ export const attributeKindValues = [
   'player_perspective',
 ] as const;
 
+// Le etichette di genere: un elenco chiuso nostro, non di IGDB, perché i
+// generi IGDB sono larghi (Platform, Adventure) e metroidvania o soulslike non
+// li hanno. Ogni gioco ne ha quante ne accendono keyword e generi IGDB e tag
+// di Steam: la mappa sta nell'api (`services/genre-labels.ts`).
+export const genreLabelValues = [
+  'metroidvania',
+  'soulslike',
+  'roguelike',
+  'deckbuilder',
+  'survival_horror',
+  'horror',
+  'survival',
+  'sandbox',
+  'life_sim',
+  'immersive_sim',
+  'stealth',
+  'open_world',
+  'jrpg',
+  'action_rpg',
+  'dungeon_crawler',
+  'rpg',
+  'fps',
+  'tps',
+  'top_down_shooter',
+  'shmup',
+  'action_adventure',
+  'platformer',
+  'hack_and_slash',
+  'fighting',
+  'puzzle',
+  'narrative_adventure',
+  'visual_novel',
+  'turn_based_strategy',
+  'real_time_strategy',
+  'tactics',
+  'management',
+  'simulation',
+  'racing',
+  'sports',
+  'rhythm',
+  'card_board',
+  'party',
+  'mmo',
+  'battle_royale',
+  'moba',
+] as const;
+
 // Come un altro gioco è legato a questo, secondo IGDB: il gioco da cui discende
 // (`parent`), i suoi remake, i suoi remaster, le sue edizioni estese, i giochi
 // simili. L'ordine conta, perché la pagina ordina seguendo l'enum: il padre
@@ -516,6 +563,7 @@ export type PlayEntrySource = (typeof playEntrySourceValues)[number];
 export type UserTagKind = (typeof userTagKindValues)[number];
 export type WishlistSort = (typeof wishlistSortValues)[number];
 export type AttributeKind = (typeof attributeKindValues)[number];
+export type GenreLabel = (typeof genreLabelValues)[number];
 export type RelatedKind = (typeof relatedKindValues)[number];
 export type Store = (typeof storeValues)[number];
 export type WishlistStore = (typeof wishlistStoreValues)[number];

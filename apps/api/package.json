@@ -26,6 +26,7 @@
     "igdb:platforms": "tsx src/scripts/game-platforms.ts",
     "igdb:media": "tsx src/scripts/game-media.ts",
     "igdb:websites": "tsx src/scripts/igdb-websites.ts",
+    "igdb:genres": "tsx src/scripts/genre-labels.ts",
     "metacritic:probe": "tsx src/scripts/metacritic-probe.ts",
     "psn:probe": "tsx src/scripts/psn-probe.ts",
     "ea:probe": "tsx src/scripts/ea-probe.ts",
@@ -42,6 +43,7 @@
     "csv:probe": "tsx src/scripts/csv-probe.ts",
     "itad:probe": "tsx src/scripts/itad-probe.ts",
     "console-prices:probe": "tsx src/scripts/console-prices-probe.ts",
+    "genres:probe": "tsx src/scripts/genres-probe.ts",
     "queues": "tsx src/queues-dashboard.ts"
   },
   "dependencies": {

@@ -1647,6 +1647,10 @@
         "p2": "Basta incollare una volta il link «Condividi» della wishlist, dal cuore della scheda Xbox.",
         "p3": "Poi la lista può tornare privata: PileCue la legge col tuo account collegato e la aggiorna da sola."
       },
+      "genreLabels": {
+        "title": "I generi che si riconoscono",
+        "text": "Metroidvania, soulslike, roguelike, FPS: ogni gioco con le etichette con cui lo si chiama davvero, prese dai tag di Steam e da IGDB. Si vedono sulla pagina del gioco e si filtrano nel backlog."
+      },
       "mobile": {
         "title": "L'app per il telefono",
         "text": "Il backlog sempre in tasca, con la stessa libreria e le stesse playlist del web."
