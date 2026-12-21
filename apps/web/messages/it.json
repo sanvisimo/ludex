@@ -1692,7 +1692,9 @@
       },
       "genreLabels": {
         "title": "I generi che si riconoscono",
-        "text": "Metroidvania, soulslike, roguelike, FPS: ogni gioco con le etichette con cui lo si chiama davvero, prese dai tag di Steam e da IGDB. Si vedono sulla pagina del gioco e si filtrano nel backlog."
+        "p1": "Ogni gioco ha le etichette con cui lo si chiama davvero: Hollow Knight è un metroidvania e un soulslike, Doom un FPS, Mass Effect un GDR. Sono quaranta generi, da metroidvania a strategia a turni.",
+        "p2": "Vengono dai tag più votati di Steam e, per i giochi che su Steam non ci sono, da IGDB.",
+        "p3": "Si vedono sulla pagina del gioco e portano al backlog filtrato; nei filtri c'è il gruppo «Genere», anche sull'app."
       },
       "mobile": {
         "title": "L'app per il telefono",
