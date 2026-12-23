@@ -6,6 +6,7 @@ import { RPCHandler } from '@orpc/server/fetch';
 import { auth, CURRENT_PASSWORD_HEADER } from '@repo/auth';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { secureHeaders } from 'hono/secure-headers';
 
 import { startEventRelay } from './lib/events';
 import { router } from './rpc/router';
@@ -14,6 +15,20 @@ const webUrl = process.env.WEB_URL ?? 'http://localhost:8085';
 const port = Number(process.env.API_PORT ?? 3005);
 
 const app = new Hono();
+
+// L'API risponde JSON e reindirizzamenti, mai pagine: la CSP non lascia
+// caricare niente. HSTS lo mette Cloudflare, e `crossOriginResourcePolicy`
+// resta spento perché in sviluppo il web sta su un'altra origine.
+app.use(
+  secureHeaders({
+    contentSecurityPolicy: {
+      defaultSrc: ["'none'"],
+      frameAncestors: ["'none'"],
+    },
+    crossOriginResourcePolicy: false,
+    strictTransportSecurity: false,
+  }),
+);
 
 const rpc = new RPCHandler(router, {
   interceptors: [onError((error) => console.error(error))],

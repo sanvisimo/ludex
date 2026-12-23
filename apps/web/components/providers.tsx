@@ -4,6 +4,7 @@ import {
   QueryClient,
   QueryClientProvider,
 } from '@tanstack/react-query';
+import { useRouter } from '@tanstack/react-router';
 import { ThemeProvider, useTheme } from 'next-themes';
 import { useState } from 'react';
 
@@ -14,6 +15,7 @@ import { api } from '@/lib/orpc';
  * radice delle rotte.
  */
 export function Providers({ children }: { children: React.ReactNode }) {
+  const nonce = useRouter().options.ssr?.nonce;
   // Creato dentro lo stato e non a livello di modulo: a livello di modulo un
   // solo QueryClient verrebbe condiviso fra le richieste sul server.
   const [queryClient] = useState(() => {
@@ -66,6 +68,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       defaultTheme="system"
       enableSystem
       disableTransitionOnChange
+      nonce={nonce}
     >
       <DesignSystem>
         <QueryClientProvider client={queryClient}>
