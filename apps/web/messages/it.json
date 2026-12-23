@@ -766,7 +766,10 @@
     "failed": "Accesso fallito",
     "noAccount": "Non hai un account? <link>Registrati</link>",
     "forgot": "Password dimenticata?",
-    "passwordReset": "La password è stata aggiornata. Accedi con la nuova password."
+    "passwordReset": "La password è stata aggiornata. Accedi con la nuova password.",
+    "or": "oppure",
+    "passkey": "Accedi con una passkey",
+    "passkeyFailed": "Accesso con la passkey non riuscito. Riprova, oppure usa email e password."
   },
   "register": {
     "title": "Registrati",
@@ -854,7 +857,9 @@
     "TOKEN_EXPIRED": "Il link è scaduto o è già stato utilizzato.",
     "MISSING_RESPONSE": "Completa il controllo anti-bot prima di continuare.",
     "VERIFICATION_FAILED": "Il controllo anti-bot non è riuscito. Riprova.",
-    "TOO_MANY_REQUESTS": "Troppi tentativi ravvicinati. Attendi qualche secondo e riprova."
+    "TOO_MANY_REQUESTS": "Troppi tentativi ravvicinati. Attendi qualche secondo e riprova.",
+    "PASSKEY_NOT_FOUND": "Questa passkey non è più collegata a un account. Accedi con email e password.",
+    "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED": "Questo dispositivo o gestore ha già una passkey per il tuo account."
   },
   "account": {
     "review": {
@@ -909,7 +914,6 @@
     },
     "password": {
       "title": "Password",
-      "description": "Per cambiarla serve quella attuale.",
       "change": "Cambia password",
       "dialogTitle": "Cambia password",
       "dialogDescription": "Scrivi la password di adesso e quella nuova.",
@@ -924,9 +928,32 @@
       "changed": "Password cambiata",
       "failed": "Non sono riuscito a cambiare la password"
     },
+    "passkeys": {
+      "title": "Passkey",
+      "description": "Impronta, volto o PIN al posto della password.",
+      "add": "Aggiungi",
+      "unnamed": "Passkey",
+      "remove": "Rimuovi",
+      "removed": "Passkey rimossa",
+      "removeFailed": "Non sono riuscito a rimuovere la passkey",
+      "loadFailed": "Non sono riuscito a leggere le passkey",
+      "dialogTitle": "Aggiungi una passkey",
+      "dialogDescription": "Conferma la password, poi segui le istruzioni del browser.",
+      "password": "Password attuale",
+      "cancel": "Annulla",
+      "submit": "Continua",
+      "added": "Passkey aggiunta",
+      "addFailed": "La passkey non è stata aggiunta. Riprova.",
+      "menu": "Azioni per {name}",
+      "rename": "Rinomina",
+      "renameTitle": "Rinomina la passkey",
+      "renameDescription": "Il nome cambia solo su PileCue, non nel gestore di password.",
+      "name": "Nome",
+      "save": "Salva",
+      "renameFailed": "Non sono riuscito a rinominare la passkey"
+    },
     "sessions": {
       "title": "Sessioni attive",
-      "description": "I dispositivi su cui sei collegato.",
       "thisDevice": "questo dispositivo",
       "unknownDevice": "Dispositivo sconosciuto",
       "signedIn": "accesso {when}",
@@ -1478,6 +1505,11 @@
       "button": "Apri una issue"
     },
     "items": {
+      "passkeys": {
+        "title": "Accesso con passkey",
+        "p1": "Accedi con l'impronta, il volto o il PIN, senza scrivere la password.",
+        "p2": "Nel profilo aggiungi, rinomini e rimuovi le tue passkey, e la pagina separa la sicurezza dalle sessioni attive."
+      },
       "igdbCredits": {
         "title": "I dati dei giochi firmati IGDB",
         "p1": "In fondo a ogni pagina, sul web e sul telefono, «Powered by IGDB» con il link alla fonte dei dati dei giochi."

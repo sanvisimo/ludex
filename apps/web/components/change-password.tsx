@@ -1,7 +1,6 @@
 import { authClient } from '@repo/auth/client';
 import {
   Button,
-  Card,
   Checkbox,
   Dialog,
   DialogContent,
@@ -16,26 +15,28 @@ import {
   YStack,
   toast,
 } from '@repo/ui';
+import { Lock } from '@repo/ui/icons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { useTranslations } from 'use-intl';
 
-import { CardHeaderRow } from '@/components/card-header-row';
+import { AccountRow } from '@/components/account-row';
 import { useAuthErrorMessage } from '@/lib/auth-error';
 
 // Il minimo di Better Auth, che registrazione e server già applicano: qui serve
 // solo a non mandare una richiesta che il server rifiuterebbe.
 const MIN_LENGTH = 8;
 
-export function ChangePassword({ embedded = false }: { embedded?: boolean }) {
+export function ChangePassword() {
   const t = useTranslations('account.password');
   const [open, setOpen] = useState(false);
 
   return (
-    <Card borderWidth={embedded ? 0 : 1} rounded={embedded ? 0 : 12}>
-      <CardHeaderRow
+    <>
+      <AccountRow
+        first
+        icon={<Lock size={18} />}
         title={t('title')}
-        description={t('description')}
         action={
           <Button variant="outline" onClick={() => setOpen(true)}>
             {t('change')}
@@ -43,7 +44,7 @@ export function ChangePassword({ embedded = false }: { embedded?: boolean }) {
         }
       />
       <ChangePasswordDialog open={open} onOpenChange={setOpen} />
-    </Card>
+    </>
   );
 }
 

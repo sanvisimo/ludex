@@ -441,7 +441,7 @@ direzione col CSS. Cose che non si indovinano:
   nascosti — questi ultimi sono **voci d'import più giochi nascosti dal backlog**,
   perché la sezione li mostra insieme. La query dedicata `imports.counts` non
   carica gli elenchi: i doppioni contano per prodotto. Zero non si scrive.
-- **Il profilo** raggruppa dati personali, sicurezza (password e sessioni) e
+- **Il profilo** raggruppa dati personali, sicurezza (password e passkey), sessioni attive e
   gestione dati; l’eliminazione resta separata in fondo. Usa Better Auth dal client (`updateUser`, `changePassword`,
   `listSessions`, `revokeSession`, `revokeOtherSessions`), non oRPC: le chiavi
   di query sono a mano (`['auth', 'sessions']`). L'ora delle sessioni è quella
@@ -450,6 +450,10 @@ direzione col CSS. Cose che non si indovinano:
   (`accountData.export`, senza token), e «Cancella» chiama `authClient.deleteUser`
   **con la password**: il server la pretende, e rifiuta l'ultimo admin
   (`LAST_ADMIN`). Step 16, fatto.
+- **Le passkey** si aggiungono con `addPasskey` di `@repo/auth/client`, non con
+  quella di Better Auth: la password va nella prima chiamata, che il server
+  controlla prima che il gestore salvi qualcosa. Reimpostare la password le
+  toglie tutte. Le ragioni sono in [plans/passkey.md](../../plans/passkey.md).
 - **Le librerie** sono una griglia `repeat(auto-fill, minmax(min(100%, 300px), 1fr))`, una
   scheda per **account** (due account Amazon sono due schede), due colonne
   nel contenuto desktop e una sul telefono. La scheda ha **sei

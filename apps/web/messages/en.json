@@ -767,7 +767,10 @@
     "failed": "Sign in failed",
     "noAccount": "No account yet? <link>Sign up</link>",
     "forgot": "Forgot your password?",
-    "passwordReset": "Your password has been updated. Sign in with the new password."
+    "passwordReset": "Your password has been updated. Sign in with the new password.",
+    "or": "or",
+    "passkey": "Sign in with a passkey",
+    "passkeyFailed": "Passkey sign-in didn't work. Try again, or use your email and password."
   },
   "register": {
     "title": "Sign up",
@@ -855,7 +858,9 @@
     "TOKEN_EXPIRED": "The link has expired or has already been used.",
     "MISSING_RESPONSE": "Complete the bot check before continuing.",
     "VERIFICATION_FAILED": "The bot check didn't pass. Please try again.",
-    "TOO_MANY_REQUESTS": "Too many attempts in a short time. Wait a few seconds and try again."
+    "TOO_MANY_REQUESTS": "Too many attempts in a short time. Wait a few seconds and try again.",
+    "PASSKEY_NOT_FOUND": "This passkey is no longer linked to an account. Sign in with your email and password.",
+    "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED": "This device or manager already has a passkey for your account."
   },
   "account": {
     "review": {
@@ -910,7 +915,6 @@
     },
     "password": {
       "title": "Password",
-      "description": "You need the current one to change it.",
       "change": "Change password",
       "dialogTitle": "Change password",
       "dialogDescription": "Enter your current password and the new one.",
@@ -925,9 +929,32 @@
       "changed": "Password changed",
       "failed": "I couldn't change the password"
     },
+    "passkeys": {
+      "title": "Passkeys",
+      "description": "Fingerprint, face or PIN instead of your password.",
+      "add": "Add",
+      "unnamed": "Passkey",
+      "remove": "Remove",
+      "removed": "Passkey removed",
+      "removeFailed": "I couldn't remove the passkey",
+      "loadFailed": "I couldn't read your passkeys",
+      "dialogTitle": "Add a passkey",
+      "dialogDescription": "Confirm your password, then follow the browser instructions.",
+      "password": "Current password",
+      "cancel": "Cancel",
+      "submit": "Continue",
+      "added": "Passkey added",
+      "addFailed": "The passkey wasn't added. Try again.",
+      "menu": "Actions for {name}",
+      "rename": "Rename",
+      "renameTitle": "Rename the passkey",
+      "renameDescription": "The name only changes on PileCue, not in your password manager.",
+      "name": "Name",
+      "save": "Save",
+      "renameFailed": "I couldn't rename the passkey"
+    },
     "sessions": {
       "title": "Active sessions",
-      "description": "The devices you're signed in on.",
       "thisDevice": "this device",
       "unknownDevice": "Unknown device",
       "signedIn": "signed in {when}",
@@ -1479,6 +1506,11 @@
       "button": "Open an issue"
     },
     "items": {
+      "passkeys": {
+        "title": "Passkey sign-in",
+        "p1": "Sign in with your fingerprint, face or PIN, without typing your password.",
+        "p2": "Add, rename and remove your passkeys from your profile, where security and active sessions are now separate."
+      },
       "igdbCredits": {
         "title": "Game data credited to IGDB",
         "p1": "At the bottom of every page, on the web and on the phone, “Powered by IGDB” links to the source of the game data."

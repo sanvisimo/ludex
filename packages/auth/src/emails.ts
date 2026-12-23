@@ -50,6 +50,7 @@ type Texts = {
   reset: () => Content;
   existing: () => Content;
   madeAdmin: () => Content;
+  passkeyAdded: () => Content;
 };
 
 const texts: Record<Locale, Texts> = {
@@ -132,6 +133,16 @@ const texts: Record<Locale, Texts> = {
         'Se pensi che sia un errore, avvisa chi ti ha nominato: il ruolo si toglie dalla stessa sezione.',
       ],
     }),
+    passkeyAdded: () => ({
+      subject: 'Passkey aggiunta al tuo account',
+      intro: [
+        'una nuova passkey è stata aggiunta al tuo account PileCue: da adesso permette di accedere senza password.',
+      ],
+      button: 'Vai al profilo',
+      outro: [
+        'Se non sei stato tu, reimposta la password da «Password dimenticata?» nella pagina di accesso: toglie tutte le passkey e chiude tutte le sessioni.',
+      ],
+    }),
   },
   en: {
     greeting: (name) => `Dear ${name},`,
@@ -209,6 +220,16 @@ const texts: Record<Locale, Texts> = {
       button: 'Open the admin area',
       outro: [
         'If you think this is a mistake, let whoever made you admin know: the role is removed from the same section.',
+      ],
+    }),
+    passkeyAdded: () => ({
+      subject: 'Passkey added to your account',
+      intro: [
+        'A new passkey was added to your PileCue account: it can now be used to sign in without a password.',
+      ],
+      button: 'Go to your profile',
+      outro: [
+        "If this wasn't you, reset your password from “Forgot your password?” on the sign-in page: it removes every passkey and closes every session.",
       ],
     }),
   },
@@ -382,5 +403,16 @@ export function madeAdmin(user: User, locale: Locale): Mail {
     user.name,
     texts[locale].madeAdmin(),
     `${webUrl}/admin`,
+  );
+}
+
+/** A chi ha appena aggiunto una passkey, o a chi se l'è vista aggiungere. */
+export function passkeyAdded(user: User, locale: Locale): Mail {
+  return compose(
+    user.email,
+    locale,
+    user.name,
+    texts[locale].passkeyAdded(),
+    `${webUrl}/account/profile`,
   );
 }

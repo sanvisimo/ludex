@@ -3,12 +3,16 @@ import {
   parseSearchWith,
   stringifySearchWith,
 } from '@tanstack/react-router';
+import { getGlobalStartContext } from '@tanstack/react-start';
 
 import { routeTree } from './routeTree.gen';
 
 export function getRouter() {
   return createRouter({
     routeTree,
+    // Il nonce della CSP, sugli script che il router scrive nella pagina. Nel
+    // browser non c'è: vale per la sola risposta che lo porta.
+    ssr: { nonce: getGlobalStartContext()?.nonce },
     scrollRestoration: true,
     // Le liste nella query string separate da virgole, come le scriveva nuqs
     // (`?status=backlog,playing`), e non in JSON: i link ai filtri salvati

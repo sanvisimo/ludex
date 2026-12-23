@@ -56,6 +56,9 @@ L'app risponde su `https://pilecue.com`, senza Cloudflare Access. I nomi vecchi
 `api` e `worker` partono solo se `migrate` termina con successo e Redis è
 healthy. Il tunnel `ludex-vps` ha due rotte, nell'ordine:
 `^/(api/auth|rpc)/` → `127.0.0.1:3005`, il resto → `127.0.0.1:8095`.
+HSTS è acceso su Cloudflare (SSL/TLS → Edge Certificates), non nel codice; le
+altre intestazioni di sicurezza sono in
+[plans/intestazioni-sicurezza.md](../plans/intestazioni-sicurezza.md).
 
 Note sull'override (Compose ≥ 2.24):
 

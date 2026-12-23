@@ -26,7 +26,7 @@ const controller = 'Simone Sanvito';
 
 const privacyIt: LegalDoc = {
   title: 'Informativa sulla privacy',
-  updated: 'Ultimo aggiornamento: 11 dicembre 2026',
+  updated: 'Ultimo aggiornamento: 23 dicembre 2026',
   sections: [
     {
       heading: 'Chi siamo',
@@ -39,6 +39,7 @@ const privacyIt: LegalDoc = {
       blocks: [
         [
           "Account: nome, indirizzo email e password. La password non è salvata in chiaro, ma solo come impronta (hash). Se serve, anche il ruolo (amministratore) e l'eventuale sospensione dell'account, con motivo e scadenza.",
+          "Passkey: se ne aggiungi una, la sua chiave pubblica, il nome del gestore che la tiene e la data. L'impronta, il volto e il PIN restano sul tuo dispositivo e non ci arrivano mai.",
           "Sessione: quando accedi registriamo l'indirizzo IP e il browser (user agent) della sessione, finché la sessione dura.",
           'Libreria: i giochi del tuo backlog con stato, voto, note e tag, le copie che possiedi (piattaforma, negozio, supporto), le ore giocate e le tue preferenze.',
           "Account dei negozi: se ne colleghi uno, l'identificativo e il nome dell'account sul negozio e, dove serve, le credenziali (token) per leggere la tua libreria. I token sono conservati cifrati. Su Steam non ne conserviamo: basta il profilo pubblico.",
@@ -53,7 +54,7 @@ const privacyIt: LegalDoc = {
         [
           "Per darti il servizio: l'account, la libreria e l'aggiornamento dai negozi che colleghi. La base è il contratto con te (art. 6.1.b GDPR).",
           "Per la sicurezza: le sessioni e l'indirizzo IP servono a tenere sicuro l'accesso, a limitare i tentativi ripetuti di accesso e registrazione e a verificare che a compilare i moduli sia una persona (CAPTCHA); la sospensione di un account serve a fermare un abuso; la copia notturna del database serve a non perdere i dati per un guasto. La base è il nostro legittimo interesse (art. 6.1.f GDPR).",
-          "Per scriverti: l'indirizzo email serve a confermarlo alla registrazione, a recuperare la password e a confermarne il cambio. Ti scriviamo solo per questo, mai per pubblicità. La base è il contratto con te (art. 6.1.b GDPR).",
+          "Per scriverti: l'indirizzo email serve a confermarlo alla registrazione, a recuperare la password, a confermarne il cambio e ad avvisarti se viene aggiunta una passkey. Ti scriviamo solo per questo, mai per pubblicità. La base è il contratto con te (art. 6.1.b GDPR).",
           'Per il catalogo: la pagina di un gioco dice in quanti backlog sta, e la home mostra i giochi che più persone hanno nel backlog, solo se lo hanno almeno tre persone. Usiamo solo quante persone hanno un gioco, mai chi. La base è il nostro legittimo interesse (art. 6.1.f GDPR).',
         ],
         'Non vendiamo i tuoi dati e non li usiamo per pubblicità.',
@@ -64,6 +65,7 @@ const privacyIt: LegalDoc = {
       blocks: [
         [
           'better-auth.session_token: tiene aperta la tua sessione. Necessario, scade con la sessione.',
+          'better-auth-passkey: serve a completare un accesso o una registrazione con passkey. Necessario, dura cinque minuti.',
           'NEXT_LOCALE: ricorda la lingua scelta. Dura un anno.',
           'theme (archivio locale del browser): ricorda il tema chiaro o scuro.',
         ],
@@ -119,7 +121,7 @@ const privacyIt: LegalDoc = {
 
 const privacyEn: LegalDoc = {
   title: 'Privacy notice',
-  updated: 'Last updated: 11 December 2026',
+  updated: 'Last updated: 23 December 2026',
   sections: [
     {
       heading: 'Who we are',
@@ -132,6 +134,7 @@ const privacyEn: LegalDoc = {
       blocks: [
         [
           'Account: name, email address and password. The password is not stored in clear, only as a hash. Where needed, also the role (administrator) and any suspension of the account, with its reason and expiry.',
+          'Passkeys: if you add one, its public key, the name of the manager that holds it and the date. Your fingerprint, face and PIN stay on your device and never reach us.',
           'Session: when you sign in we record the IP address and the browser (user agent) of the session, for as long as the session lasts.',
           'Library: the games in your backlog with status, rating, notes and tags, the copies you own (platform, store, medium), hours played and your preferences.',
           'Store accounts: if you link one, the identifier and name of your account on that store and, where needed, the credentials (tokens) to read your library. Tokens are stored encrypted. For Steam we store none: a public profile is enough.',
@@ -146,7 +149,7 @@ const privacyEn: LegalDoc = {
         [
           'To provide the service: the account, the library and the updates from the stores you link. The basis is the contract with you (art. 6.1.b GDPR).',
           'For security: sessions and the IP address keep sign-in safe, limit repeated sign-in and sign-up attempts and check that a person is filling in the forms (CAPTCHA); suspending an account stops an abuse; the nightly copy of the database keeps the data from being lost to a failure. The basis is our legitimate interest (art. 6.1.f GDPR).',
-          'To write to you: your email address is used to confirm it when you sign up, to recover your password and to confirm a change of address. We only write for this, never for advertising. The basis is the contract with you (art. 6.1.b GDPR).',
+          'To write to you: your email address is used to confirm it when you sign up, to recover your password, to confirm a change of address and to let you know when a passkey is added. We only write for this, never for advertising. The basis is the contract with you (art. 6.1.b GDPR).',
           "For the catalog: a game's page says how many backlogs it is in, and the home page shows the games that most people have in their backlog, only if at least three people have it. We only use how many people have a game, never who. The basis is our legitimate interest (art. 6.1.f GDPR).",
         ],
         'We do not sell your data and we do not use it for advertising.',
@@ -157,6 +160,7 @@ const privacyEn: LegalDoc = {
       blocks: [
         [
           'better-auth.session_token: keeps your session open. Necessary, expires with the session.',
+          'better-auth-passkey: used to complete a passkey sign-in or registration. Necessary, lasts five minutes.',
           'NEXT_LOCALE: remembers the language you chose. Lasts one year.',
           'theme (browser local storage): remembers the light or dark theme.',
         ],
