@@ -1,19 +1,10 @@
 import { authClient } from '@repo/auth/client';
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  Skeleton,
-  Text,
-  XStack,
-  YStack,
-  toast,
-} from '@repo/ui';
+import { Badge, Button, Card, Skeleton, Text, XStack, toast } from '@repo/ui';
+import { Monitor, Smartphone } from '@repo/ui/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useNow, useTranslations } from 'use-intl';
 
-import { CardHeaderRow } from '@/components/card-header-row';
+import { AccountRow } from '@/components/account-row';
 import { useAuthErrorMessage } from '@/lib/auth-error';
 import { describeUserAgent } from '@/lib/user-agent';
 import { useSession } from '@/src/use-session';
@@ -29,7 +20,7 @@ const SESSIONS_KEY = ['auth', 'sessions'] as const;
  * dell'ultima attività: Better Auth aggiorna la sessione al più una volta al
  * giorno, e un «attivo 5 minuti fa» sarebbe spesso falso.
  */
-export function ActiveSessions({ embedded = false }: { embedded?: boolean }) {
+export function ActiveSessions() {
   const t = useTranslations('account.sessions');
   const authErrorMessage = useAuthErrorMessage();
   const format = useFormatter();
@@ -88,94 +79,74 @@ export function ActiveSessions({ embedded = false }: { embedded?: boolean }) {
   const busy = revoke.isPending || revokeOthers.isPending;
   const hasOthers = rows.some((row) => row.id !== current?.session.id);
 
-  return (
-    <Card borderWidth={embedded ? 0 : 1} rounded={embedded ? 0 : 12}>
-      <CardHeaderRow
-        title={t('title')}
-        description={t('description')}
-        // Agisce su tutto l'elenco, non su una riga: sta in testa, e la riga
-        // di questo dispositivo resta senza bottoni.
-        action={
-          hasOthers ? (
-            <Button
-              variant="outline"
-              disabled={busy}
-              onClick={() => revokeOthers.mutate()}
-            >
-              {t('revokeOthers')}
-            </Button>
-          ) : undefined
-        }
-      />
-      <CardContent gap={12}>
-        {sessions.isPending ? (
-          <Skeleton height={56} width="100%" rounded={8} />
-        ) : sessions.error ? (
-          <Text fontSize={14} color="red11">
-            {t('loadFailed')}
-          </Text>
-        ) : (
-          <YStack gap={8}>
-            {rows.map((row) => {
-              const { browser, os } = describeUserAgent(row.userAgent);
-              const device =
-                [browser, os].filter(Boolean).join(' · ') || t('unknownDevice');
-              const isCurrent = row.id === current?.session.id;
+  if (sessions.isPending)
+    return <Skeleton height={72} width="100%" rounded={12} />;
+  if (sessions.error)
+    return (
+      <Text fontSize={14} color="red11">
+        {t('loadFailed')}
+      </Text>
+    );
 
-              return (
-                <XStack
-                  key={row.id}
-                  items="center"
-                  justify="space-between"
-                  gap={12}
-                  flexWrap="wrap"
-                  px={12}
-                  py={8}
-                  rounded={8}
-                  borderWidth={1}
-                  borderColor="border-color"
-                  bg={isCurrent ? 'selectionBackground' : 'surface'}
-                >
-                  <YStack gap={2} shrink={1}>
-                    <XStack items="center" gap={8} flexWrap="wrap">
-                      <Text fontWeight="500" color="color12">
-                        {device}
-                      </Text>
-                      {isCurrent && (
-                        <Badge variant="success">{t('thisDevice')}</Badge>
-                      )}
-                    </XStack>
-                    <Text fontSize={13} lineHeight="18px" color="color11">
-                      {t('signedIn', {
-                        // Mai nel futuro: `now` si ferma al montaggio, e una
-                        // sessione aperta dopo risulterebbe «tra 5 secondi».
-                        when: format.relativeTime(
-                          new Date(
-                            Math.min(new Date(row.createdAt).getTime(), +now),
-                          ),
-                          now,
-                        ),
-                      })}
-                    </Text>
-                  </YStack>
-                  {/* Quella in uso non si butta fuori da qui: per quello c'è
-                      «Esci» nel menu dell'avatar. */}
-                  {!isCurrent && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => revoke.mutate(row.token)}
-                    >
-                      {t('revoke')}
-                    </Button>
-                  )}
-                </XStack>
-              );
+  return (
+    <Card gap={0} py={0} overflow="hidden">
+      {rows.map((row, index) => {
+        const { browser, os } = describeUserAgent(row.userAgent);
+        const isCurrent = row.id === current?.session.id;
+        const isPhone = os === 'iPhone' || os === 'iPad' || os === 'Android';
+
+        return (
+          <AccountRow
+            key={row.id}
+            first={index === 0}
+            icon={isPhone ? <Smartphone size={18} /> : <Monitor size={18} />}
+            title={
+              [browser, os].filter(Boolean).join(' · ') || t('unknownDevice')
+            }
+            badge={
+              isCurrent && <Badge variant="success">{t('thisDevice')}</Badge>
+            }
+            detail={t('signedIn', {
+              // Mai nel futuro: `now` si ferma al montaggio, e una sessione
+              // aperta dopo risulterebbe «tra 5 secondi».
+              when: format.relativeTime(
+                new Date(Math.min(new Date(row.createdAt).getTime(), +now)),
+                now,
+              ),
             })}
-          </YStack>
-        )}
-      </CardContent>
+            // Quella in uso non si butta fuori da qui: per quello c'è «Esci»
+            // nel menu dell'avatar.
+            action={
+              !isCurrent && (
+                <Button
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => revoke.mutate(row.token)}
+                >
+                  {t('revoke')}
+                </Button>
+              )
+            }
+          />
+        );
+      })}
+      {hasOthers && (
+        <XStack
+          px={16}
+          py={12}
+          justify="flex-end"
+          borderTopWidth={1}
+          borderColor="border-color"
+        >
+          <Button
+            variant="ghost"
+            disabled={busy}
+            onClick={() => revokeOthers.mutate()}
+          >
+            {t('revokeOthers')}
+          </Button>
+        </XStack>
+      )}
     </Card>
   );
 }

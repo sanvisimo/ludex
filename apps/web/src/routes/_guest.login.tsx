@@ -72,7 +72,22 @@ function LoginForm() {
       setError(authErrorMessage(error, t('failed')));
       return;
     }
+    await enter();
+  }
 
+  async function onPasskey() {
+    setPending(true);
+    setError(null);
+    const { error } = await signIn.passkey();
+    setPending(false);
+    if (error) {
+      setError(authErrorMessage(error, t('passkeyFailed')));
+      return;
+    }
+    await enter();
+  }
+
+  async function enter() {
     // La cache può avere ancora i dati di chi c'era prima, se la sua sessione è
     // finita senza passare da «Esci» (scaduta, chiusa da un'altra scheda).
     queryClient.clear();
@@ -134,6 +149,21 @@ function LoginForm() {
 
       <Button type="submit" disabled={pending || !captcha.ready}>
         {pending ? t('pending') : t('submit')}
+      </Button>
+
+      <div className="flex items-center gap-3 text-sm text-muted-foreground">
+        <span className="h-px flex-1 bg-border" />
+        {t('or')}
+        <span className="h-px flex-1 bg-border" />
+      </div>
+
+      <Button
+        type="button"
+        variant="outline"
+        disabled={pending}
+        onClick={onPasskey}
+      >
+        {t('passkey')}
       </Button>
 
       <p className="text-center text-muted-foreground">

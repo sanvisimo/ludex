@@ -3,7 +3,7 @@ import './env';
 import { serve } from '@hono/node-server';
 import { onError } from '@orpc/server';
 import { RPCHandler } from '@orpc/server/fetch';
-import { auth } from '@repo/auth';
+import { auth, CURRENT_PASSWORD_HEADER } from '@repo/auth';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 
@@ -28,7 +28,13 @@ app.use(
     credentials: true,
     // `x-captcha-response` porta il token di Turnstile (rilascio): senza, il
     // preflight lo rifiuta e accesso e registrazione non partono.
-    allowHeaders: ['Content-Type', 'Authorization', 'x-captcha-response'],
+    // L'altra porta la password di chi aggiunge una passkey.
+    allowHeaders: [
+      'Content-Type',
+      'Authorization',
+      'x-captcha-response',
+      CURRENT_PASSWORD_HEADER,
+    ],
     allowMethods: ['GET', 'POST', 'OPTIONS'],
   }),
 );

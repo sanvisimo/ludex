@@ -4,8 +4,8 @@ import { useTranslations } from 'use-intl';
 // messaggio non si può mostrare in un'interfaccia tradotta, il codice sì: è la
 // stessa divisione che vale per gli errori oRPC in `lib/api-error.ts`.
 //
-// Sono elencati solo i codici raggiungibili dai flussi email/password, gli unici
-// attivi. Aggiungendo un provider social, qui va aggiunta la riga
+// Sono elencati solo i codici raggiungibili dai flussi attivi, email/password e
+// passkey. Aggiungendo un provider social, qui va aggiunta la riga
 // corrispondente: quello che manca ricade sul messaggio generico della pagina.
 const codes = [
   'INVALID_EMAIL_OR_PASSWORD',
@@ -31,6 +31,10 @@ const codes = [
   // Il CAPTCHA (rilascio): il plugin `captcha` di Better Auth.
   'MISSING_RESPONSE',
   'VERIFICATION_FAILED',
+  // Le passkey: tolta dall'account ma ancora nel gestore, e già registrata
+  // (questo è di SimpleWebAuthn, dal browser).
+  'PASSKEY_NOT_FOUND',
+  'ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED',
   // I limiti di frequenza: Better Auth risponde 429 senza codice, e qui gli
   // si dà un nome (`message` qui sotto).
   'TOO_MANY_REQUESTS',

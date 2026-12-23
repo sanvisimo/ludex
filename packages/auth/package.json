@@ -14,9 +14,11 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@better-auth/expo": "^1.7.25",
+    "@better-auth/expo": "^1.7.31",
+    "@better-auth/passkey": "^1.7.31",
     "@repo/db": "workspace:*",
-    "better-auth": "^1.7.25",
+    "@simplewebauthn/browser": "^13.3.0",
+    "better-auth": "^1.7.31",
     "nodemailer": "^10.5.0"
   },
   "devDependencies": {
