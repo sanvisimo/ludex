@@ -53,8 +53,8 @@ pnpm dev
 
 Il `.env` sta **alla radice del repo** e lo leggono tutti i workspace.
 
-Porte: web `8085`, api `3005`, dashboard delle code `3002`, Postgres `5433`
-(la 5432 è occupata da un altro progetto), Redis `6380` (la 6379 pure).
+Porte: web `8085`, api `3005`, dashboard delle code `3002`, Postgres `5435`
+(le 5432-5434 sono occupate da altri progetti), Redis `6380` (la 6379 pure).
 
 ### Chiavi
 
