@@ -31,17 +31,24 @@ if (!secret) {
 }
 
 const webUrl = process.env.WEB_URL ?? 'http://localhost:8085';
+const authUrl = process.env.BETTER_AUTH_URL ?? 'http://localhost:3005';
 const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
 
 export const auth = betterAuth({
   secret,
-  baseURL: process.env.BETTER_AUTH_URL ?? 'http://localhost:3005',
+  baseURL: authUrl,
   // Il web gira su un'origine diversa dall'API, quindi va dichiarata esplicitamente.
   // L'app mobile si presenta con il suo schema (`expo-origin`, letto dal
   // plugin `expo`): `pilecue://` nelle build, `exp://` dentro Expo Go. Il
-  // secondo resta anche in produzione: il controllo dell'origine ferma il CSRF
-  // di un browser, e un browser non manda mai un'origine che non sia http.
-  trustedOrigins: [webUrl, 'pilecue://', 'exp://'],
+  // secondo solo in sviluppo, cioè senza https: la lista decide anche dove può
+  // tornare il link del recupero password, col token dentro, e `exp://` vale
+  // per qualunque server Expo, anche quello di un attaccante. `NODE_ENV` non
+  // basta a distinguerli: l'immagine di produzione non lo imposta.
+  trustedOrigins: [
+    webUrl,
+    'pilecue://',
+    ...(authUrl.startsWith('https://') ? [] : ['exp://']),
+  ],
   database: drizzleAdapter(db, { provider: 'pg', schema }),
   session: {
     // Spento il controllo di freschezza. `freshAge` si misura da `createdAt`,
