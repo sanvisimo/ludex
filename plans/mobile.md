@@ -63,7 +63,8 @@ Type-check, lint e bundle Android (`expo export`) passano, e i test dell'API
 pure. Fatto: `eas.json` (`preview` per l'APK, `production`), le tre
 `EXPO_PUBLIC_*` (API, sito, Turnstile), lo schema `pilecue` e gli id
 `com.pilecue.app`, il plugin `expo()` sul server con `pilecue://` ed `exp://`
-nei `trustedOrigins`, accesso, registrazione, «controlla la posta», le
+nei `trustedOrigins` (`exp://` solo in sviluppo dal 23/12/2026: in produzione
+Expo Go non accede), accesso, registrazione, «controlla la posta», le
 quattro tab (tre segnaposto) e Account. Lo scheletro con i componenti
 (`App.tsx`) non c'è più: il banco del design system è Storybook.
 
