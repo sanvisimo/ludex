@@ -10,9 +10,9 @@ services:
       POSTGRES_USER: ludex
       POSTGRES_PASSWORD: ludex
       POSTGRES_DB: ludex
-    # 5433 sull'host: la 5432 è occupata da un altro progetto.
+    # 5435 sull'host: 5432, 5433 e 5434 sono di altri progetti.
     ports:
-      - "5433:5432"
+      - "5435:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
