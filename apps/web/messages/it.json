@@ -2502,7 +2502,8 @@
     "banner": {
       "title": "Il tuo {year} in PileCue è pronto",
       "subtitle": "Le ore, i più giocati, la piattaforma e la tua pila",
-      "open": "Guardalo"
+      "open": "Guardalo",
+      "close": "Chiudi"
     }
   },
   "preview": {

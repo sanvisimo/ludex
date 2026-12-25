@@ -2503,7 +2503,8 @@
     "banner": {
       "title": "Your {year} in PileCue is ready",
       "subtitle": "Your hours, most played, platform and your pile",
-      "open": "Watch it"
+      "open": "Watch it",
+      "close": "Close"
     }
   },
   "preview": {

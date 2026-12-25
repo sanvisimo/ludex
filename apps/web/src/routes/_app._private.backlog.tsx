@@ -24,7 +24,6 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useTranslations } from 'use-intl';
 import { useEffect, useMemo, useState } from 'react';
 
-import { WrappedBanner } from '@/components/wrapped/wrapped-banner';
 import { AddGameDialog } from '@/components/add-game-dialog';
 import { BacklogToolbar, FilterPanel } from '@/components/backlog-filters';
 import { ManagedEntries } from '@/components/entry-list';
@@ -38,6 +37,7 @@ import { RandomGameDice } from '@/components/random-game-dice';
 import { ButtonLink } from '@/src/components/button-link';
 import { SavePlaylistDialog } from '@/components/save-playlist-dialog';
 import { LibrarySyncSignal } from '@/components/library-sync-signal';
+import { SiteBanner } from '@/components/site-banner';
 import {
   type BacklogView,
   toQueryInput,
@@ -181,7 +181,7 @@ function BacklogPage() {
         </Text>
       )}
 
-      <WrappedBanner />
+      <SiteBanner />
 
       <BacklogToolbar
         onOpenFilters={() => setFiltersOpen(true)}

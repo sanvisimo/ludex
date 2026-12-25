@@ -191,6 +191,13 @@ all'apertura, quindi fino al 31/12 il link si aggiorna da solo.
    - niente note di spiegazione sotto le schermate;
    - sul link condiviso i testi sono in terza persona (`who` nei messaggi).
 
+7. **Il banner diventa uno spazio banner** (chiesto dall'utente il 24/12/2026):
+   `SiteBanner` nella home e in `/backlog`, con l'elenco dei banner e le loro
+   date in `apps/web/lib/banners.ts`. Quello del Wrapped 2026 si vede dal
+   1° dicembre a tutto il 6 gennaio 2027, e prima sarebbe sparito a Capodanno.
+   Si chiude con una X, ricordata nel browser. Il Wrapped 2027 vuole una voce
+   sua nell'elenco: non torna più da solo a dicembre.
+
 ## Verifiche
 
 - `pnpm --filter api test` per 1–3.
