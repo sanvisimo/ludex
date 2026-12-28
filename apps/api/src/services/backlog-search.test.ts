@@ -1007,6 +1007,35 @@ describe('opzioni del pannello', () => {
     expect(opzioni.stores).toEqual(['steam']);
   });
 
+  it('conta i giochi visibili di ogni attributo, solo i propri', async () => {
+    const mio = await createUser();
+    const altro = await createUser();
+    const [metroid] = await db
+      .insert(schema.igdbAttributes)
+      .values({ kind: 'series', igdbId: 1, name: 'Metroid' })
+      .returning({ id: schema.igdbAttributes.id });
+    const aggiungiMetroid = async (userId: string, name: string) => {
+      const entryId = await aggiungi(userId, { name });
+      const [entry] = await db
+        .select({ gameId: schema.backlog.gameId })
+        .from(schema.backlog)
+        .where(eq(schema.backlog.id, entryId));
+      await db
+        .insert(schema.gameAttributes)
+        .values({ gameId: entry!.gameId, attributeId: metroid!.id });
+      return entryId;
+    };
+    await aggiungiMetroid(mio, 'Super Metroid');
+    await aggiungiMetroid(mio, 'Metroid Dread');
+    const nascosto = await aggiungiMetroid(mio, 'Metroid Fusion');
+    await setBacklogHidden(mio, nascosto, true);
+    await aggiungiMetroid(altro, 'Metroid Prime');
+
+    expect((await listBacklogFilterOptions(mio)).attributes).toEqual([
+      { id: metroid!.id, kind: 'series', name: 'Metroid', games: 2 },
+    ]);
+  });
+
   it('dice se OpenCritic si offre fra le fonti della critica', async () => {
     const userId = await createUser();
     expect((await listBacklogFilterOptions(userId)).showOpenCritic).toBe(true);

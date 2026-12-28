@@ -132,6 +132,9 @@
     "showOther": "Show {count} games",
     "media": "Medium",
     "gameTypes": "Type",
+    "seriesSearch": "Search for a series",
+    "seriesSearchClear": "Clear search",
+    "seriesEmpty": "No series with that name.",
     "genres": "Genre",
     "categories": "Categories",
     "tags": "Tags",
@@ -184,11 +187,12 @@
     "removeText": "The game leaves your backlog with its copies, rating, notes and tags. A later import may bring it back: to stop seeing it, hide it.",
     "cancel": "Cancel",
     "images": "Images",
-    "genresAndThemes": "Genres and themes",
+    "genresAndThemes": "Genres, themes and series",
     "description": "Description",
     "showMore": "Show all",
     "showLess": "Show less",
     "otherVersions": "Other versions",
+    "sameSeries": "In the same series",
     "kind": {
       "parent": "Original",
       "remake": "Remake",
@@ -312,7 +316,8 @@
     "genre": "IGDB genres",
     "theme": "Themes",
     "game_mode": "Modes",
-    "player_perspective": "Perspective"
+    "player_perspective": "Perspective",
+    "series": "Series"
   },
   "genreLabel": {
     "metroidvania": "Metroidvania",

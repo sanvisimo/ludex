@@ -501,6 +501,9 @@
     "neverPlayed": "Mai giocato",
     "gameTypesLabel": "Tipo",
     "genresLabel": "Genere",
+    "seriesPlaceholder": "Cerca una serie",
+    "seriesEmpty": "Nessuna serie con questo nome.",
+    "seriesClear": "Togli la serie",
     "oneOfThem": "Basta uno dei valori spuntati.",
     "noGameTypes": "Nessun tipo: i giochi non ancora arricchiti non ne hanno uno.",
     "filtersButton": "{count, plural, =0 {Filtri} other {Filtri (#)}}",
@@ -582,6 +585,7 @@
     "description": "Descrizione",
     "mainGame": "Gioco principale",
     "versions": "Altre versioni",
+    "sameSeries": "Nella stessa serie",
     "similar": "Giochi simili",
     "relatedRemake": "Remake",
     "relatedRemaster": "Remaster",
@@ -712,7 +716,8 @@
     "genre": "Generi IGDB",
     "theme": "Temi",
     "game_mode": "Modalità",
-    "player_perspective": "Prospettiva"
+    "player_perspective": "Prospettiva",
+    "series": "Serie"
   },
   "genreLabel": {
     "metroidvania": "Metroidvania",
@@ -1727,6 +1732,12 @@
         "p1": "Ogni gioco ha le etichette con cui lo si chiama davvero: Hollow Knight è un metroidvania e un soulslike, Doom un FPS, Mass Effect un GDR. Sono quaranta generi, da metroidvania a strategia a turni.",
         "p2": "Vengono dai tag più votati di Steam e, per i giochi che su Steam non ci sono, da IGDB.",
         "p3": "Si vedono sulla pagina del gioco e portano al backlog filtrato; nei filtri c'è il gruppo «Genere», anche sull'app."
+      },
+      "series": {
+        "title": "Le serie",
+        "p1": "Nei filtri del backlog c'è «Serie»: tutti gli Assassin's Creed, i BioShock o i Metroid che hai, anche sull'app. Si può salvare come playlist.",
+        "p2": "La serie si vede sulla pagina del gioco e porta al backlog filtrato.",
+        "p3": "Sotto «Altre versioni» c'è tutta la serie in ordine di uscita, anche i giochi che non hai."
       },
       "mobile": {
         "title": "L'app per il telefono",

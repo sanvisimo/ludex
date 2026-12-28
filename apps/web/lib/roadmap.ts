@@ -41,6 +41,13 @@ export const roadmap: RoadmapEntry[] = [
   { id: 'friends', status: 'idea', areas: ['account', 'library'] },
   { id: 'publicProfile', status: 'idea', areas: ['account', 'library'] },
   {
+    id: 'series',
+    status: 'done',
+    areas: ['library', 'game'],
+    month: '2026-12',
+    points: 3,
+  },
+  {
     id: 'passkeys',
     status: 'done',
     areas: ['account'],

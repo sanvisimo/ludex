@@ -13,6 +13,7 @@ export * from './related';
 export * from './data-source';
 export * from './sources';
 export * from './scores';
+export * from './series';
 export * from './imports';
 export * from './tags';
 export * from './playlists';

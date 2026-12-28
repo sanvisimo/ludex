@@ -123,6 +123,12 @@ chiamata di dettaglio e senza richieste in più:
   l'id di `external_ids` o la pagina salvata dall'import), e quello di IGDB
   riempie dove manca: è così che Epic, Nintendo e GOG senza pagina hanno un
   link. Piano in `plans/link-pagina-gioco.md`.
+- **in `igdb_attributes`**, accanto a generi e temi, le serie (`series`, dalle
+  `collections` di IGDB, 28/12/2026). `franchises` no: è il marchio, e copre
+  metà dei giochi. Un gioco può averne più d'una. L'arnese per i giochi
+  arricchiti prima è `igdb:series`. I giochi di ogni serie, anche quelli che
+  nessuno possiede, stanno in **`series_games`**: un elenco per serie, senza FK
+  verso `games` come `game_related`. Piano in `plans/serie.md`.
 - **in `game_related`** il padre, remake, remaster, edizioni estese e giochi
   simili (`kind`), con `igdb_id`, nome, copertina e posizione. Il padre sta qui
   oltre che in `parent_igdb_id`, che è solo un id: la pagina lo mostra come

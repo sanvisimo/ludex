@@ -537,10 +537,11 @@ export async function listBacklogFilterOptions(userId: string) {
     .orderBy(schema.games.gameType);
 
   const attributes = await db
-    .selectDistinct({
+    .select({
       id: schema.igdbAttributes.id,
       kind: schema.igdbAttributes.kind,
       name: schema.igdbAttributes.name,
+      games: sql<number>`count(*)::int`,
     })
     .from(schema.gameAttributes)
     .innerJoin(
@@ -552,6 +553,7 @@ export async function listBacklogFilterOptions(userId: string) {
       eq(schema.igdbAttributes.id, schema.gameAttributes.attributeId),
     )
     .where(visibleOf(userId))
+    .groupBy(schema.igdbAttributes.id)
     .orderBy(schema.igdbAttributes.kind, schema.igdbAttributes.name);
 
   // Le etichette presenti nel backlog visibile, nell'ordine dell'elenco: è

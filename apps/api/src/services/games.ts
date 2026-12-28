@@ -5,7 +5,7 @@ import {
   storeValues,
 } from '@repo/contracts/vocabulary';
 import { db, schema } from '@repo/db';
-import { and, asc, eq, inArray, sql } from '@repo/db/orm';
+import { and, asc, eq, inArray, notInArray, sql } from '@repo/db/orm';
 
 import {
   findIgdbGameById,
@@ -153,6 +153,8 @@ export async function findGameDetailById(
   // tramite una nostra API.
   const showOpenCritic = openCriticVisible();
 
+  const related = await findRelatedGames(id, viewerId);
+
   return {
     ...rest,
     scores: showOpenCritic
@@ -165,7 +167,13 @@ export async function findGameDetailById(
       sources.find((row) => row.source === 'igdb')?.syncedAt ?? null,
     hltbSyncedAt:
       sources.find((row) => row.source === 'hltb')?.syncedAt ?? null,
-    related: await findRelatedGames(id, viewerId),
+    related,
+    seriesGames: await findSeriesGames(id, viewerId, [
+      ...(rest.igdbId === null ? [] : [rest.igdbId]),
+      ...related
+        .filter((row) => row.kind !== 'similar')
+        .map((row) => row.igdbId),
+    ]),
     links: sourceLinks({
       igdbSlug,
       hltbId: externalId('hltb'),
@@ -314,6 +322,66 @@ async function findRelatedGames(gameId: string, viewerId: string | null) {
     .orderBy(schema.gameRelated.kind, schema.gameRelated.position);
 
   return rows.map((row) => ({ ...row, owned: row.status !== null }));
+}
+
+/**
+ * Gli altri giochi delle serie di un gioco, in ordine di uscita e una volta sola
+ * anche se stanno in due serie (_Metroid Prime 2_ è in «Metroid» e in «Metroid
+ * Prime»). Chi non ha una data va in fondo.
+ */
+async function findSeriesGames(
+  gameId: string,
+  viewerId: string | null,
+  excludedIgdbIds: number[],
+) {
+  const rows = await db
+    .selectDistinctOn([schema.seriesGames.igdbId], {
+      igdbId: schema.seriesGames.igdbId,
+      name: schema.seriesGames.name,
+      coverImageId: schema.seriesGames.coverImageId,
+      firstReleaseDate: schema.seriesGames.firstReleaseDate,
+      gameId: schema.games.id,
+      slug: schema.games.slug,
+      status: schema.backlog.status,
+    })
+    .from(schema.gameAttributes)
+    .innerJoin(
+      schema.seriesGames,
+      eq(schema.seriesGames.attributeId, schema.gameAttributes.attributeId),
+    )
+    .leftJoin(schema.games, eq(schema.games.igdbId, schema.seriesGames.igdbId))
+    .leftJoin(
+      schema.backlog,
+      and(
+        eq(schema.backlog.gameId, schema.games.id),
+        viewerId ? eq(schema.backlog.userId, viewerId) : sql`false`,
+      ),
+    )
+    .where(
+      and(
+        eq(schema.gameAttributes.gameId, gameId),
+        notInArray(schema.seriesGames.igdbId, excludedIgdbIds),
+      ),
+    )
+    .orderBy(schema.seriesGames.igdbId);
+
+  const time = (date: Date | null) => date?.getTime() ?? Infinity;
+  return rows
+    .sort((a, b) =>
+      time(a.firstReleaseDate) === time(b.firstReleaseDate)
+        ? a.name.localeCompare(b.name)
+        : time(a.firstReleaseDate) - time(b.firstReleaseDate),
+    )
+    .map((row) => ({
+      igdbId: row.igdbId,
+      name: row.name,
+      coverImageId: row.coverImageId,
+      gameId: row.gameId,
+      slug: row.slug,
+      status: row.status,
+      owned: row.status !== null,
+      releaseYear: row.firstReleaseDate?.getUTCFullYear() ?? null,
+    }));
 }
 
 /**

@@ -26,7 +26,9 @@ il 21/10, il 22/10, il 16/11, l'11/12 e il 14/12), e l'ordine è anche quello de
    (`plans/nintendo-wishlist.md`).
    **Mobile — in corso dal 16/11/2026**: un'app nuova, con le sue schermate
    (`plans/mobile.md`), riprende dopo.
-3. **13a e 13b — AI**: la base (provider, embedding, profilo, serie IGDB) e
+   **Filtro «Serie» — fatto il 28/12/2026**, anticipato dal 13a su richiesta
+   dell'utente: non dipende dall'AI (`plans/serie.md`).
+3. **13a e 13b — AI**: la base (provider, embedding, profilo) e
    l'assistente in sola lettura. Analisi di fornitori e costi, fatta in
    anticipo (18–22/10/2026), in `plans/13-ai.md`.
 4. **I prerequisiti del 13c**, utili anche senza AI: un tag a tutti i giochi

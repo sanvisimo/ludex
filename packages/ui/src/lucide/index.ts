@@ -53,6 +53,7 @@ export { Info } from './Info';
 export { Joystick } from './Joystick';
 export { KeyRound } from './KeyRound';
 export { Languages } from './Languages';
+export { Layers } from './Layers';
 export { LayoutGrid } from './LayoutGrid';
 export { Library } from './Library';
 export { Link2 } from './Link2';

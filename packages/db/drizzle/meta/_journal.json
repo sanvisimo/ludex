@@ -568,6 +568,20 @@
       "when": 1798035237652,
       "tag": "0080_passkey",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1798472233109,
+      "tag": "0081_yellow_kate_bishop",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1798472954131,
+      "tag": "0082_exotic_rachel_grey",
+      "breakpoints": true
     }
   ]
 }
