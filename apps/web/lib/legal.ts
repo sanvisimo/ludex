@@ -26,7 +26,7 @@ const controller = 'Simone Sanvito';
 
 const privacyIt: LegalDoc = {
   title: 'Informativa sulla privacy',
-  updated: 'Ultimo aggiornamento: 23 dicembre 2026',
+  updated: 'Ultimo aggiornamento: 25 dicembre 2026',
   sections: [
     {
       heading: 'Chi siamo',
@@ -68,6 +68,7 @@ const privacyIt: LegalDoc = {
           'better-auth-passkey: serve a completare un accesso o una registrazione con passkey. Necessario, dura cinque minuti.',
           'NEXT_LOCALE: ricorda la lingua scelta. Dura un anno.',
           'theme (archivio locale del browser): ricorda il tema chiaro o scuro.',
+          'banner-dismissed (archivio locale del browser): ricorda quale annuncio hai chiuso, per non mostrartelo di nuovo.',
         ],
         'Sono tutti necessari al funzionamento o scelte tue, quindi non serve un banner di consenso. Non usiamo cookie di profilazione né di terzi.',
       ],
@@ -121,7 +122,7 @@ const privacyIt: LegalDoc = {
 
 const privacyEn: LegalDoc = {
   title: 'Privacy notice',
-  updated: 'Last updated: 23 December 2026',
+  updated: 'Last updated: 25 December 2026',
   sections: [
     {
       heading: 'Who we are',
@@ -163,6 +164,7 @@ const privacyEn: LegalDoc = {
           'better-auth-passkey: used to complete a passkey sign-in or registration. Necessary, lasts five minutes.',
           'NEXT_LOCALE: remembers the language you chose. Lasts one year.',
           'theme (browser local storage): remembers the light or dark theme.',
+          'banner-dismissed (browser local storage): remembers which announcement you closed, so it is not shown again.',
         ],
         'They are all necessary for the service to work or choices you made, so no consent banner is needed. We use no profiling or third-party cookies.',
       ],

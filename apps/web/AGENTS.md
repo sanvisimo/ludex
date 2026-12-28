@@ -376,6 +376,14 @@ metà del contenitore sui telefoni: la sonda e la griglia hanno sempre lo stesso
 `GRID_TEMPLATE` e gap. Le card non hanno una scritta «Stato»: in fondo ci sono
 solo il pulsante con l’icona e il menu ⋮, con i rispettivi nomi accessibili.
 
+**Lo spazio banner** (`SiteBanner`, `components/site-banner.tsx`) sta nella home
+da loggati e in `/backlog`, e mostra un banner alla volta. Quale e fino a quando
+lo dice l'elenco in `lib/banners.ts`: un banner nuovo è una voce lì, con un id
+mai usato, e il suo contenuto nello `switch` di `SiteBanner`. Le date sono
+all'ora locale di chi guarda, e `until` è il primo giorno in cui non si vede più.
+La X ricorda l'id nel `localStorage` (`banner-dismissed`): un id nuovo ricompare
+anche a chi ha chiuso quello di prima. Il Wrapped di ogni anno è una voce sua.
+
 **La ricerca globale** (12f) cerca nel catalogo intero, non nel backlog, in
 tre blocchi: **«Nel tuo backlog»**, solo da loggati (`games.find` con
 `inBacklog: true`, senza pagine, fino a 60); **«In Ludex»**, gli altri

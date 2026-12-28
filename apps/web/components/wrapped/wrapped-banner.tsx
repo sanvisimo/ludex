@@ -1,4 +1,5 @@
 import { brandColors } from '@repo/ui';
+import { X } from '@repo/ui/icons';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useTranslations } from 'use-intl';
@@ -8,20 +9,22 @@ import { api } from '@/lib/orpc';
 import { CoverWall } from './slides';
 
 /**
- * L'invito al Wrapped, solo a dicembre, quando l'anno è fatto. Chiede lo stesso
- * Wrapped che apre la pagina, così aprendolo è già in cache.
+ * L'invito al Wrapped di un anno. Chiede lo stesso Wrapped che apre la pagina,
+ * così aprendolo è già in cache.
  */
-export function WrappedBanner() {
+export function WrappedBanner({
+  year,
+  onClose,
+}: {
+  year: number;
+  onClose: () => void;
+}) {
   const t = useTranslations('wrapped.banner');
-  const now = new Date();
-  const year = now.getFullYear();
-  const december = now.getMonth() === 11;
   const { data } = useQuery({
     ...api.wrapped.get.queryOptions({ input: { year } }),
-    enabled: december,
     staleTime: 60 * 60 * 1000,
   });
-  if (!december || !data) return null;
+  if (!data) return null;
   if (data.playedGames === 0 && data.added.count === 0) return null;
   const covers = data.covers.length > 0 ? data.covers : addedCovers(data);
 
@@ -34,8 +37,8 @@ export function WrappedBanner() {
       }}
     >
       <CoverWall covers={covers} tint={brandColors.violetSide} bright />
-      <div className="relative flex flex-col gap-4 px-6 py-6 md:flex-row md:items-center md:justify-between md:px-8 md:py-8">
-        <div className="flex flex-col gap-1">
+      <div className="relative flex flex-col gap-4 px-6 py-6 md:flex-row md:items-center md:justify-between md:py-8 md:pr-20 md:pl-8">
+        <div className="flex flex-col gap-1 pr-8 md:pr-0">
           <p className="text-2xl font-black tracking-tight uppercase md:text-3xl">
             {t('title', { year }).slice(0, -1)}
             <span style={{ color: brandColors.aqua }}>
@@ -53,6 +56,14 @@ export function WrappedBanner() {
           {t('open')}
         </Link>
       </div>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label={t('close')}
+        className="absolute top-3 right-3 flex size-10 cursor-pointer items-center justify-center rounded-full bg-black/45 transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-white"
+      >
+        <X size={20} color={brandColors.white} />
+      </button>
     </div>
   );
 }

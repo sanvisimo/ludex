@@ -9,7 +9,7 @@ import {
   SMALL_CARD_WIDTH,
   HomeBandRow,
 } from '@/components/home-band';
-import { WrappedBanner } from '@/components/wrapped/wrapped-banner';
+import { SiteBanner } from '@/components/site-banner';
 import { api } from '@/lib/orpc';
 import { ButtonLink } from '@/src/components/button-link';
 import { Page } from '@/src/components/page';
@@ -42,7 +42,7 @@ function HomePage() {
         )
       }
     >
-      {session && <WrappedBanner />}
+      {session && <SiteBanner />}
       {error ? (
         <Text fontSize={14} color="red11">
           {t('error')}
