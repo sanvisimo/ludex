@@ -16,6 +16,7 @@ import {
 } from './enrichment';
 import { genreSourcesFromMetadata, saveGenreLabels } from './genre-labels';
 import { saveScores } from './scores';
+import { saveSeriesGames } from './series-games';
 
 /**
  * Enrichment IGDB di un singolo gioco.
@@ -30,7 +31,7 @@ import { saveScores } from './scores';
  */
 
 /** Inserisce gli attributi mancanti nel vocabolario e restituisce i loro id. */
-async function upsertAttributes(attributes: IgdbAttribute[]) {
+export async function upsertAttributes(attributes: IgdbAttribute[]) {
   if (attributes.length === 0) return [] as number[];
 
   const rows = await db
@@ -181,6 +182,7 @@ export async function saveIgdbMetadata(
   metadata: IgdbGameMetadata,
 ): Promise<number> {
   const attributeIds = await upsertAttributes(metadata.attributes);
+  await saveSeriesGames(metadata.series);
 
   await db.transaction(async (tx) => {
     await tx

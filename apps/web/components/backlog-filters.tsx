@@ -43,6 +43,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { SearchInput, SortSelect } from '@/components/list-controls';
 import { NumberField } from '@/components/number-field';
 import { SavePlaylistButton } from '@/components/save-playlist-dialog';
+import { SeriesCombobox } from '@/components/series-combobox';
 import { statusIcons } from '@/components/status-icon';
 import {
   type BacklogFilterState,
@@ -503,6 +504,14 @@ export function FilterPanel({
     defaultStatus.some((status) => !filter.status.includes(status));
 
   const attributi = options?.attributes ?? [];
+  const allSeries = attributi.filter((row) => row.kind === 'series');
+  const seriesIds = new Set(allSeries.map((row) => row.id));
+  const selectedSeries = filter.attributes.filter((id) => seriesIds.has(id));
+  // Una serie con un gioco solo non raggruppa niente; se è già scelta, da un
+  // URL o da una playlist, resta in elenco.
+  const series = allSeries.filter(
+    (row) => row.games > 1 || selectedSeries.includes(row.id),
+  );
   const hltb = useTranslations('hltb');
   const critic = useTranslations('critic');
   const h = (value: string) => t('hoursValue', { value });
@@ -732,7 +741,31 @@ export function FilterPanel({
           },
         ]
       : []),
+    ...(series.length > 0
+      ? [
+          {
+            value: 'attribute-series',
+            label: attributeKindLabels('series'),
+            active: selectedSeries.length,
+            body: (
+              <SeriesCombobox
+                aria-label={attributeKindLabels('series')}
+                series={series}
+                value={selectedSeries[0] ?? null}
+                onValueChange={(id) => {
+                  const next = filter.attributes.filter(
+                    (other) => !seriesIds.has(other),
+                  );
+                  if (id !== null) next.push(id);
+                  setFilter({ attributes: next.length > 0 ? next : null });
+                }}
+              />
+            ),
+          },
+        ]
+      : []),
     ...attributeKindValues.flatMap((kind) => {
+      if (kind === 'series') return [];
       const voci = attributi.filter((row) => row.kind === kind);
       if (voci.length === 0) return [];
       const ids = new Set(voci.map((row) => row.id));

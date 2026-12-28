@@ -1,4 +1,4 @@
-import type { GameDetail } from '@repo/contracts';
+import type { GameDetail, RelatedGame, SeriesGame } from '@repo/contracts';
 import {
   Button,
   Gallery,
@@ -85,7 +85,7 @@ export default function GamePage() {
     },
   });
   const openVersion = useMutation({
-    mutationFn: async (version: GameDetail['related'][number]) =>
+    mutationFn: async (version: RelatedGame | SeriesGame) =>
       version.slug ??
       (await client.games.fromIgdb({ igdbId: version.igdbId })).slug,
     onSuccess: (next) =>
@@ -291,9 +291,15 @@ export default function GamePage() {
           ) : null}
           {game.summary ? <Description text={game.summary} /> : null}
           <RelatedRow
+            title={t('otherVersions')}
             related={game.related.filter(
               (version) => version.kind !== 'similar',
             )}
+            onOpen={(version) => openVersion.mutate(version)}
+          />
+          <RelatedRow
+            title={t('sameSeries')}
+            related={game.seriesGames}
             onOpen={(version) => openVersion.mutate(version)}
           />
           <Credits />

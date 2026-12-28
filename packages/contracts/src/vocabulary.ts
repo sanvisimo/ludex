@@ -388,12 +388,13 @@ export const missingBucketValues = [
   'failed',
 ] as const;
 
-// Tipi di attributo IGDB: generi, temi, modalita di gioco, prospettive.
+// Tipi di attributo IGDB: generi, temi, modalita di gioco, prospettive, serie.
 export const attributeKindValues = [
   'genre',
   'theme',
   'game_mode',
   'player_perspective',
+  'series',
 ] as const;
 
 // Le etichette di genere: un elenco chiuso nostro, non di IGDB, perché i

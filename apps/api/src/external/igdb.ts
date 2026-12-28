@@ -346,6 +346,14 @@ export async function findIgdbGameBySlug(
 
 // --- Enrichment (step 3): metadati completi, non la ricerca ---
 
+const SERIES_GAME_FIELDS = [
+  'name',
+  'game_type',
+  'version_parent',
+  'first_release_date',
+  'cover.image_id',
+];
+
 const DETAIL_FIELDS = [
   'fields name, slug, summary, first_release_date, aggregated_rating, aggregated_rating_count,',
   // Che cos'è la scheda, e da quale gioco discende, con nome e copertina: quel
@@ -358,6 +366,12 @@ const DETAIL_FIELDS = [
   'cover.image_id, cover.width, cover.height,',
   'genres.id, genres.name, themes.id, themes.name, keywords.slug,',
   'game_modes.id, game_modes.name, player_perspectives.id, player_perspectives.name,',
+  // Le serie. `franchises` è il marchio (LEGO, DC Comics) e copre metà dei
+  // giochi: la misura è in plans/serie.md.
+  'collections.id, collections.name,',
+  // I giochi di ogni serie, per la pagina del gioco: IGDB li dà tutti dentro la
+  // stessa risposta, anche quando sono cento.
+  ...SERIES_GAME_FIELDS.map((field) => `collections.games.${field},`),
   // Gli id che il gioco ha sugli altri negozi. Non costano una richiesta in
   // più: sono due campi su una chiamata che si fa comunque.
   'external_games.uid, external_games.external_game_source,',
@@ -382,6 +396,17 @@ const DETAIL_PAGE = 100;
 
 type IgdbNamed = { id: number; name: string };
 
+type IgdbCollection = IgdbNamed & {
+  games?: {
+    id: number;
+    name?: string;
+    game_type?: number;
+    version_parent?: number;
+    first_release_date?: number;
+    cover?: { image_id?: string };
+  }[];
+};
+
 type IgdbRelatedGame = {
   id: number;
   name?: string;
@@ -405,6 +430,7 @@ type IgdbGameDetail = {
   themes?: IgdbNamed[];
   game_modes?: IgdbNamed[];
   player_perspectives?: IgdbNamed[];
+  collections?: IgdbCollection[];
   external_games?: { uid?: string; external_game_source?: number }[];
   artworks?: { image_id?: string }[];
   screenshots?: { image_id?: string }[];
@@ -428,8 +454,18 @@ export type IgdbRelated = {
   coverImageId: string | null;
 };
 
+export type IgdbSeries = {
+  igdbId: number;
+  games: {
+    igdbId: number;
+    name: string;
+    coverImageId: string | null;
+    firstReleaseDate: Date | null;
+  }[];
+};
+
 export type IgdbAttribute = {
-  kind: 'genre' | 'theme' | 'game_mode' | 'player_perspective';
+  kind: 'genre' | 'theme' | 'game_mode' | 'player_perspective' | 'series';
   igdbId: number;
   name: string;
 };
@@ -453,6 +489,7 @@ export type IgdbGameMetadata = {
   aggregatedRating: number | null;
   aggregatedRatingCount: number | null;
   attributes: IgdbAttribute[];
+  series: IgdbSeries[];
   /** Gli slug delle keyword: servono solo alle etichette di genere. */
   keywords: string[];
   /**
@@ -567,6 +604,57 @@ function collect(
   }));
 }
 
+// Nella serie contano i giochi, non i loro pezzi: fuori DLC, espansioni,
+// raccolte ed edizioni speciali (`version_parent`), che di Assassin's Creed
+// sono 57 voci su 108.
+const SERIES_GAME_TYPES = new Set<GameType>([
+  'main_game',
+  'remake',
+  'remaster',
+  'expanded_game',
+  'port',
+]);
+
+function toSeries(collection: IgdbCollection): IgdbSeries {
+  return {
+    igdbId: collection.id,
+    games: (collection.games ?? []).flatMap((game) => {
+      const type = gameTypeFromIgdb(game.game_type);
+      if (!game.name || game.version_parent) return [];
+      if (type && !SERIES_GAME_TYPES.has(type)) return [];
+      return [
+        {
+          igdbId: game.id,
+          name: game.name,
+          coverImageId: game.cover?.image_id ?? null,
+          firstReleaseDate: game.first_release_date
+            ? new Date(game.first_release_date * 1000)
+            : null,
+        },
+      ];
+    }),
+  };
+}
+
+/** Le serie coi loro giochi, per id: serve all'arnese `igdb:series`. */
+export async function fetchIgdbSeries(
+  seriesIds: number[],
+): Promise<IgdbSeries[]> {
+  const out: IgdbSeries[] = [];
+
+  for (const page of chunk(seriesIds, DETAIL_PAGE)) {
+    const rows = await query<IgdbCollection[]>(
+      'collections',
+      `fields name, ${SERIES_GAME_FIELDS.map((f) => `games.${f}`).join(', ')};` +
+        ` where id = (${page.map((id) => Math.trunc(id)).join(',')});` +
+        ` limit ${DETAIL_PAGE};`,
+    );
+    out.push(...rows.map(toSeries));
+  }
+
+  return out;
+}
+
 /**
  * Metadati completi per l'enrichment. Separato da `findIgdbGameById`, che serve
  * alla risoluzione sincrona dello step 2 e chiede molti meno campi: sono due usi
@@ -639,7 +727,9 @@ function toMetadata(game: IgdbGameDetail): IgdbGameMetadata {
       ...collect('theme', game.themes),
       ...collect('game_mode', game.game_modes),
       ...collect('player_perspective', game.player_perspectives),
+      ...collect('series', game.collections),
     ],
+    series: (game.collections ?? []).map(toSeries),
     keywords: keywordSlugs(game.keywords),
     artworkImageIds: imageIds(game.artworks),
     screenshotImageIds: imageIds(game.screenshots),
@@ -928,6 +1018,29 @@ export async function fetchIgdbGenreSources(
         modes: row.game_modes ?? [],
       });
     }
+  }
+
+  return out;
+}
+
+/**
+ * Le serie di tanti giochi, 500 per richiesta: gemella di
+ * `fetchIgdbGameTypes`, per i giochi arricchiti prima che si chiedessero.
+ */
+export async function fetchIgdbGameSeries(
+  igdbIds: number[],
+): Promise<Map<number, IgdbAttribute[]>> {
+  const out = new Map<number, IgdbAttribute[]>();
+
+  for (const page of chunk(igdbIds, EXTERNAL_PAGE)) {
+    const rows = await query<{ id: number; collections?: IgdbNamed[] }[]>(
+      'games',
+      `fields id, collections.id, collections.name;` +
+        ` where id = (${page.map((id) => Math.trunc(id)).join(',')});` +
+        ` limit ${EXTERNAL_PAGE};`,
+    );
+
+    for (const row of rows) out.set(row.id, collect('series', row.collections));
   }
 
   return out;

@@ -4,6 +4,7 @@ import type {
   GameDetail,
   GameScore,
   RelatedGame,
+  SeriesGame,
 } from '@repo/contracts';
 import { storePageUrl } from '@repo/contracts';
 import {
@@ -40,6 +41,7 @@ import {
   Globe,
   Info,
   Joystick,
+  Layers,
   Library,
   Link2,
   Monitor,
@@ -91,7 +93,11 @@ export function GameHero({ game }: { game: GameDetail }) {
     ...api.backlog.filterOptions.queryOptions(),
     enabled: !!session,
   });
-  const attributeIds = new Set(options?.attributes.map((row) => row.id));
+  const attributeIds = new Set(
+    options?.attributes
+      .filter((row) => row.kind !== 'series' || row.games > 1)
+      .map((row) => row.id),
+  );
   const genreLabels = useGenreLabels();
   const genreOptions = new Set(options?.genreLabels);
   // Un genere o tema IGDB che si chiama come un'etichetta già mostrata
@@ -100,7 +106,12 @@ export function GameHero({ game }: { game: GameDetail }) {
     game.genreLabels.map((label) => genreLabels[label].toLowerCase()),
   );
   const attributes = game.attributes.filter(
-    (attribute) => !shownLabels.has(attribute.name.toLowerCase()),
+    (attribute) =>
+      attribute.kind !== 'series' &&
+      !shownLabels.has(attribute.name.toLowerCase()),
+  );
+  const series = game.attributes.filter(
+    (attribute) => attribute.kind === 'series',
   );
   const typeHref =
     game.gameType && options?.gameTypes.includes(game.gameType)
@@ -213,6 +224,27 @@ export function GameHero({ game }: { game: GameDetail }) {
                     </BadgeLink>
                   ) : (
                     <Badge key={label}>{genreLabels[label]}</Badge>
+                  ),
+                )}
+              </XStack>
+            )}
+            {series.length > 0 && (
+              <XStack flexWrap="wrap" gap={6}>
+                {series.map((row) =>
+                  attributeIds.has(row.id) ? (
+                    <BadgeLink
+                      key={row.id}
+                      variant="outline"
+                      href={backlogHref({ attributes: [row.id] })}
+                    >
+                      <Layers size={12} color="color12" aria-hidden />
+                      {row.name}
+                    </BadgeLink>
+                  ) : (
+                    <Badge key={row.id} variant="outline">
+                      <Layers size={12} color="color12" aria-hidden />
+                      {row.name}
+                    </Badge>
                   ),
                 )}
               </XStack>
@@ -969,7 +1001,7 @@ export function RelatedRow({
 }: {
   title: string;
   icon: ComponentType<IconProps>;
-  games: RelatedGame[];
+  games: (RelatedGame | SeriesGame)[];
   showKind?: boolean;
 }) {
   const t = useTranslations('game');
@@ -992,7 +1024,9 @@ export function RelatedRow({
     >
       {games.map((game) => {
         const opacity = game.owned ? 1 : 0.55;
-        const kindLabel = showKind ? kindLabels[game.kind] : undefined;
+        const kindLabel =
+          showKind && 'kind' in game ? kindLabels[game.kind] : undefined;
+        const year = 'releaseYear' in game ? game.releaseYear : null;
         const card = (
           <YStack
             width={104}
@@ -1000,7 +1034,7 @@ export function RelatedRow({
             aria-label={
               game.owned
                 ? undefined
-                : [game.name, kindLabel, t('notOwned')]
+                : [game.name, year, kindLabel, t('notOwned')]
                     .filter(Boolean)
                     .join(', ')
             }
@@ -1049,10 +1083,15 @@ export function RelatedRow({
             >
               {game.name}
             </Text>
+            {year !== null && (
+              <Text fontSize={12} lineHeight="16px" color="color11" text="left">
+                {year}
+              </Text>
+            )}
           </YStack>
         );
 
-        const key = `${game.kind}-${game.igdbId}`;
+        const key = `${'kind' in game ? game.kind : 'series'}-${game.igdbId}`;
 
         if (game.slug)
           return (

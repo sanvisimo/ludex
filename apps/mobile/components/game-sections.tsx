@@ -3,6 +3,8 @@ import type {
   GameDetail,
   GameScore,
   Ownership,
+  RelatedGame,
+  SeriesGame,
 } from '@repo/contracts';
 import {
   Badge,
@@ -265,8 +267,9 @@ export function Attributes({ game }: { game: GameDetail }) {
   );
   const attributes = game.attributes.filter(
     (attribute) =>
-      (attribute.kind === 'genre' || attribute.kind === 'theme') &&
-      !shownLabels.has(attribute.name.toLowerCase()),
+      attribute.kind === 'series' ||
+      ((attribute.kind === 'genre' || attribute.kind === 'theme') &&
+        !shownLabels.has(attribute.name.toLowerCase())),
   );
   if (attributes.length === 0 && game.genreLabels.length === 0) return null;
   return (
@@ -310,17 +313,19 @@ export function Description({ text }: { text: string }) {
 }
 
 export function RelatedRow({
+  title,
   related,
   onOpen,
 }: {
-  related: GameDetail['related'];
-  onOpen: (game: GameDetail['related'][number]) => void;
+  title: string;
+  related: (RelatedGame | SeriesGame)[];
+  onOpen: (game: RelatedGame | SeriesGame) => void;
 }) {
   const t = useTranslations('game');
   const tStatus = useTranslations('status');
   if (related.length === 0) return null;
   return (
-    <Panel title={t('otherVersions')}>
+    <Panel title={title}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <XStack gap={12}>
           {related.map((version) => (
@@ -333,10 +338,17 @@ export function RelatedRow({
               opacity={version.owned ? 1 : 0.7}
             >
               <Cover imageId={version.coverImageId} width={104} height={140} />
-              <Badge variant="secondary">{t(`kind.${version.kind}`)}</Badge>
+              {'kind' in version ? (
+                <Badge variant="secondary">{t(`kind.${version.kind}`)}</Badge>
+              ) : null}
               <Text fontSize={13} color="color12" numberOfLines={2}>
                 {version.name}
               </Text>
+              {'releaseYear' in version && version.releaseYear !== null ? (
+                <Text fontSize={12} color="color11">
+                  {version.releaseYear}
+                </Text>
+              ) : null}
               {version.status ? (
                 <Text fontSize={12} color="accent11">
                   {tStatus(version.status)}

@@ -11,6 +11,7 @@ import {
 } from '@repo/contracts';
 import {
   Button,
+  ClearableInput,
   ScrollView,
   Sheet,
   Slider,
@@ -18,7 +19,7 @@ import {
   XStack,
   YStack,
 } from '@repo/ui';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
@@ -32,6 +33,8 @@ import {
   emptyFilter,
 } from '../lib/backlog-filter';
 import { useBackToClose } from '../lib/use-back-to-close';
+
+const SERIES_SHOWN = 12;
 
 function toggle<T>(list: T[], value: T) {
   return list.includes(value)
@@ -165,6 +168,39 @@ export function FilterSheet({
 
   const set = (patch: Partial<MobileFilter>) =>
     onChange({ ...filter, ...patch });
+
+  const [seriesText, setSeriesText] = useState('');
+  const allSeries = (options?.attributes ?? []).filter(
+    (row) => row.kind === 'series',
+  );
+  const isPicked = (row: { id: number }) => filter.attributes.includes(row.id);
+  // Una serie con un gioco solo non raggruppa niente; se è già scelta, da una
+  // playlist, resta in elenco.
+  const series = allSeries.filter((row) => row.games > 1 || isPicked(row));
+  const needle = seriesText.trim().toLocaleLowerCase();
+  // Sono centinaia: senza testo si vedono le più numerose, e quella scelta è
+  // sempre la prima.
+  const shownSeries = series
+    .filter(
+      (row) => isPicked(row) || row.name.toLocaleLowerCase().includes(needle),
+    )
+    .sort(
+      (a, b) =>
+        Number(isPicked(b)) - Number(isPicked(a)) ||
+        b.games - a.games ||
+        a.name.localeCompare(b.name),
+    )
+    .slice(0, SERIES_SHOWN);
+  // Una alla volta: gli attributi sono in AND, e due serie darebbero zero.
+  const pickSeries = (id: number) => {
+    const others = filter.attributes.filter(
+      (other) => !allSeries.some((row) => row.id === other),
+    );
+    set({
+      attributes: filter.attributes.includes(id) ? others : [...others, id],
+    });
+  };
+
   const range = (
     [low, high]: [number, number],
     min: number,
@@ -353,7 +389,34 @@ export function FilterSheet({
             </Section>
           ) : null}
 
+          {series.length > 0 ? (
+            <Section title={tAttributeKind('series')}>
+              <ClearableInput
+                value={seriesText}
+                onChangeText={setSeriesText}
+                placeholder={t('seriesSearch')}
+                aria-label={t('seriesSearch')}
+                clearLabel={t('seriesSearchClear')}
+              />
+              {shownSeries.length > 0 ? (
+                <Chips>
+                  {shownSeries.map((row) => (
+                    <Chip
+                      key={row.id}
+                      label={row.name}
+                      selected={filter.attributes.includes(row.id)}
+                      onPress={() => pickSeries(row.id)}
+                    />
+                  ))}
+                </Chips>
+              ) : (
+                <Text color="color11">{t('seriesEmpty')}</Text>
+              )}
+            </Section>
+          ) : null}
+
           {attributeKindValues.map((kind) => {
+            if (kind === 'series') return null;
             const attributes = (options?.attributes ?? []).filter(
               (attribute) => attribute.kind === kind,
             );

@@ -14,6 +14,7 @@ import {
   Copy,
   Eye,
   EyeOff,
+  Layers,
   Pencil,
   Puzzle,
   Shield,
@@ -333,7 +334,10 @@ function GamePage() {
             </XStack>
           ) : null}
         </YStack>
-        {(!!mainGame.length || !!versions.length || !!similar.length) && (
+        {(!!mainGame.length ||
+          !!versions.length ||
+          !!game.seriesGames.length ||
+          !!similar.length) && (
           <YStack className="game-detail-related" minW={0} gap={24}>
             <RelatedRow title={t('mainGame')} icon={Puzzle} games={mainGame} />
             <RelatedRow
@@ -341,6 +345,11 @@ function GamePage() {
               icon={Copy}
               games={versions}
               showKind
+            />
+            <RelatedRow
+              title={t('sameSeries')}
+              icon={Layers}
+              games={game.seriesGames}
             />
             <RelatedRow title={t('similar')} icon={Compass} games={similar} />
           </YStack>

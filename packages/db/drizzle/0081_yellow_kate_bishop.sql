@@ -1,0 +1,1 @@
+ALTER TYPE "public"."attribute_kind" ADD VALUE 'series';

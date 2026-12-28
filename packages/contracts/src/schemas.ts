@@ -201,6 +201,13 @@ export const RelatedGameSchema = z.object({
 
 export type RelatedGame = z.infer<typeof RelatedGameSchema>;
 
+// Un altro gioco della stessa serie: si mostra come un gioco legato.
+export const SeriesGameSchema = RelatedGameSchema.omit({ kind: true }).extend({
+  // Distingue le schede con lo stesso nome: IGDB ha quattro «BioShock».
+  releaseYear: z.number().int().nullable(),
+});
+export type SeriesGame = z.infer<typeof SeriesGameSchema>;
+
 // Scheda completa: quello che la lista non porta perché sarebbe peso inutile.
 /**
  * Il prezzo di un gioco su IsThereAnyDeal (`plans/itad-prezzo.md`). `current`
@@ -270,6 +277,9 @@ export const GameDetailSchema = GameSchema.extend({
   // Il padre, poi remake, remaster ed edizioni estese, poi i simili, ciascuno
   // nell'ordine di IGDB.
   related: z.array(RelatedGameSchema),
+  // Gli altri giochi delle sue serie, in ordine di uscita, senza quelli che
+  // `related` mostra già come padre o altra versione.
+  seriesGames: z.array(SeriesGameSchema),
   // Se OpenCritic si mostra (`SHOW_OPENCRITIC`). Spento, voti e link di
   // OpenCritic qui non arrivano; serve al web per non offrirlo nemmeno fra le
   // fonti da segnalare.
@@ -1035,6 +1045,10 @@ export const FilterAttributeSchema = z.object({
   id: z.number().int(),
   kind: AttributeKindSchema,
   name: z.string(),
+  // Quanti giochi visibili ce l'hanno: una serie si offre da due in su. Conta
+  // ogni stato, «non mi interessa» compreso, quindi non è il numero dei
+  // risultati del filtro e non va mostrato.
+  games: z.number().int(),
 });
 
 export const BacklogFilterOptionsSchema = z.object({
